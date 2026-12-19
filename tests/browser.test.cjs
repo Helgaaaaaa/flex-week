@@ -97,3 +97,21 @@ test('AC-04: вчерашняя сессия без отметки, факт 20 
  }finally{await browser.close()}
 });
 
+test('Календарь: месяц при открытии, выбор дня, неделя и переход через Новый год', {timeout:60000},async()=>{
+ const {browser,page,errors}=await startBrowser();
+ try{
+  const pick=key=>page.click('[data-vst-focus="'+key+'"]');
+  assert.equal(await page.locator('.vst-month .vst-day:not(.adjacent)').count(),31);
+  assert.equal(await page.locator('.vst-day[aria-pressed=true] .mark-fixed').count(),1);
+  await pick('2026-12-11');
+  assert.match(await page.innerText('.vst-detail'),/Свободный резерв/);
+  await pick('week');
+  assert.equal(await page.locator('.vst-day').count(),7);
+  assert.equal(await page.innerText('.vst-day-title'),'11 декабря');
+  await pick('month');await pick('next');
+  assert.equal(await page.innerText('.vst-range'),'Январь 2027');
+  await pick('anchor');
+  assert.equal(await page.innerText('.vst-day-title'),'9 декабря');
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+});

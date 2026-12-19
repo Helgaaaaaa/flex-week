@@ -21,3 +21,9 @@ test('No forecast is manufactured for a day with no conditions',()=>{
  assert.equal(info.available,0);
 });
 
+test('Месяц: конец года и последний день февраля',()=>{
+ const {monthStep}=require('../www/timeline.js');
+ assert.equal(monthStep('2026-12-31',1),'2027-01-31');
+ assert.equal(monthStep('2027-01-31',1),'2027-02-28');
+ assert.equal(monthStep('2028-03-31',-1),'2028-02-29');
+});

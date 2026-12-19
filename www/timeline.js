@@ -59,15 +59,13 @@
   function rect(svg,x,y,width,height,cls,r=3){
     if(width>0)svg.append(svgNode('rect',{x,y,width,height,rx:r,class:cls}));
   }
-  function mini(info){
-    const e=svgNode('svg',{viewBox:'0 0 42 5',class:'vst-meter','aria-hidden':'true'});
-    if(!info.day)return e;
-    rect(e,0,0,42,5,'vst-meter-bg');
-    if(info.total>0){
-      const busy=42*info.busy/info.total,hold=42*info.held/info.total;
-      rect(e,0,0,busy,5,'vst-color-task');rect(e,busy,0,hold,5,'vst-color-reserve',0);
-    }
-    return e;
+  function monthStep(date,offset){
+    const first=ymd(date.slice(0,7)+'-01');
+    first.setUTCMonth(first.getUTCMonth()+offset);
+    const last=new Date(first);
+    last.setUTCMonth(last.getUTCMonth()+1,0);
+    first.setUTCDate(Math.min(Number(date.slice(8)),last.getUTCDate()));
+    return first.toISOString().slice(0,10);
   }
   function makeButton(id,label,cls,text,pressed){
     const e=node('button',cls,text);e.type='button'; if(label)e.setAttribute('aria-label',label);
@@ -104,7 +102,7 @@
   }
   function makeDetail(info,date){
     const e=node('div','vst-detail');e.append(node('h3','vst-day-title',short(date)));
-    if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет.'));return e;}
+    if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет. Период можно изменить в разделе «Условия».'));return e;}
     if(info.conflict)e.append(node('p','vst-warning','Есть пересечение блоков или задача вне рабочего окна.'));
     const metrics=node('div','vst-numbers');
     const data=info.total>0?[['Занято',duration(info.busy),'busy'],['Свободно',duration(info.available),'open'],...(info.held?[['В резерве',duration(info.held),'held']]:[])]:[];
@@ -128,46 +126,77 @@
   }
   function render(container,state,proposal){
     if(!container||!state?.from?.date)return;
-    const first=state.days.map(d=>d.date).reduce((a,b)=>a<b?a:b,state.from.date);
-    const end=state.days.map(d=>d.date).reduce((a,b)=>a>b?a:b,state.to||state.from.date);
     let pos=memory.get(container);
-    if(!pos||pos.source!==state){pos={source:state,date:state.sessions.find(s=>s.date>=state.from.date)?.date??state.from.date,preview:false};memory.set(container,pos);}
-    if(pos.date<first||pos.date>end)pos.date=state.from.date;
+    if(!pos||pos.source!==state){
+      const initial=state.sessions.find(s=>s.date>=state.from.date&&s.date<=state.to)?.date??state.from.date;
+      pos={source:state,date:initial,preview:false,month:true,anchor:state.from.date};
+      memory.set(container,pos);
+    }
+    if(pos.anchor!==state.from.date){
+      pos.anchor=state.from.date;
+      pos.date=pos.anchor;
+    }
     if(!proposal)pos.preview=false;
     const use=(pos.preview?proposal?.sessions:state.sessions)??[];
-    const weekStart=monday(pos.date),weekEnd=step(weekStart,6);
+    const first=pos.date.slice(0,7)+'-01';
+    const start=monday(pos.month?first:pos.date);
+    const count=pos.month?Math.ceil(((ymd(monthStep(first,1))-ymd(start))/86400000)/7)*7:7;
     const header=node('div','vst-nav');
-    const prev=makeButton('prev','Предыдущая неделя','vst-arrow','‹');
-    const next=makeButton('next','Следующая неделя','vst-arrow','›');
-    prev.disabled=weekStart<=first;next.disabled=weekEnd>=end;
-    function snap(date){pos.date=date<first?first:date>end?end:date;}
-    function redraw(key){render(container,state,proposal); const same=container.querySelector('[data-vst-focus="'+key+'"]');if(same&&!same.disabled)same.focus({preventScroll:true});else container.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}
-    prev.onclick=()=>{snap(step(pos.date,-7));redraw('prev');};
-    next.onclick=()=>{snap(step(pos.date,7));redraw('next');};
-    header.append(prev,node('span','vst-range',short(weekStart)+' – '+short(weekEnd)),next);
+    const prev=makeButton('prev',pos.month?'Предыдущий месяц':'Предыдущая неделя','vst-arrow','‹');
+    const next=makeButton('next',pos.month?'Следующий месяц':'Следующая неделя','vst-arrow','›');
+    function redraw(key){
+      render(container,state,proposal);
+      container.querySelector('[data-vst-focus="'+key+'"]')?.focus({preventScroll:true});
+    }
+    function move(n){
+      pos.date=pos.month?monthStep(pos.date,n):step(pos.date,7*n);
+      redraw(n<0?'prev':'next');
+    }
+    prev.onclick=()=>move(-1);next.onclick=()=>move(1);
+    const title=pos.month?ymd(first).toLocaleDateString('ru-RU',{month:'long',timeZone:'UTC'})+' '+first.slice(0,4)
+      :short(start)+' – '+short(step(start,6));
+    header.append(prev,node('span','vst-range',title[0].toUpperCase()+title.slice(1)),next);
     const wrap=node('section','vst');wrap.setAttribute('aria-label','Визуальное расписание');
-    const top=node('div','vst-top');top.append(node('h3','vst-heading','Расписание дня'));
+    const top=node('div','vst-top');top.append(node('h3','vst-heading','Календарь'));
+    const views=node('div','vst-modes');
+    for(const [key,name] of [['month','Месяц'],['week','Неделя']]){
+      const button=makeButton(key,null,'',name,pos.month===(key==='month'));
+      button.onclick=()=>{pos.month=key==='month';redraw(key);};
+      views.append(button);
+    }
+    top.append(views);
+    wrap.append(top);
     if(proposal){
       const modes=node('div','vst-modes');const current=makeButton('current',null,'','Текущий',!pos.preview);
       const proposed=makeButton('proposed',null,'','Предложение',pos.preview);
       current.onclick=()=>{pos.preview=false;redraw('current');};proposed.onclick=()=>{pos.preview=true;redraw('proposed');};
-      modes.append(current,proposed);top.append(modes);
+      modes.append(current,proposed);wrap.append(modes);
     }
-    wrap.append(top);
     const week=node('div','vst-week');week.append(header);
-    const grid=node('div','vst-days');
-    for(let i=0;i<7;i++){
-      const date=step(weekStart,i),info=dayInfo(state,date,use);
-      const label=DAYS[i]+', '+short(date)+(info.day?': занято '+duration(info.busy)+', свободно '+duration(info.available)+(info.held?', резерв '+duration(info.held):''):' — нет данных');
+    const grid=node('div','vst-days'+(pos.month?' vst-month':''));
+    for(const label of DAYS)grid.append(node('span','vst-weekday',label));
+    for(let i=0;i<count;i++){
+      const date=step(start,i),info=dayInfo(state,date,use);
+      const label=DAYS[i%7]+', '+short(date)+(info.day?': занято '+duration(info.busy)+', свободно '+duration(info.available):' — нет данных');
       const b=makeButton(date,label,'vst-day',undefined,date===pos.date);
-      b.disabled=date<first||date>end;
-      b.append(node('small','',DAYS[i]),node('b','',String(Number(date.slice(8)))),mini(info));
+      if(pos.month&&date.slice(0,7)!==first.slice(0,7))b.classList.add('adjacent');
+      if(!info.day)b.classList.add('unplanned');
+      b.append(node('b','',String(Number(date.slice(8)))));
+      const dots=node('span','vst-marks');
+      for(const type of ['task','fixed','reserved'])if(info[type].length)dots.append(node('i','mark-'+type));
+      b.append(dots);
       b.onclick=()=>{pos.date=date;redraw(date);};grid.append(b);
     }
-    week.append(grid,node('p','vst-hint','Тёмная часть показывает занятое рабочее время. Отдых в нагрузку не входит.'));
+    const back=makeButton('anchor',null,'vst-home','К началу плана');
+    back.onclick=()=>{pos.date=state.from.date;redraw(pos.date);};
+    const legend=node('div','vst-key');
+    for(const [kind,text] of [['task','Задача'],['fixed','Встреча'],['reserved','Резерв']]){
+      const item=node('span','');item.append(node('i','mark-'+kind),text);legend.append(item);
+    }
+    week.append(grid,legend,back);
     wrap.append(week,makeDetail(dayInfo(state,pos.date,use),pos.date));container.replaceChildren(wrap);
   }
-  const api={render,dayInfo,monday};
+  const api={render,dayInfo,monday,monthStep};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.ScheduleTimeline=api;
 })(globalThis);
