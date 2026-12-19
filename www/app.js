@@ -39,6 +39,7 @@ const obj=k=>state.days.find(d=>d.date===k);
 let state=fresh(),proposal=null,currentTab='plan',editing=null,serial=0,local=true;
 try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p?.resources?.length&&p?.history&&Array.isArray(p.tasks))state=p;}catch{local=false;}
 function store(){
+  state.pending=!!proposal;
   try{localStorage.setItem(KEY,JSON.stringify(state));local=true;}catch{local=false;}
 }
 function uid(){return 't'+Date.now().toString(36)+(++serial).toString(36);}
@@ -96,7 +97,7 @@ function renderPlan(){
     const blocks=[
       ...d.rest.map(r=>({...r,label:'Отдых',cls:'rest'})),
       ...d.fixed.map(r=>({...r,label:r.title,cls:'fixed'})),
-      ...d.reserve.map(r=>({...r,label:'Резерв гибкости',cls:'reserve'})),
+      ...ScheduleTimeline.dayInfo(state,d.date,state.sessions).reserved.map(r=>({...r,label:'Резерв гибкости',cls:'reserve'})),
       ...state.sessions.filter(s=>s.date===d.date).map(s=>({...s,label:taskBy(s.taskId)?.title??'Задача',cls:'task'}))].sort((a,b)=>a.start-b.start);
     return '<div class="day"><b>'+dstr(d.date)+'</b>'+(d.date<state.from.date?' <small> · прошедший день</small>':'')+blocks.map(r=>'<div class="block '+r.cls+'">'+rangeText(r)+' · '+esc(r.label)+'</div>').join('')+'</div>';
   }).join('')||info('Нет дней в плане.');
@@ -194,7 +195,9 @@ $('activate-task').onclick=()=>{
   t.inputIssues=windowErrors;
   const hadActive=taskBy(editing)?.status==='active';
   const errs=Engine.validateTask(t,state);
+  if(t.remaining===0)t.inputIssues.push('Нулевой остаток возможен только после отметки факта.');
   if(errs.length){
+    if(hadActive&&t.remaining===0)t.remaining=taskBy(editing).remaining;
     t.status=hadActive?'active':'draft';replaceTask(t);store();renderTasks();
     if(hadActive){proposal=Engine.plan(state);store();renderPlan();}
     $('task-errors').textContent=errs.join(' ');
@@ -266,16 +269,17 @@ $('fact-section').onsubmit=e=>{
   if(!s||!t||state.facts.some(f=>f.key===key)){error.textContent='Выбери сессию без фактической отметки.';return;}
   const plannedEnd=s.end===1440?point(plusDays(s.date,1),0):point(s.date,s.end);
   if(!validIso(date)||time==null||point(date,time)<plannedEnd){error.textContent='Фактическая отметка должна быть не раньше конца сессии.';return;}
-  if(!Number.isInteger(minutes)||minutes<0||minutes>t.remaining){error.textContent='Укажи целое число минут от 0 до остатка. Если объём работы изменился, сначала явно уточни остаток задачи.';return;}
+  if(!Number.isInteger(t.remaining)||t.remaining<0||!Number.isInteger(minutes)||minutes<0||minutes>t.remaining){error.textContent='Укажи целое число минут от 0 до остатка. Если объём работы изменился, сначала явно уточни остаток задачи.';return;}
   if(Object.values(actual).some(v=>!Number.isFinite(v)||v<0)){error.textContent='Укажи фактическое состояние по двум шкалам.';return;}
   state.facts.push({key,taskId:t.id,date,time,minutes,planned:s.end-s.start,levels:actual});
   t.remaining-=minutes;
   if(point(date,time)>cutoff())state.from={date,time};
+  if(date>state.to){state.to=date;if(!obj(date))replaceDay(makeDay(date));}
   $('fact-session').value='';put('fact-minutes','');put('fact-cognitive','');put('fact-physical','');
-  fillSettings();saveClear('Факт сохранён отдельно от плана. Осталось '+t.remaining+' мин.');tab('facts');
+  proposal=Engine.plan(state);store();render();say('Факт сохранён отдельно от плана. Осталось '+t.remaining+' мин.');tab('facts');
 };
 function replaceState(demo){if(!confirm('Заменить текущую неделю и удалить её задачи и историю?'))return;
-  state=fresh(demo);editing=null;$('task-form').hidden=true;fillSettings();saveClear(demo?'Демо загружено.':'Чистая неделя готова.');tab('plan');}
+  state=fresh(demo);editing=null;document.querySelectorAll('form').forEach(f=>f.reset());$('task-form').hidden=true;fillSettings();saveClear(demo?'Демо загружено.':'Чистая неделя готова.');tab('plan');}
 $('reset-demo').onclick=()=>replaceState(true);
 $('blank-week').onclick=()=>replaceState(false);
 document.addEventListener('click',e=>{
@@ -287,6 +291,7 @@ document.addEventListener('click',e=>{
     propose('Фиксированное событие убрано. Проверь новый вариант.');
   }
 });
+if(state.pending)proposal=Engine.plan(state);
 fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
 

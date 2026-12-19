@@ -150,3 +150,16 @@ test('Проверка инвариантов на разных сочетани
     }
   }
 });
+
+test('Сокращение горизонта не дублирует принятую сессию за его границей',()=>{
+  const model=S([D(10),D(14)],[A()],[{...Aold,date:'2026-12-14'}]);
+  model.to='2026-12-10';
+  const p=plan(model);
+  assert.equal(count(p,'A'),60);
+  assert.equal(p.complete,false);
+  assert.match(p.warnings.join(' '),/за пределами/);
+  assert.deepEqual(p.sessions,model.sessions);
+});
+test('Нулевая длительность новой задачи не засчитывается как выполнение',()=>{
+  assert.ok(validateTask({...A(),remaining:0},ac1()).length);
+});

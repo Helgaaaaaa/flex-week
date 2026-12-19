@@ -45,7 +45,7 @@
     if(typeof t.title!=='string'||!t.title.trim()) errs.push('Укажи название задачи.');
     if(t.status==='draft') return errs;
     if(Array.isArray(t.inputIssues)) errs.push(...t.inputIssues);
-    if(!Number.isInteger(t.remaining)||t.remaining<0) errs.push('Укажи оставшийся объём целыми минутами.');
+    if(!Number.isInteger(t.remaining)||t.remaining<=0) errs.push('Укажи положительный остаток в целых минутах.');
     if(!Number.isInteger(t.min)||!Number.isInteger(t.max)||t.min<=0||t.max<t.min||t.max>1440) errs.push('Укажи длительность сессии: минимум больше нуля и не больше максимума.');
     if(t.due!=null&&(!iso(t.due.date)||!minute(t.due.time))) errs.push('Укажи корректную дату и время дедлайна.');
     if(Array.isArray(t.windows)&&t.windows.some(w=>!iso(w.date)||!validInterval(w))) errs.push('Проверь допустимые окна задачи: конец должен быть позже начала.');
@@ -55,16 +55,22 @@
   function plan(state) {
     const from = state.from, to = state.to;
     const resources = state.resources || [];
-    const tasks = state.tasks.filter(t=>t.status==='active');
-    const taskById = new Map(tasks.map(t=>[t.id,t]));
+    const warnings=[];
     const allOld = (state.sessions||[]).filter(s=>validInterval(s)&&iso(s.date));
     const historical=allOld.filter(s=>before(s,from));
     const outside=allOld.filter(s=>s.date>to);
+    // Keep sessions outside the horizon, but never allocate their minutes twice.
+    const tasks=state.tasks.filter(t=>t.status==='active').map(t=>{
+      const held=total(outside.filter(s=>s.taskId===t.id));
+      if(!held)return t;
+      warnings.push(t.title+': '+held+' мин за пределами периода. Расширь горизонт для проверки этих сессий.');
+      return {...t,remaining:Number.isInteger(t.remaining)?Math.max(0,t.remaining-held):t.remaining};
+    });
+    const taskById=new Map(tasks.map(t=>[t.id,t]));
     const relevant=allOld.filter(s=>!before(s,from)&&s.date<=to);
     // Session already started or explicitly immovable: do not move it; flag any invalid commitment.
     const locks=relevant.filter(s=>started(s,from)||taskById.get(s.taskId)?.movable===false);
     const forecastLocks=new Map();
-    const warnings=[];
     const validation=new Map(tasks.map(t=>[t.id,validateTask(t,state)]));
     function defaultLedgers() {
       const maps = new Map();
@@ -235,7 +241,7 @@
       const scheduledMinutes=best.result.get(t.id)||0;
       const missingMinutes=Math.max(0,t.remaining-scheduledMinutes)||0;
       const errs=validation.get(t.id);
-      if(!missingMinutes&&(!errs.length||t.remaining===0))continue;
+      if(!missingMinutes&&(!errs.length||(t.remaining===0&&!t.inputIssues?.length)))continue;
       let code='fit',reason='Остаток не помещается цельными сессиями с учётом других задач.';
       const lates=t.due&&(t.due.date<from.date||(t.due.date===from.date&&t.due.time<=from.time));
       if(errs.length){code='unknown';reason=errs.join(' ');}
