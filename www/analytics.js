@@ -16,7 +16,7 @@
   const html=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[k]);
   const mins=x=>x>=60?[Math.floor(x/60)+' ч',x%60?Math.round(x%60)+' мин':''].filter(Boolean).join(' '):Math.round(x)+' мин';
   const stateUI=new WeakMap();
-  const metrics={time:'Время',cognitive:'Умственный ресурс',physical:'Физический ресурс'};
+
 
   function collect(facts,through){
     const map=new Map();
@@ -32,8 +32,8 @@
     return map;
   }
   function periodDates(anchor,mode){
-    const start=mode==='week'?monday(anchor):monthOf(anchor);
-    const end=mode==='week'?day(start,7):monthBy(start,1);
+    const start=mode==='recent'?day(anchor,-6):mode==='week'?monday(anchor):monthOf(anchor);
+    const end=mode==='month'?monthBy(start,1):day(start,7);
     const series=[];
     for(let d=start;d<end;d=day(d,1))series.push(d);
     return {start,end,series};
@@ -42,106 +42,122 @@
     const start=anchor;
     return [[-10,32,45,57,39],[-8,45,45,70,53],[-7,55,60,54,61],[-5,28,30,61,46],[-4,70,65,58,66],[-2,44,60,47,63],[-1,62,60,66,54],[0,38,45,53,60]].map(([offset,minutes,planned,cognitive,physical])=>({date:day(start,offset),minutes,planned,time:1080,levels:{cognitive,physical},sample:true}));
   }
-  function trendSvg(rows,metric){
-    const w=486,h=147,x1=25,x2=466,y1=21,y2=122;
-    const points=rows.map(({data})=>{
-      if(!data)return null;
-      if(metric==='time')return {y:data.minutes,target:data.matchedCount===data.count?data.matched:null};
-      return {y:data.levels[metric],target:null};
+  function plot(rows,selected,energy){
+    const n=rows.length,step=294/n,x=i=>29+(i+.5)*step;
+    const max=energy?100:Math.max(30,Math.ceil(Math.max(...rows.map(r=>Math.max(r.actual||0,r.plan||0)))/30)*30);
+    const y=v=>120-100*v/max;
+    let svg='<svg class="pa-graph" viewBox="0 0 328 146" role="img" aria-label="'+(energy?'Концентрация и силы по дням':'План и факт в минутах')+'">';
+    for(const v of [0,max/2,max]){
+      svg+='<text x="23" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text><path d="M29 '+y(v)+'H323" stroke="#d3e4eb" stroke-dasharray="3 3"/>';
+    }
+    const colors=energy?['#5263ce','#09957c']:['#bdcfeb','#23639e'];
+    const keys=energy?['cognitive','physical']:['plan','actual'];
+    rows.forEach((r,i)=>{
+      if(r.date===selected)svg+='<rect x="'+(x(i)-step/2)+'" y="6" width="'+step+'" height="120" rx="6" fill="#b9e8e7" opacity=".45"/>';
+      if(n===7||i%5===0&&i<n-3||i===n-1)svg+='<text text-anchor="middle" x="'+x(i)+'" y="141">'+(n===7?week[(utc(r.date).getUTCDay()+6)%7]:Number(r.date.slice(-2)))+'</text>';
     });
-    const maximum=Math.max(1,...points.flatMap(p=>p?[p.y??0,p.target??0]:[]));
-    const max=Math.ceil(maximum/(metric==='time'?30:10))*(metric==='time'?30:10);
-    const x=i=>x1+(x2-x1)*(i+.5)/rows.length;
-    const y=n=>y2-(y2-y1)*n/max;
-    const grid=[y1,y1+(y2-y1)/2,y2].map(a=>'<path class="pa-gridline" d="M'+x1+' '+a+' H'+x2+'"/>').join('');
-    const labels=rows.map(({date},i)=>rows.length<=7||[0,6,13,20,rows.length-1].includes(i)?'<text class="pa-axis-label" x="'+x(i)+'" y="140" text-anchor="middle">'+Number(date.slice(-2))+'</text>':'').join('');
-    const content=metric==='time'?points.map((p,i)=>{
-      if(p?.y==null)return '';
-      const width=Math.min(32,(x2-x1)/rows.length*.62);
-      const target=p.target==null?'':'<rect class="pa-target-bar" x="'+(x(i)-width/2)+'" y="'+y(p.target)+'" width="'+width+'" height="'+Math.max(1,y2-y(p.target))+'" rx="3"/>';
-      return target+'<rect class="pa-fact-bar" x="'+(x(i)-width/3)+'" y="'+y(p.y)+'" width="'+(width*2/3)+'" height="'+Math.max(3,y2-y(p.y))+'" rx="3"/>';
-    }).join(''):points.map((p,i)=>{
-      if(p?.y==null)return '';
-      const segment=points[i-1]?.y!=null?'<path class="pa-trendline" d="M'+x(i-1)+' '+y(points[i-1].y)+' L'+x(i)+' '+y(p.y)+'"/>':'';
-      return segment+'<circle class="pa-point" cx="'+x(i)+'" cy="'+y(p.y)+'" r="4"/>';
-    }).join('');
-    const count=points.filter(p=>p?.y!=null).length;
-    return '<svg class="pa-plot" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+html(metrics[metric]+': '+count+' дней с наблюдениями')+'">'+grid+content+labels+'</svg>';
+    keys.forEach((k,j)=>{
+      const color=colors[j],w=step*.31;
+      let prev=null;
+      rows.forEach((r,i)=>{
+        const v=r[k]; if(v==null)return;
+        const a=x(i),b=y(v);
+        if(energy){
+          if(prev!==null){
+            const px=x(prev),py=y(rows[prev][k]);
+            if(i===prev+1)svg+='<path d="M'+px+' '+py+' L'+a+' '+b+' V120 H'+px+'Z" fill="'+color+'" opacity=".06"/>';
+            svg+='<path d="M'+px+' '+py+' L'+a+' '+b+'" fill="none" stroke="'+color+'" stroke-width="2.5" '+(i!==prev+1?'stroke-dasharray="4 5"':'')+'/>';
+          }
+          svg+='<circle cx="'+a+'" cy="'+b+'" r="'+(j?3.6:5)+'" stroke="white" stroke-width="1.4" fill="'+color+'"/>';
+          prev=i;
+        }else{
+          svg+='<rect x="'+(a+(j?1:-w-1))+'" y="'+(v?b:119)+'" width="'+w+'" height="'+Math.max(2,120-b)+'" rx="'+Math.min(5,w/2)+'" fill="'+color+'"/>';
+          if(j&&n===7)svg+='<text class="pa-num" text-anchor="middle" x="'+a+'" y="'+(y(Math.max(v,r.plan||0))-5)+'">'+v+'</text>';
+        }
+      });
+    });
+    return svg+'</svg><div class="pa-hit">'+rows.map(r=>'<button type="button" data-pa-action="date" data-pa-value="'+r.date+'" aria-label="'+dateFmt.format(utc(r.date))+'"></button>').join('')+'</div>';
   }
-
+  const week=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  function seriesFor(state,source,through,period){
+    const data=collect(source,through);
+    const levels=collect([...source,...(state.observations||[]).map(o=>({date:o.date,time:o.time??(o.kind==='evening'?1440:0),levels:o.after}))],through);
+    return period.series.map(date=>{
+      const d=data.get(date);
+      const schedule=(state.sessions||[]).filter(s=>s.date===date).reduce((sum,s)=>sum+s.end-s.start,0);
+      return {date,data:d,actual:d?.minutes??null,plan:d&&d.matchedCount===d.count?d.matched:null,schedule:schedule||null,
+        cognitive:levels.get(date)?.levels.cognitive??null,physical:levels.get(date)?.levels.physical??null};
+    });
+  }
   function render(mount,state){
     if(!mount||!state)return;
     const through=state.demo&&iso(state.from?.date)?state.from.date:today();
-    const ui=stateUI.get(mount)||{mode:'week',anchor:through,selected:through,metric:'time',example:!!state.demo&&!(state.facts||[]).length,demo:!!state.demo};
-    if(ui.demo!==!!state.demo){ui.example=!!state.demo&&!(state.facts||[]).length;ui.anchor=ui.selected=through;ui.demo=!!state.demo;}
+    const initial=state.demo||state.facts?.length||state.observations?.length?'recent':'week';
+    const ui=stateUI.get(mount)||{mode:initial,anchor:through,selected:through,example:!!state.demo&&!(state.facts||[]).length,demo:!!state.demo};
+    if(ui.demo!==!!state.demo){ui.mode=initial;ui.example=!!state.demo&&!(state.facts||[]).length;ui.anchor=ui.selected=through;ui.demo=!!state.demo;}
     if(!state.demo||(state.facts||[]).length)ui.example=false;
     stateUI.set(mount,ui);
     mount.onclick=e=>{
       const control=e.target.closest('button[data-pa-action]');if(!control||!mount.contains(control))return;
       const key=control.dataset.paAction,value=control.dataset.paValue;
-      if(key==='mode')ui.mode=value;
-      if(key==='metric')ui.metric=value;
+      if(key==='mode'){ui.mode=value;ui.anchor=ui.selected=through;}
+      if(key==='add'){document.getElementById('tab-facts').click();return;}
       if(key==='date')ui.selected=value;
       if(key==='example'){ui.example=!ui.example;ui.anchor=ui.selected=through;}
       if(key==='navigate'){
         const step=Number(value);
-        ui.anchor=ui.mode==='week'?day(monday(ui.anchor),7*step):monthBy(ui.anchor,step);
+        ui.anchor=ui.mode==='recent'?day(ui.anchor,7*step):ui.mode==='week'?day(monday(ui.anchor),7*step):monthBy(ui.anchor,step);
         const ds=periodDates(ui.anchor,ui.mode).series;
-        ui.selected=step<0?ds[ds.length-1]:ds[0];
+        ui.selected=ds.includes(through)?through:ds[ds.length-1];
       }
       render(mount,state);
-      const next=[...mount.querySelectorAll('button[data-pa-action]')].find(x=>x.dataset.paAction===key&&x.dataset.paValue===value);
+      const next=mount.querySelectorAll('button[data-pa-action="'+key+'"][data-pa-value="'+value+'"]')[control.closest('.pa-heat')?2:control.closest('.pa-energy')?1:0];
       if(next&&!next.disabled)next.focus({preventScroll:true});
     };
     const source=ui.example?sampleFacts(through):(state.facts||[]);
-    const mapped=collect(source,through);
     const period=periodDates(ui.anchor,ui.mode);
     if(!period.series.includes(ui.selected))ui.selected=period.series.slice().reverse().find(d=>d<=through)??period.series[0];
-    const rows=period.series.map(date=>({date,data:mapped.get(date)}));
-    const recorded=rows.filter(r=>r.data?.minutes!=null);
-    const hasData=rows.some(r=>ui.metric==='time'?r.data?.minutes!=null:r.data?.levels[ui.metric]!=null);
-    const title=ui.mode==='week'?dateFmt.format(utc(period.start))+' – '+dateFmt.format(utc(day(period.end,-1))):monthFmt.format(utc(period.start)).replace(/ г\.?$/,'');
+    const rows=seriesFor(ui.example?{}:state,source,through,period);
+    const picked=rows.find(r=>r.date===ui.selected);
+    const recorded=rows.filter(r=>r.actual!=null);
+    const total=recorded.reduce((sum,r)=>sum+r.actual,0);
+    const planned=recorded.reduce((sum,r)=>sum+r.data.matched,0);
+    const matched=recorded.reduce((sum,r)=>sum+r.data.matchedActual,0);
+    const percent=planned?Math.round(matched/planned*100):null;
+    const title=ui.mode!=='month'?dateFmt.format(utc(period.start))+' – '+dateFmt.format(utc(day(period.end,-1))):monthFmt.format(utc(period.start)).replace(/ г\.?$/,'');
     const btn=(key,value,label,active)=>'<button type="button" data-pa-action="'+key+'" data-pa-value="'+html(value)+'"'+(active!==undefined?' aria-pressed="'+active+'"':'')+'>'+label+'</button>';
-    const calendar=rows.map(({date,data})=>{
-      const isFuture=date>through;
-      const info=isFuture?'Будущий день':data?'Есть отметки':'Нет отметок';
-      const cls=[data?'pa-has':'' ,isFuture?'pa-future':'',date===ui.selected?'pa-selected':''].filter(Boolean).join(' ');
-      return '<button type="button" class="'+cls+'" data-pa-action="date" data-pa-value="'+date+'" aria-pressed="'+(date===ui.selected)+'" aria-label="'+html(fullFmt.format(utc(date))+'. '+info)+'"><span>'+Number(date.slice(-2))+'</span><i aria-hidden="true"></i></button>';
+    const sample=state.demo&&!state.facts?.length?btn('example','toggle',ui.example?'Учебный пример · скрыть':'Показать пример'):'';
+    const end=period.end>through;
+    const nav='<div class="pa-period"><button data-pa-action="navigate" data-pa-value="-1" aria-label="Назад">‹</button><strong>'+html(title)+'</strong><button data-pa-action="navigate" data-pa-value="1" aria-label="Вперёд" '+(end?'disabled':'')+'>›</button></div>';
+    const ring='<svg viewBox="0 0 108 108" class="pa-ring" aria-hidden="true"><circle cx="54" cy="54" r="46" stroke="#ffffff94"/><circle cx="54" cy="54" r="46" stroke="#087666" stroke-linecap="round" transform="rotate(-90 54 54)" pathLength="100" stroke-dasharray="'+Math.min(100,percent||0)+' 100"/></svg>';
+    const booked=rows.reduce((sum,r)=>sum+(r.schedule||0),0);
+    const hero=(!recorded.length&&booked)?'<div class="pa-summary"><div>В расписании<strong>'+mins(booked)+'</strong><small>Пока без итогов</small></div></div>':'<div class="pa-summary"><div><span>Время занятий</span><strong>'+(recorded.length?mins(total):'—')+'</strong><small>'+(planned?(matched===total?'План · '+mins(planned):mins(matched)+' из '+mins(planned)):recorded.length?'Нет плана для сравнения':'Пока нет итогов')+'</small></div><div class="pa-score">'+ring+'<b>'+(percent==null?'—':percent+'%')+'</b><small>от плана</small></div></div>';
+    const hasEnergy=rows.some(r=>r.cognitive!=null||r.physical!=null);
+    const scheduled=!recorded.length&&rows.some(r=>r.schedule!=null);
+    const chartRows=scheduled?rows.map(r=>({...r,plan:r.schedule})):rows;
+    const show=v=>v??'—';
+    const label=dateFmt.format(utc(picked.date));
+    const key=(a,b)=>'<div class="pa-key"><span>'+a+'</span><span>'+b+'</span></div>';
+    const graph=(energy)=>'<div class="pa-wrap">'+plot(chartRows,ui.selected,energy)+'</div>';
+    const minuteText=v=>v==null?'—':mins(v);
+    const work='<section class="pa-card"><h3>'+(scheduled?'В расписании':'Время по дням')+'</h3>'+
+      (recorded.length||scheduled?key('План','Факт')+graph(false)+'<div class="pa-read"><b>'+label+'</b><span>План '+minuteText(scheduled?picked.schedule:picked.plan)+'</span><span>Факт '+minuteText(picked.actual)+'</span></div>':'<p>За этот период нет итогов занятий.</p>')+
+      (recorded.length?'<small>План только для отмеченных занятий</small>':btn('add','','Отметить занятие'))+'</section>';
+    const energy='<section class="pa-card pa-energy"><h3>Состояние по дням</h3>'+
+      (hasEnergy?key('Концентрация','Силы')+graph(true)+'<div class="pa-read"><b>'+label+'</b><span>Фокус '+show(picked.cognitive)+'</span><span>Силы '+show(picked.physical)+'</span></div><small>Последние оценки за день · шкала от 0 до 100</small>':'<p>Оцени силы и концентрацию после занятия, чтобы увидеть динамику.</p>')+'</section>';
+    const offset=(utc(period.start).getUTCDay()+6)%7;
+    const pad=ui.mode==='recent'?0:offset;
+    const headings=ui.mode==='recent'?week.slice(offset).concat(week.slice(0,offset)):week;
+    const heat=rows.map(r=>{
+      const level=r.actual==null?'':r.actual===0?'zero':r.actual<30?'low':r.actual<60?'mid':'high';
+      return '<button class="'+level+'" data-pa-action="date" data-pa-value="'+r.date+'" aria-pressed="'+(r.date===picked.date)+'" aria-label="'+dateFmt.format(utc(r.date))+' · '+minuteText(r.actual)+'">'+Number(r.date.slice(-2))+'</button>';
     }).join('');
-    const selected=mapped.get(ui.selected);
-    const summary=recorded.length?mins(recorded.reduce((n,r)=>n+r.data.minutes,0)):null;
-    const detailEntries=selected?.entries.map(f=>{
-      const t=ui.example?'Учебная сессия':state.tasks?.find(t=>t.id===f.taskId)?.title??'Задача';
-      return '<li><span>'+html(t)+'</span><span>'+html(val(f.minutes)?mins(f.minutes):'без отметки времени')+'</span></li>';
-    }).join('');
-    const sampleControl=state.demo&&!(state.facts||[]).length?btn('example','toggle',ui.example?'Показать мои отметки':'Показать учебный пример'):'';
+    const entries=picked.data?.entries.map(f=>'<li><span>'+html(ui.example?'Учебное занятие':state.tasks?.find(t=>t.id===f.taskId)?.title??'Задача')+'</span><b>'+minuteText(f.minutes)+'</b></li>').join('');
+    const calendar='<section class="pa-card"><h3>Календарь занятий</h3><div class="pa-heat">'+headings.map(w=>'<small>'+w+'</small>').join('')+'<i></i>'.repeat(pad)+heat+'</div><div class="pa-scale">Минуты <i class="zero"></i>0 <i class="low"></i>1–29 <i class="mid"></i>30–59 <i class="high"></i>60+</div><h4>'+fullFmt.format(utc(picked.date))+'</h4>'+(entries?'<ul>'+entries+'</ul>':'<small>Нет итогов занятий</small>')+'</section>';
     mount.classList.add('pa-history');
-    const currentPeriod=ui.mode==='week'?monday(through):monthOf(through);
-    const after=period.start>=currentPeriod;
-    const weekday='Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(x=>'<span>'+x+'</span>').join('');
-    const padding=ui.mode==='month'?((utc(period.start).getUTCDay()+6)%7):0;
-    const comparator=ui.metric==='time'?'<span class="pa-legend"><i></i> Факт <i class="pa-planned"></i> План отмеченных сессий</span>':'<span class="pa-legend">Последняя отмеченная оценка за день</span>';
-    let detail='Нет отметок за этот день. Это не означает, что работа не велась.';
-    if(ui.selected>through)detail='День ещё не наступил: в аналитику он не входит.';
-    if(selected){
-      const time=selected.minutes==null?'Без отметки времени':mins(selected.minutes)+' подтверждено';
-      const compare=selected.matchedCount?'<p class="pa-caption">'+mins(selected.matchedActual)+' из '+mins(selected.matched)+' по сессиям, где указаны и факт, и план.</p>':'';
-      const levels=['cognitive','physical'].map(k=>selected.levels[k]!=null?'<span class="pa-pill">'+html(metrics[k])+' <b>'+selected.levels[k]+'</b></span>':'').join('');
-      detail='<div class="pa-detail-lead">'+html(time)+'</div>'+compare+'<div class="pa-pills">'+levels+'</div><ul class="pa-entry-list">'+detailEntries+'</ul>';
-    }
-    mount.innerHTML='<header class="pa-hero"><div class="pa-kicker">ПРОШЕДШИЕ ДНИ</div><h2>Аналитика</h2><p>Как шла работа и каким было состояние.</p></header>'+
-      (ui.example?'<aside class="pa-example"><div><strong>Учебный пример</strong><span>Условные данные, не твоя история.</span></div>'+sampleControl+'</aside>':sampleControl?'<div class="pa-example-link">'+sampleControl+'</div>':'')+
-      '<div class="pa-segments" aria-label="Интервал">'+btn('mode','week','Неделя',ui.mode==='week')+btn('mode','month','Месяц',ui.mode==='month')+'</div>'+
-      '<section class="pa-card"><div class="pa-period"><button type="button" data-pa-action="navigate" data-pa-value="-1" aria-label="Предыдущий период">‹</button><strong>'+html(title)+'</strong><button type="button" data-pa-action="navigate" data-pa-value="1" aria-label="Следующий период"'+(after?' disabled':'')+'>›</button></div>'+
-      '<div class="pa-weekdays" aria-hidden="true">'+weekday+'</div><div class="pa-days">'+('<div aria-hidden="true"></div>').repeat(padding)+calendar+'</div>'+
-      '<p class="pa-calendar-key"><span>Есть отметки</span> · дни без отметок не считаются нулём</p></section>'+
-      '<section class="pa-card pa-trend"><div class="pa-kicker">ДИНАМИКА ЗА ПЕРИОД</div><h3>'+html(metrics[ui.metric])+'</h3>'+
-      '<div class="pa-metrics" aria-label="Показатель">'+btn('metric','time','Время',ui.metric==='time')+btn('metric','cognitive','Умственный',ui.metric==='cognitive')+btn('metric','physical','Физический',ui.metric==='physical')+'</div>'+
-      (hasData?trendSvg(rows,ui.metric)+comparator:'<div class="pa-empty-chart">Нет отметок за выбранный период</div>')+
-      (summary&&ui.metric==='time'?'<p class="pa-caption">'+html(summary)+' с подтверждением за '+recorded.length+' из '+period.series.filter(d=>d<=through).length+' дней периода.</p>':'')+'</section>'+
-      '<section class="pa-card" aria-live="polite"><div class="pa-kicker">ВЫБРАННЫЙ ДЕНЬ</div><h3>'+html(fullFmt.format(utc(ui.selected)))+'</h3>'+(selected?detail:'<p class="pa-caption">'+html(detail)+'</p>')+'</section>';
+    mount.innerHTML='<div class="pa-title"><h2>Аналитика</h2>'+sample+'</div><div class="pa-segments">'+btn('mode','recent','7 дней',ui.mode==='recent')+btn('mode','week','Неделя',ui.mode==='week')+btn('mode','month','Месяц',ui.mode==='month')+'</div>'+nav+hero+work+energy+calendar;
   }
-  const api={render,collect,periodDates,sampleFacts};
+  const api={render,seriesFor,collect,periodDates,sampleFacts};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.PlanAnalytics=api;
 })(globalThis);

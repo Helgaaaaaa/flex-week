@@ -86,6 +86,7 @@ const EnergyUI=(()=>{
     const target=$('energy-report');
     target.hidden=!isPersonal();
     if(target.hidden){
+      if(state.demo){target.replaceChildren();return;}
       target.hidden=false;
       target.innerHTML='<h2>Прогноз сил</h2><p>Чтобы оценивать нагрузку, нужен личный план. Учебные данные в расчёт не попадут.</p><button id="energy-personal">Открыть личный план</button>';
       $('energy-personal').onclick=()=>switchProfile(false);

@@ -457,7 +457,7 @@ function renderRhythm(){
     r.best.name+' — выполнено в среднем '+r.best.percent+'% плана.'+(r.enabled?' При равных условиях новые занятия попадут в это время.':' Подбор по истории выключен.');
   $('rhythm').innerHTML='<h2>Когда тебе легче работать?</h2><p>'+text+'</p>'+
     (state.demo?'<button id="own-rhythm">Перейти к своему плану</button>':
-    '<div class="rhythm-rows">'+r.rows.map(b=>'<div><span>'+b.name+'</span><b>'+(b.percent==null?'—':b.percent+'%')+'</b><small>'+b.days+' дн.</small></div>').join('')+'</div>'+
+    '<div><small>Выполнение плана за 90 дней</small>'+r.rows.map(b=>'<div class="band"><span>'+b.name+'<small> '+b.days+' дн.</small></span><progress aria-label="'+b.name+'" value="'+(b.percent??0)+'" max="100"></progress><b>'+(b.percent==null?'—':b.percent+'%')+'</b></div>').join('')+'</div>'+
     '<label class="check"><input type="checkbox" id="use-history" '+(r.enabled?'checked':'')+'> Учитывать мой ритм при подборе времени</label>'+
     '<details><summary>Как это считается?</summary><p>За последние 90 дней сравниваем выполненную долю плана по времени начала занятия. Утро до 12:00, день до 17:00, затем вечер. Каждый день имеет одинаковый вес. Дни без записей пропускаем. Это наблюдение по твоим отметкам, а не измерение способностей.</p><p>Приоритет получают сроки, отдых и ранее принятые занятия. Отдельная настройка «Запас сил» управляет прогнозом ресурсов.</p></details>');
   if($('own-rhythm'))$('own-rhythm').onclick=()=>switchProfile(false);
