@@ -1,0 +1,29 @@
+
+#friendly-conditions{display:grid;gap:.65rem;margin:.75rem 0 1rem}
+#friendly-conditions .fc-panel{border:1px solid #d5e0dc;border-radius:20px;padding:.82rem;background:#f6fbfd}
+#friendly-conditions h3{margin:0 0 .25rem}
+#friendly-conditions .fc-muted,#friendly-conditions .fc-feedback{font-size:.84rem;color:#4a5e54}
+#friendly-conditions .fc-resource{margin:.65rem 0 .1rem}
+#friendly-conditions .fc-resource-head,#friendly-conditions .fc-dates{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+#friendly-conditions .fc-date::first-letter{text-transform:uppercase}
+#friendly-conditions .fc-date{text-align:center}
+#friendly-conditions .fc-dates button{font-size:1.32rem;line-height:1;min-width:44px;background:white}
+#friendly-conditions .fc-state{font-size:.73rem;color:#23483f;background:#d8ece4;border-radius:20px;padding:.16rem .45rem;font-weight:650;white-space:nowrap}
+#friendly-conditions .fc-state.fc-warn{background:#f8e9ba;color:#67471c}
+#friendly-conditions .fc-segments,#friendly-conditions .fc-blocks{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;margin:.32rem 0 .56rem}
+#friendly-conditions .fc-segments button,#friendly-conditions .fc-tag{padding:.32rem .55rem;font-size:.81rem;min-height:36px;border-color:#a9bbb0}
+#friendly-conditions .fc-segments button[aria-pressed=true]{background:#182f28;color:white;border-color:#182f28}
+#friendly-conditions .fc-tag{background:#e8efeb}
+#friendly-conditions .fc-rest{background:#f3eae0}
+#friendly-conditions .fc-reserve{background:#deefec}
+#friendly-conditions .fc-windows{background:#d4ecf7}
+#friendly-conditions .fc-track{fill:#e2ebe6}
+#friendly-conditions .fc-fill-windows{fill:#438caa}
+#friendly-conditions .fc-fill-rest{fill:#b68d5c}
+#friendly-conditions .fc-fill-reserve{fill:#62a9a0}
+#friendly-conditions .fc-axis{fill:#43554d;font-size:10px;font-family:system-ui,sans-serif}
+#friendly-conditions svg{width:100%;display:block}
+#friendly-conditions .fc-time-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#friendly-conditions .fc-footer{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+#friendly-conditions .fc-footer p{margin:0}
+

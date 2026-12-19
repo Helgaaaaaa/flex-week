@@ -1,0 +1,46 @@
+const {startBrowser}=require('./browser-harness.cjs');
+const assert=require('node:assert/strict');
+const test=require('node:test');
+test('Условия: быстрые оценки, рабочий блок, отдых и резерв сохраняются только после подтверждения',async()=>{
+ const b=await startBrowser();const p=b.page;
+ try{
+  await p.locator('#tab-settings').click();
+  const panel=p.locator('#friendly-conditions');
+  const cognitive=panel.getByRole('group',{name:'Умственный ресурс',exact:true});
+  await cognitive.getByRole('button',{name:'Не знаю',exact:true}).click();
+  assert.equal(await p.locator('#day-cognitive').inputValue(),'');
+  await cognitive.getByRole('button',{name:'Небольшой',exact:true}).click();
+  assert.equal(await p.locator('#day-cognitive').inputValue(),'25');
+  await panel.getByRole('button',{name:'Убрать: Защищённый отдых, 13:00–14:00',exact:true}).click();
+  assert.equal(await p.locator('#day-rest').inputValue(),'');
+  await panel.getByText('Подставить типовое окно',{exact:true}).click();
+  await panel.getByRole('button',{name:'Пауза 30 мин',exact:true}).click();
+  assert.equal(await p.locator('#day-rest').inputValue(),'');
+  await panel.getByRole('button',{name:'Добавить блок',exact:true}).click();
+  assert.equal(await p.locator('#day-rest').inputValue(),'13:00–13:30');
+  p.once('dialog',d=>d.dismiss());
+  await panel.getByRole('button',{name:'Следующий день',exact:true}).click();
+  assert.equal(await p.locator('#day-date').inputValue(),'2026-12-09');
+  await panel.getByRole('button',{name:'Сохранить условия дня',exact:true}).click();
+  await p.locator('#tab-settings').click();
+  await panel.getByRole('button',{name:'Следующий день',exact:true}).click();
+  assert.equal(await p.locator('#day-date').inputValue(),'2026-12-10');
+  await panel.getByRole('button',{name:'Предыдущий день',exact:true}).click();
+  assert.equal(await p.locator('#day-rest').inputValue(),'13:00–13:30');
+  assert.equal(await p.locator('#day-cognitive').inputValue(),'25');
+  await panel.getByRole('button',{name:'Работа',exact:true}).click();
+  assert.equal(await panel.getByRole('button',{name:'Работа',exact:true}).getAttribute('aria-pressed'),'true');
+  await panel.getByRole('button',{name:'Убрать: Рабочие окна, 09:00–20:00',exact:true}).click();
+  await panel.getByRole('button',{name:'Добавить блок',exact:true}).click();
+  assert.equal(await p.locator('#day-windows').inputValue(),'13:00–14:00');
+  await panel.getByText('Подставить типовое окно',{exact:true}).click();
+  await panel.getByRole('button',{name:'Запас к вечеру',exact:true}).click();
+  await panel.getByRole('button',{name:'Добавить блок',exact:true}).click();
+  assert.equal(await p.locator('#day-reserve').inputValue(),'17:00–18:00');
+  await p.reload();
+  await p.locator('#tab-settings').click();
+  assert.equal(await p.locator('#day-windows').inputValue(),'09:00–20:00');
+  assert.equal(await p.locator('#day-reserve').inputValue(),'');
+  assert.deepEqual(b.errors,[]);assert.deepEqual(b.unexpected,[]);
+ }finally{await b.browser.close();}
+});
