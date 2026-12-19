@@ -131,7 +131,7 @@
     const first=state.days.map(d=>d.date).reduce((a,b)=>a<b?a:b,state.from.date);
     const end=state.days.map(d=>d.date).reduce((a,b)=>a>b?a:b,state.to||state.from.date);
     let pos=memory.get(container);
-    if(!pos||pos.source!==state){pos={source:state,date:state.from.date,preview:false};memory.set(container,pos);}
+    if(!pos||pos.source!==state){pos={source:state,date:state.sessions.find(s=>s.date>=state.from.date)?.date??state.from.date,preview:false};memory.set(container,pos);}
     if(pos.date<first||pos.date>end)pos.date=state.from.date;
     if(!proposal)pos.preview=false;
     const use=(pos.preview?proposal?.sessions:state.sessions)??[];

@@ -68,8 +68,25 @@ function changeList(p){
   }
   return all;
 }
+function renderNext(){
+  const target=$('next-session');
+  target.hidden=!!proposal;
+  if(proposal)return;
+  const next=state.sessions.find(s=>future(s)&&taskBy(s.taskId)?.remaining>0);
+  const total=state.tasks.filter(t=>t.status==='active').reduce((n,t)=>n+(t.remaining||0),0);
+  const task=taskBy(next?.taskId);
+  target.innerHTML=next?
+    '<div class="next-meta">Ближайшее занятие · '+slotLabel(next)+'</div><strong>'+esc(task.title)+'</strong>'+
+    '<p>'+esc(task.goal||'Осталось по задаче '+task.remaining+' мин')+' · Всего в работе '+total+' мин</p>'+
+    '<button id="record-next">Отметить факт →</button>':
+    '<strong>Нет запланированных занятий</strong><p>'+(total?'Осталось распределить '+total+' мин. Проверь условия дня.':'Укажи запас сил в «Условиях» и добавь задачу.')+'</p>';
+  if(next)$('record-next').onclick=()=>{
+    tab('facts');put('fact-session',slotId(next));$('fact-session').onchange();
+  };
+}
 function renderPlan(){
-  $('subtitle').textContent=state.demo?'Демо · условные данные в часовом поясе Москвы':'Мои задачи и личные ограничения';
+  renderNext();
+  $('subtitle').textContent=state.demo?'Демо · декабрь 2026 · Москва':'Мои задачи и личные ограничения';
   $('range').textContent=dstr(state.from.date)+' '+fmt(state.from.time)+' — '+dstr(state.to);
   globalThis.ScheduleTimeline?.render($('visual-schedule'),state,proposal);
   const p=proposal, box=$('proposal');
@@ -77,9 +94,11 @@ function renderPlan(){
   $('accept-plan').disabled=!!p?.days.some(d=>d.fixedConflicts.length);
   if(p){
     const changes=changeList(p);
+    $('proposal-title').textContent=p.complete?'Предложение · всё помещается':'Предложение · нужна проверка';
+    $('accept-plan').textContent=p.complete?'Принять план':'Принять с оговорками';
     const available=p.days.reduce((n,d)=>n+d.availableMinutes,0),reserve=p.days.reduce((n,d)=>n+d.reserveMinutes,0),used=p.days.reduce((n,d)=>n+d.reserveUsed,0);
     const rest=state.days.filter(d=>d.date>=state.from.date&&d.date<=state.to).flatMap(d=>d.rest).reduce((n,r)=>n+r.end-r.start,0);
-    const diagnostics=[...p.warnings,...p.days.flatMap(d=>[...d.fixedConflicts.map(x=>dstr(d.date)+': '+x),...(d.unknown?.length?[dstr(d.date)+': неизвестны '+d.unknown.join(', ')]:[])])];
+    const diagnostics=p.warnings;
     const hard=p.days.some(d=>d.fixedConflicts.length);
     $('proposal-list').innerHTML='<p><b>'+p.proposedMinutes+' из '+p.requiredMinutes+' мин</b> размещено · '+available+' мин доступно после ограничений.</p>'+
       '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b> · защищённый отдых '+rest+' мин, не передвигается.</p>'+
@@ -103,7 +122,7 @@ function renderPlan(){
   }).join('')||info('Нет дней в плане.');
 }
 function renderTasks(){
-  $('tasks-list').innerHTML=state.tasks.map(t=>'<div class="entry"><div><b>'+esc(t.title)+'</b><p class="muted">'+(t.status==='draft'?'Черновик · не занимает время':esc(t.remaining)+' мин осталось'+(t.due?' · до '+dstr(t.due.date)+' '+fmt(t.due.time):''))+'</p></div><button id="edit-'+t.id+'" data-edit="'+t.id+'">Править</button></div>').join('')||info('Задач пока нет.');
+  $('tasks-list').innerHTML=state.tasks.map(t=>'<div class="entry"><div><b>'+esc(t.title)+'</b>'+(t.goal?info(t.goal):'')+'<p class="muted">'+(t.status==='draft'?'Черновик · не занимает время':esc(t.remaining)+' мин осталось'+(t.due?' · до '+dstr(t.due.date)+' '+fmt(t.due.time):''))+'</p></div><button id="edit-'+t.id+'" data-edit="'+t.id+'">Править</button></div>').join('')||info('Задач пока нет.');
 }
 function renderFacts(){
   const old=$('fact-session').value,cur=$('fact-date').value;
@@ -141,7 +160,7 @@ function put(id,v){$(id).value=v??'';}
 function editTask(t=null){
   editing=t?.id??null;tab('tasks');$('task-form').hidden=false;
   $('editor-title').textContent=t?'Параметры задачи':'Новая задача';
-  put('task-title',t?.title);put('task-remaining',t?.remaining);put('task-due-date',t?.due?.date);
+  put('task-title',t?.title);put('task-goal',t?.goal);put('task-remaining',t?.remaining);put('task-due-date',t?.due?.date);
   put('task-due-time',t?.due?fmt(t.due.time):'');put('task-min',t?.min);put('task-max',t?.max);
   put('task-cognitive',t?.rate?.cognitive);put('task-physical',t?.rate?.physical);
   put('task-windows',t?.rawWindows??t?.windows?.map(w=>w.date+' '+rangeText(w)).join('\n'));
@@ -153,7 +172,7 @@ function editTask(t=null){
 function collectTask(status){
   const prev=taskBy(editing), date=$('task-due-date').value,time=minute($('task-due-time').value), rawWindows=$('task-windows').value;
   const w=parts(rawWindows,true);
-  const value={id:prev?.id??uid(),title:$('task-title').value.trim(),status,remaining:numeric('task-remaining'),min:numeric('task-min'),max:numeric('task-max'),rate:levels(numeric('task-cognitive'),numeric('task-physical')),due:date||$('task-due-time').value?{date,time}:null,windows:w.ranges,rawWindows,movable:$('task-movable').checked,urgent:$('task-urgent').checked};
+  const value={id:prev?.id??uid(),title:$('task-title').value.trim(),goal:$('task-goal').value.trim(),status,remaining:numeric('task-remaining'),min:numeric('task-min'),max:numeric('task-max'),rate:levels(numeric('task-cognitive'),numeric('task-physical')),due:date||$('task-due-time').value?{date,time}:null,windows:w.ranges,rawWindows,movable:$('task-movable').checked,urgent:$('task-urgent').checked};
   return {value, windowErrors:w.errors};
 }
 function replaceTask(t){const i=state.tasks.findIndex(x=>x.id===t.id);if(i<0)state.tasks.push(t);else state.tasks[i]=t;editing=t.id;}
@@ -183,6 +202,7 @@ $('save-draft').onclick=()=>{
 };
 $('task-sample').onclick=()=>{
   if(!$('task-title').value.trim())put('task-title','Срочно: исправить презентацию');
+  if(!$('task-goal').value.trim())put('task-goal','Отправить готовую версию');
   put('task-remaining',90);put('task-min',30);put('task-max',60);put('task-due-date','2026-12-11');put('task-due-time','19:00');
   put('task-cognitive',10);put('task-physical',4);
   put('task-windows','2026-12-10 18:00–19:00\n2026-12-11 18:00–19:00');
@@ -276,7 +296,7 @@ $('fact-section').onsubmit=e=>{
   if(point(date,time)>cutoff())state.from={date,time};
   if(date>state.to){state.to=date;if(!obj(date))replaceDay(makeDay(date));}
   $('fact-session').value='';put('fact-minutes','');put('fact-cognitive','');put('fact-physical','');
-  proposal=Engine.plan(state);store();render();say('Факт сохранён отдельно от плана. Осталось '+t.remaining+' мин.');tab('facts');
+  proposal=Engine.plan(state);store();render();say('Факт сохранён. Осталось '+t.remaining+' мин. В разделе «План» доступен пересчёт.');tab('facts');
 };
 function replaceState(demo){if(!confirm('Заменить текущую неделю и удалить её задачи и историю?'))return;
   state=fresh(demo);editing=null;document.querySelectorAll('form').forEach(f=>f.reset());$('task-form').hidden=true;fillSettings();saveClear(demo?'Демо загружено.':'Чистая неделя готова.');tab('plan');}
@@ -290,6 +310,11 @@ document.addEventListener('click',e=>{
     for(const d of state.days)d.fixed=d.fixed.filter(f=>f.id!==drop);
     propose('Фиксированное событие убрано. Проверь новый вариант.');
   }
+});
+$('reload').onclick=()=>location.reload();
+$('stale').oncancel=e=>e.preventDefault();
+window.addEventListener('storage',e=>{
+  if((e.key===KEY||e.key===null)&&!$('stale').open)$('stale').showModal();
 });
 if(state.pending)proposal=Engine.plan(state);
 fillSettings();render();tab('plan',false);

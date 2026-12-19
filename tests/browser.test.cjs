@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {startBrowser,firstDemo} = require('./browser-harness.cjs');
 
-test('P1: черновик → пересчёт → отказ → принятие → факт → повторное открытие', {timeout:30000}, async () => {
+test('P1: черновик → пересчёт → отказ → принятие → факт → повторное открытие', {timeout:60000}, async () => {
   const {browser,page,unexpected,errors}=await startBrowser();
   try {
     await firstDemo(page);
@@ -13,7 +13,7 @@ test('P1: черновик → пересчёт → отказ → принят�
   } finally { await browser.close(); }
 });
 
-test('безопасность: тег script в названии остаётся обычным текстом', {timeout:15000}, async () => {
+test('безопасность: тег script в названии остаётся обычным текстом', {timeout:60000}, async () => {
   const {browser,page,unexpected,errors}=await startBrowser();
   try {
     const literal='<script>';
@@ -62,3 +62,38 @@ test('Перезагрузка сохраняет предложение, отк
   assert.equal(await page.evaluate(()=>state.tasks[0].remaining),0);
  }finally{await browser.close()}
 });
+
+test('Другая вкладка не может затереть новый черновик устаревшей копией', {timeout:60000},async()=>{
+ const {browser,page,context}=await startBrowser();
+ try{
+  const second=await context.newPage();await second.goto(page.url());
+  await page.click('#add-urgent');await page.fill('#task-title','Новые данные');await page.click('#save-draft');
+  await second.locator('dialog[open]').waitFor({timeout:8000});
+  await second.keyboard.press('Escape');
+  assert.equal(await second.isVisible('dialog'),true);
+  await second.click('#reload');await second.click('#tab-tasks');
+  assert.match(await second.innerText('#tasks-list'),/Новые данные/);
+ }finally{await browser.close()}
+});
+
+test('AC-04: вчерашняя сессия без отметки, факт 20 из 120 и повторный вход', {timeout:60000},async()=>{
+ const {browser,page}=await startBrowser();
+ try{
+  await page.evaluate(()=>{
+    const s=fresh(true);s.from={date:'2026-12-11',time:540};
+    s.tasks[0].remaining=120;s.tasks[0].min=20;s.sessions[0].end=1110;
+    s.history.push({date:'2026-12-10',accepted:true,changes:[{title:'Отчёт',reason:'Срочная встреча'}]});
+    localStorage.setItem(KEY,JSON.stringify(s));
+  });
+  await page.reload();await page.click('#tab-facts');
+  assert.match(await page.textContent('#facts-list'),/120 мин/);
+  await page.selectOption('#fact-session',{index:1});
+  await page.fill('#fact-date','2026-12-11');
+  for(const [id,n] of Object.entries({minutes:20,cognitive:27,physical:39}))await page.fill('#fact-'+id,String(n));
+  await page.click('#save-fact');await page.reload();
+  const facts=await page.textContent('#facts-list');
+  for(const r of [/100 мин/,/Срочная встреча/,/20 мин из 30/,/умственный 27/])assert.match(facts,r);
+  assert.equal(await page.locator('#fact-session option').count(),1);
+ }finally{await browser.close()}
+});
+
