@@ -78,19 +78,23 @@ function renderPlan(){
   }).join('');
   const p=proposal, box=$('proposal');
   box.hidden=!p;
+  $('accept-plan').disabled=!!p?.days.some(d=>d.fixedConflicts.length);
   if(p){
     const changes=changeList(p);
     const available=p.days.reduce((n,d)=>n+d.availableMinutes,0),reserve=p.days.reduce((n,d)=>n+d.reserveMinutes,0),used=p.days.reduce((n,d)=>n+d.reserveUsed,0);
     const rest=state.days.filter(d=>d.date>=state.from.date&&d.date<=state.to).flatMap(d=>d.rest).reduce((n,r)=>n+r.end-r.start,0);
     const diagnostics=[...p.warnings,...p.days.flatMap(d=>[...d.fixedConflicts.map(x=>dstr(d.date)+': '+x),...(d.unknown?.length?[dstr(d.date)+': неизвестны '+d.unknown.join(', ')]:[])])];
+    const hard=p.days.some(d=>d.fixedConflicts.length);
     $('proposal-list').innerHTML='<p><b>'+p.proposedMinutes+' из '+p.requiredMinutes+' мин</b> размещено · '+available+' мин доступно после ограничений.</p>'+
       '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b> · защищённый отдых '+rest+' мин, не передвигается.</p>'+
       (changes.length?'<ul class="compact">'+changes.map(c=>'<li><b>'+esc(c.title)+'</b><br>'+esc(c.before.join(', ')||'вне плана')+' → '+esc(c.after.join(', ')||'вне плана')+'<br><small>'+esc(c.reason)+'</small></li>').join('')+'</ul>':info('Переносы не нужны или подходящих мест нет.'))+
       (p.conflicts.length?'<div class="alert"><b>Не весь объём помещается</b><ul class="compact">'+p.conflicts.map(c=>'<li><b>'+esc(taskBy(c.taskId)?.title)+'</b>: дефицит '+c.missingMinutes+' мин. '+esc(c.reason)+'</li>').join('')+'</ul><p>Можно добавить доступное окно, уточнить состояние или явно согласовать другой срок. Отдых и минимумы не ослабляются автоматически.</p></div>':'')+
+      (hard?'<div class="alert"><b>План нельзя принять:</b> сначала устрани пересечение фиксированных ограничений в разделе «Условия».</div>':'')+
       (diagnostics.length?'<details><summary>Предупреждения · '+diagnostics.length+'</summary><ul class="compact">'+diagnostics.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')+
       '<details><summary>Расход и остаток по дням</summary><ul class="compact">'+p.days.filter(d=>Object.values(d.spent).some(Boolean)||d.reserveMinutes||d.fixedConflicts.length).map(d=>'<li>'+dstr(d.date)+': '+state.resources.map(r=>esc(r.title)+' '+round(d.spent[r.id])+' израсх., '+round(d.remaining[r.id])+' осталось (мин. '+r.min+')').join('; ')+(d.reserveMinutes?'; резерв '+d.reserveRemaining+' мин':'')+'</li>').join('')+'</ul></details>';
   }
   $('rejected').innerHTML=state.rejected?.length?'<div class="alert"><b>Задачи, которые требуют решения</b><ul class="compact">'+state.rejected.map(x=>'<li>'+esc(taskBy(x.taskId)?.title)+' · '+esc(x.reason)+'</li>').join('')+'</ul></div>':'';
+  if(state.issues?.length){$('rejected').innerHTML+='<details class="alert"><summary>Ограничения, требующие проверки</summary><ul class="compact">'+state.issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>';}
   const selected=new Set([...state.sessions.map(s=>s.date),...state.days.filter(d=>d.fixed.length||d.reserve.length).map(d=>d.date)]);
   const visible=state.days.filter(d=>selected.has(d.date)||dates(state.from.date,plusDays(state.from.date,6)).includes(d.date));
   $('calendar').innerHTML=visible.map(d=>{
@@ -205,7 +209,7 @@ $('activate-task').onclick=()=>{
 };
 $('suggest-plan').onclick=()=>propose();
 $('accept-plan').onclick=()=>{
-  if(!proposal)return;
+  if(!proposal||proposal.days.some(d=>d.fixedConflicts.length))return;
   state.history.push({date:state.from.date,accepted:true,changes:changeList(proposal)});
   state.sessions=clone(proposal.sessions);
   state.rejected=clone(proposal.conflicts);
