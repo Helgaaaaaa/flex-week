@@ -115,3 +115,65 @@ body>header{overflow:visible}
 #undo-panel #dismiss-undo{background:transparent;color:white;font-size:1.25rem;padding:4px;border:none}
 #tasks-list .session-action{flex-shrink:0;margin-left:auto}
 @media(max-width:450px){#undo-panel{gap:7px;padding:8px 10px;font-size:.81rem}}
+#flow:empty,#why-plan:empty{display:none}
+#flow{margin:.75rem 0}
+#flow:has(#start-own),#rhythm{background:#ffffffbd;padding:1.2rem;border-radius:20px;border:1px solid white}
+#flow h3,#rhythm h2{margin:0;font-size:1.32rem}
+#flow p,#why-plan,#rhythm p,#setup p{color:#334f5c;font-size:.95rem;margin:.5rem 0 1rem}
+#flow button{font-size:.9rem}
+#flow #add-urgent,#show-rhythm{background:none;border:none;color:#1b5367}
+#flow:has(#start-own) button{width:100%}
+#setup{max-height:92svh;width:480px}
+#setup h2{font-size:1.35rem}
+#setup .check,#rhythm .check{margin:1rem 0}
+#load-presets{border:0;margin:1.1rem 0;padding:0}
+#load-presets legend{font-weight:600;margin-bottom:.4rem}
+#load-presets button{font-size:.87rem;margin:0 .2rem .4rem 0;padding:.6rem .8rem}
+#load-presets [aria-pressed=true]{background:#183642;color:white}
+#load-info{display:block;color:#385463}
+#task-more{background:#e8f4f6;padding:.9rem;border-radius:14px}
+#tasks-section:has(#task-form:not([hidden])) .bar{display:none}
+#task-form h3{margin-top:0}
+#review-plan{background:#cdf5e6;border:none;margin-bottom:1rem}
+.rhythm-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rhythm-rows div{display:grid;gap:3px;padding:.7rem;border-radius:15px;background:#dff4ef}
+.rhythm-rows b{font-size:1.4rem}
+#why-plan{margin:.5rem 0}
+@media(max-width:959px){
+ #plan-section:has(#proposal[hidden]) #flow{order:-2;margin:0}
+ #flow:has(#start-own){padding:1rem}
+ #flow:has(#start-own) p{margin:.35rem 0 .65rem}
+ #flow:has(#start-own) button{padding:.52rem .6rem}
+}
+#waiting{margin:.5rem 0;background:#fef2d4;border:0;width:100%;overflow-wrap:anywhere}
+@media(max-width:959px){#plan-section:has(#proposal[hidden]) #waiting{order:-2}}
+#task-form:not([hidden])~#tasks-list{display:none}
+#task-form .fields{margin-block:.5rem}
+#task-form .primary{min-width:170px}
+#tasks-section:has(#task-form:not([hidden])) .card{padding:1.3rem}
+#setup-form .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#setup-form .primary{position:sticky;bottom:0;background:#173947;width:100%}
+#setup-form input[type=time]{width:100%;min-width:0}
+#setup-form .bar{margin-bottom:.4rem}
+#setup-form .check{margin:.65rem 0}
+#setup-form .bar>*{margin:0}
+#proposal-list{display:flex;flex-direction:column}
+#proposal-list>ul{order:-1}
+#proposal-list p{margin:.45rem 0}
+#proposal-list details{font-size:.86rem}
+#proposal-list summary{padding:.35rem 0}
+#task-form>.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#task-form>.fields label:first-child{grid-column:1/-1}
+#load-presets button{padding:.55rem .65rem}
+@media(max-width:959px){
+ .personal #plan-section:has(#proposal[hidden]) #next-session{order:-2}
+ body[data-view=tasks]:has(#task-form:not([hidden]))>header,body[data-view=plan]:has(#proposal:not([hidden]))>header{display:none}
+ #tasks-section:has(#task-form:not([hidden])) .card{padding:.7rem}
+ #task-form>.row:last-child{padding:.45rem 0}
+ #task-form>.row:last-child button{min-width:0;font-size:.81rem;padding:.45rem .55rem}
+ #task-form>.row:last-child button:first-child{flex-grow:1}
+ #task-form .fields{margin:.2rem 0}
+ #task-form label{margin:.45rem 0}
+ #task-form h3{margin-bottom:.3rem}
+ #setup{padding:1rem}
+}

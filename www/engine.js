@@ -52,7 +52,37 @@
     for(const r of state.resources || []) if(!number(t.rate?.[r.id])) errs.push('Не указан расход: '+r.title+'. Введи 0 только если расход действительно нулевой.');
     return errs;
   }
+  // Compare completion in planned time slots. One vote per day and time band.
+  const bands=[{name:'Утро',start:0,end:720},{name:'День',start:720,end:1020},{name:'Вечер',start:1020,end:1440}];
+  function rhythm(state){
+    const until=state.from.date;
+    const since=new Date(Date.parse(until+'T00:00:00Z')-89*86400000).toISOString().slice(0,10);
+    const groups=bands.map(()=>new Map()),seen=new Set(),dates=new Set();
+    for(const f of state.facts||[]){
+      const [,date,startText]=String(f.key).split('/');
+      const start=Number(startText);
+      if(!iso(date)||date<since||date>until||f.date>until||f.excluded||seen.has(f.key)||
+         !minute(start)||start===1440||!number(f.minutes)||!number(f.planned)||!f.planned)continue;
+      const group=groups[bands.findIndex(b=>start<b.end)];
+      const row=group.get(date)||{done:0,planned:0};
+      row.done+=Math.min(f.minutes,f.planned);row.planned+=f.planned;
+      group.set(date,row);dates.add(date);seen.add(f.key);
+    }
+    const rows=bands.map((b,i)=>{
+      const days=[...groups[i].values()];
+      return {...b,days:days.length,percent:days.length?Math.round(100*days.reduce((n,r)=>n+r.done/r.planned,0)/days.length):null};
+    });
+    const eligible=rows.filter(b=>b.days>=3).sort((a,b)=>b.percent-a.percent);
+    const sorted=[...dates].sort();
+    const span=sorted.length?(Date.parse(sorted.at(-1))-Date.parse(sorted[0]))/86400000:0;
+    const comparable=eligible.length>=2&&span>=7;
+    const best=comparable&&eligible[0].percent-eligible[1].percent>=15?eligible[0]:null;
+    return {rows,days:dates.size,span,comparable,best,enabled:!state.demo&&state.adapt===true};
+  }
   function plan(state) {
+    const pattern=rhythm(state);
+    const preferred=pattern.enabled?pattern.best:null;
+    const suited=s=>preferred&&s.start>=preferred.start&&s.start<preferred.end;
     const from = state.from, to = state.to;
     const resources = state.resources || [];
     const warnings=[];
@@ -179,6 +209,7 @@
           for(const count of lengths) {
             if(count<t.min||count>max)continue;
             const points=new Set([gap.start,gap.end-count]);
+            if(mode===3)points.add(preferred.start);
             for(const s of prior)points.add(s.start);
             for(const s of l.reserve){points.add(s.end);points.add(s.start-count);}
             for(const start of points) {
@@ -188,7 +219,7 @@
               const reserve=l.reserve.reduce((n,x)=>n+overlap(x,s),0);
               const tiny=remaining-count>0&&remaining-count<t.min?1:0;
               const dkey=+date.replace(/-/g,'');
-              const key=mode===0?[-reused,tiny,reserve,-count,dkey,start]: mode===1?[tiny,-count,reserve,-reused,dkey,start]:[tiny,reserve,-count,-reused,dkey,start];
+              const key=mode===3?[-reused,tiny,reserve,-count,dkey,suited(s)?0:1,start]:mode===0?[-reused,tiny,reserve,-count,dkey,start]: mode===1?[tiny,-count,reserve,-reused,dkey,start]:[tiny,reserve,-count,-reused,dkey,start];
               if(!kbest||less(key,kbest)){best=s;kbest=key;}
             }
           }
@@ -209,7 +240,7 @@
       (a,b)=>compareUr(a,b)||Number(!relevant.some(o=>o.taskId===a.id))-Number(!relevant.some(o=>o.taskId===b.id))||compareDue(a,b)||a.id.localeCompare(b.id)
     ];
     let best;
-    for(const comparator of comparators) for(const mode of [0,1,2]) {
+    for(const comparator of comparators) for(const mode of (preferred?[0,1,2,3]:[0,1,2])) {
       const map=defaultLedgers();
       applyLocks(map,false);
       for(const [date,l] of map) {
@@ -232,9 +263,10 @@
       const ur=tasks.filter(t=>t.urgent);
       const usedReserve=Array.from(map.values()).reduce((n,l)=>n+l.slots.reduce((m,s)=>m+l.reserve.reduce((j,r)=>j+overlap(s,r),0),0),0);
       const kept=scheduled.reduce((n,s)=>n+Number(relevant.some(o=>equivalent(o,s))),0);
+      const matched=preferred?scheduled.filter(s=>suited(s)&&!relevant.some(o=>equivalent(o,s))).reduce((n,s)=>n+len(s),0):0;
       const score=[-ur.filter(full).length,-ur.reduce((n,t)=>n+(result.get(t.id)||0),0),-tasks.filter(full).length,
-        -Array.from(result.values()).reduce((n,m)=>n+m,0),-kept,usedReserve,scheduled.length];
-      if(!best||less(score,best.score))best={map,result,scheduled,score};
+        -Array.from(result.values()).reduce((n,m)=>n+m,0),-kept,usedReserve,scheduled.length,-matched];
+      if(!best||less(score,best.score))best={map,result,scheduled,score,matched};
     }
     const conflicts=[];
     for(const t of tasks) {
@@ -273,7 +305,7 @@
         spent:{...l.spent},remaining,fixedConflicts:l.issues.slice(),unknown:l.unknown.slice()};
     });
     const passThrough=locks.filter(s=>!best.scheduled.includes(s));
-    return {sessions:[...historical,...best.scheduled,...passThrough,...outside].map(s=>({...s})).sort(orderSession),conflicts,days,
+    return {preferred,matched:best.matched,sessions:[...historical,...best.scheduled,...passThrough,...outside].map(s=>({...s})).sort(orderSession),conflicts,days,
       complete:conflicts.length===0&&warnings.length===0,warnings,proposedMinutes:Array.from(best.result.values()).reduce((a,b)=>a+b,0),
       requiredMinutes:tasks.reduce((n,t)=>n+(Number.isInteger(t.remaining)&&t.remaining>0?t.remaining:0),0)};
   }
@@ -306,7 +338,7 @@
     const reserve=total(intersections([next],state.days.find(d=>d.date===next.date).reserve||[]));
     return {next,reserve};
   }
-  const api={plan,formatTime,validateTask,replacement};
+  const api={plan,formatTime,validateTask,replacement,rhythm};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.Engine=api;
 })(globalThis);

@@ -102,7 +102,7 @@
   }
   function makeDetail(info,date,canEdit){
     const e=node('div','vst-detail');e.append(node('h3','vst-day-title',short(date)));
-    if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет. Период можно изменить в разделе «Условия».'));return e;}
+    if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет. Период можно изменить в разделе «Мой день».'));return e;}
     if(info.conflict)e.append(node('p','vst-warning','Есть пересечение блоков или задача вне рабочего окна.'));
     const metrics=node('div','vst-numbers');
     const data=info.total>0?[['Занято',duration(info.busy),'busy'],['Свободно',duration(info.available),'open'],...(info.held?[['В резерве',duration(info.held),'held']]:[])]:[];
