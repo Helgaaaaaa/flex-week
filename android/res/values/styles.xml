@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="PlannerTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#EFF3F0</item>
+        <item name="android:colorAccent">#145842</item>
+        <item name="android:statusBarColor">#12372B</item>
+        <item name="android:navigationBarColor">#12372B</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
