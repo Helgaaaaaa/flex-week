@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="ru.flexweek.planner"
-    android:versionCode="1"
-    android:versionName="1.0-p1">
+    package="ru.flexweek.planner.visual"
+    android:versionCode="2"
+    android:versionName="1.1-p1">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35" />
     <application
         android:allowBackup="false"
@@ -10,12 +10,12 @@
         android:fullBackupContent="false"
         android:debuggable="false"
         android:icon="@drawable/ic_planner"
-        android:label="Гибкая неделя"
+        android:label="Гибкая неделя · новая"
         android:supportsRtl="true"
         android:theme="@style/PlannerTheme"
         android:usesCleartextTraffic="false">
         <activity
-            android:name=".MainActivity"
+            android:name="ru.flexweek.planner.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

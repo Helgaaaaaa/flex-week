@@ -60,7 +60,7 @@ fi
 "$tools/apksigner" verify --verbose "$tmp/signed.apk"
 "$tools/zipalign" -c -p 4 "$tmp/signed.apk"
 permissions="$("$tools/aapt2" dump permissions "$tmp/signed.apk")"
-[[ "$permissions" == 'package: ru.flexweek.planner' ]] ||
+[[ "$permissions" == 'package: ru.flexweek.planner.visual' ]] ||
   err "Неожиданные разрешения Android: $permissions"
 cp -- "$tmp/signed.apk" "$out"
 printf 'APK готов: %s\n' "$out"
