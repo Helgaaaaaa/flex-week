@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#c6eff4"><title>Гибкая неделя</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="analytics.css"><link rel="stylesheet" href="conditions.css"><link rel="stylesheet" href="energy-motion.css"><link rel="stylesheet" href="brick-motion.css"><link rel="stylesheet" href="breeze.css"><script defer src="personal-energy.js"></script><script defer src="engine.js"></script><script defer src="timeline.js"></script><script defer src="analytics.js"></script><script defer src="energy-motion.js"></script><script defer src="brick-motion.js"></script><script defer src="conditions.js"></script><script defer src="dictation.js"></script><script defer src="energy-ui.js"></script><script defer src="app.js"></script><script defer src="voice.js"></script></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#c6eff4"><title>Гибкая неделя</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="analytics.css"><link rel="stylesheet" href="conditions.css"><link rel="stylesheet" href="energy-motion.css"><link rel="stylesheet" href="brick-motion.css"><link rel="stylesheet" href="breeze.css"><script defer src="personal-energy.js"></script><script defer src="engine.js"></script><script defer src="timeline.js"></script><script defer src="analytics.js"></script><script defer src="energy-motion.js"></script><script defer src="brick-motion.js"></script><script defer src="conditions.js"></script><script defer src="dictation.js"></script><script defer src="energy-ui.js"></script><link rel="stylesheet" href="results.css"><script defer src="results.js"></script><script defer src="app.js"></script><script defer src="voice.js"></script></head>
 <body><header><div class="wrap"><div class="kicker">ЛИЧНОЕ РАСПИСАНИЕ</div><h1>Гибкая неделя</h1><p id="subtitle">План, который можно изменить</p></div></header>
 <nav class="nav" aria-label="Разделы"><div class="wrap"><button id="tab-plan" data-tab="plan"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v5m10-5v5M3 11h18m-12 5h6"/></svg></span><span>План</span></button><button id="tab-tasks" data-tab="tasks"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="m8 10 2 2 5-5m-6 9h6"/></svg></span><span>Задачи</span></button><button id="tab-analytics" data-tab="analytics"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 4 2 5-7m0 0v5m0-5h-5"/></svg></span><span>Аналитика</span></button><button id="tab-settings" data-tab="settings"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span><span>Мой день</span></button><button id="tab-facts" data-tab="facts"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v4m5-7v7m5-11v11m5-15v15"/></svg></span><span>Итоги</span></button></div></nav>
 <main class="wrap"><p id="notice" role="status" hidden></p>
@@ -29,11 +29,45 @@
 <details class="card settings-period"><summary>Период планирования</summary><form id="period-form" class="fields"><label>Дата пересчёта <input required id="from-date" type="date"></label><label>С этого времени <input required id="from-time" type="time"></label><label>Горизонт до <input required id="to-date" type="date"></label><button class="primary">Сохранить период</button></form></details>
 <div class="card"><h3>Фиксированное событие / форс-мажор</h3><form id="fixed-form"><label>Название <input required id="fixed-title" maxlength="80"></label><div class="fields"><label>Дата <input required id="fixed-date" type="date"></label><label>Начало <input required id="fixed-start" type="time"></label><label>Конец <input required id="fixed-end" type="time"></label><label>Умственная нагрузка, всего <input id="fixed-cognitive" type="number" min="0" step="any"></label><label>Физическая нагрузка, всего <input id="fixed-physical" type="number" min="0" step="any"></label></div><button class="primary">Закрепить событие</button></form><div id="fixed-list"></div></div>
 <div class="card"><h3>Данные на этом устройстве</h3><p class="muted">Учебный пример и личный план хранятся отдельно в этом браузере.</p><div class="row"><button id="reset-demo">Открыть пример</button><button id="blank-week">Мой личный план</button></div></div></section>
-<section id="facts-section" hidden><div class="card"><h2>Итог занятия</h2><p class="muted">Выбери занятие и запиши, сколько удалось сделать. Если не было работы, укажи 0 минут. Оценки за сегодня уточнят остаток сил на день.</p>
-<button id="review-plan" hidden>Посмотреть обновлённый план →</button><form id="fact-section"><label>Сессия <select id="fact-session" required></select></label><div class="fields"><label>Выполнено, мин <input id="fact-minutes" type="number" min="0" required></label><label>Дата отметки <input id="fact-date" type="date" required></label><label>Время <input id="fact-time" type="time" required></label><label>Концентрация после · 0–100 <input id="fact-cognitive" type="number" min="0" max="100" step="any" required></label><label>Запас сил после · 0–100 <input id="fact-physical" type="number" min="0" max="100" step="any" required></label></div><details id="before-box" hidden><summary>Состояние до занятия и длительность</summary>
-<p id="before-type"></p><small>Заполни, если помнишь обе оценки. Для расчёта расхода нужны реальные минуты занятия, без перерывов.</small>
-<div class="fields"><label>Концентрация до<input id="pre-cognitive" type="number" min="0" max="100"></label><label>Силы до<input id="pre-physical" type="number" min="0" max="100"></label><label>Длительность, мин<input id="elapsed" type="number" min="10" max="240" placeholder="10–240"></label></div></details>
-<label class="check"><input type="checkbox" id="exclude-fact"> Исключить из истории для расчёта</label><button id="save-fact" class="primary">Сохранить итог</button></form><p id="fact-error" role="status" class="errors"></p></div><div class="card"><h2>История и остатки</h2><div id="facts-list"></div></div></section>
+<section id="facts-section" hidden>
+<div class="card result-card">
+<div class="bar"><h2>Итог занятия</h2><button id="review-plan" hidden>К плану →</button></div>
+<div id="result-empty" hidden><p>Все итоги записаны</p><button type="button" data-tab="plan">К расписанию →</button></div>
+<form id="fact-section">
+<div id="result-task">
+<button id="result-grip" type="button" aria-label="Перетащить занятие на результат" title="Перетащи на результат">
+<svg viewBox="0 0 16 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+<div class="result-caption"><strong id="result-title"></strong><small id="result-slot"></small></div>
+<select id="fact-session" required aria-label="Выбрать занятие"></select><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="white" stroke-width="2"/></svg></span>
+</div>
+<div id="drop-guide" aria-live="polite">Перетащи карточку или нажми</div>
+<div id="result-zones" role="group" aria-label="Выполнение занятия">
+<button type="button" data-zone="skip"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Пропуск</button>
+<button type="button" data-zone="part"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Часть</button>
+<button type="button" data-zone="full"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>Готово</button>
+</div>
+<div class="result-meter work" id="work-meter">
+<div><label for="fact-minutes">Выполнено</label><input id="fact-minutes" type="number" min="0" required placeholder="—" inputmode="numeric"><span id="result-total"></span></div>
+<input class="result-track" id="slide-minutes" type="range" min="0" max="60" step="1" aria-label="Выполнено минут">
+</div>
+<div class="result-energies">
+<div class="result-meter mind"><div><label for="fact-cognitive">Концентрация</label><input id="fact-cognitive" type="number" min="0" max="100" step="any" required placeholder="—" inputmode="decimal"></div>
+<input class="result-track" id="slide-cognitive" type="range" min="0" max="100" aria-label="Концентрация после занятия">
+<div class="result-ends"><span>Нет</span><span>Максимум</span></div></div>
+<div class="result-meter body"><div><label for="fact-physical">Запас сил</label><input id="fact-physical" type="number" min="0" max="100" step="any" required placeholder="—" inputmode="decimal"></div>
+<input class="result-track" id="slide-physical" type="range" min="0" max="100" aria-label="Силы после занятия">
+<div class="result-ends"><span>Нет</span><span>Максимум</span></div></div>
+</div>
+<details id="before-box" hidden><summary>До занятия и длительность</summary>
+<p id="before-type"></p>
+<div class="fields"><label>Концентрация до<input id="pre-cognitive" type="number" min="0" max="100"></label><label>Силы до<input id="pre-physical" type="number" min="0" max="100"></label><label>Без пауз, мин<input id="elapsed" type="number" min="10" max="240" placeholder="10–240"></label></div></details>
+<details id="result-more"><summary>Дата, время и учёт в прогнозе</summary>
+<div class="fields"><label>Дата отметки<input id="fact-date" type="date" required></label><label>Время<input id="fact-time" type="time" required></label></div>
+<label class="check"><input type="checkbox" id="exclude-fact"> Исключить из расчёта</label></details>
+<p id="fact-error" role="status" class="errors"></p>
+<button id="save-fact" class="primary">Сохранить итог</button>
+</form>
+</div><div class="card result-history"><h2>История и остатки</h2><div id="facts-list"></div></div></section>
 <section id="analytics-section" hidden><div class="card" id="energy-report" hidden></div><div id="rhythm" class="card"></div><div id="analytics-content"></div></section>
 </main>
 <dialog id="checkin" aria-labelledby="checkin-heading"><form id="checkin-form">

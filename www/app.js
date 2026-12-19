@@ -143,7 +143,7 @@ function renderTasks(){
 function renderFacts(){
   const old=$('fact-session').value,cur=$('fact-date').value;
   const pending=state.sessions.filter(s=>taskBy(s.taskId)?.status==='active'&&!state.facts.some(f=>f.key===slotId(s)));
-  $('fact-session').innerHTML='<option value="">Выбрать сессию</option>'+pending.map(s=>'<option value="'+esc(slotId(s))+'">'+esc(taskBy(s.taskId)?.title)+' · '+slotLabel(s)+'</option>').join('');
+  $('fact-session').innerHTML='<option disabled value="">Выбрать сессию</option>'+pending.map(s=>'<option value="'+esc(slotId(s))+'">'+esc(taskBy(s.taskId)?.title)+' · '+slotLabel(s)+'</option>').join('');
   if(pending.some(s=>slotId(s)===old))$('fact-session').value=old;
   if(!cur)$('fact-date').value=state.from.date;
   const waiting=pending.filter(s=>point(s.date,s.end)<=cutoff());
@@ -154,8 +154,15 @@ function renderFacts(){
     $('waiting').onclick=()=>{tab('facts');say('');put('fact-session',slotId(last));$('fact-session').onchange();};
   }
   $('save-fact').disabled=!pending.length;
+  $('fact-section').hidden=!pending.length;
+  $('result-empty').hidden=!!pending.length;
+  if(pending.length&&!pending.some(s=>slotId(s)===old)){
+    put('fact-session',slotId(waiting.at(-1)||pending[0]));
+    $('fact-session').onchange();
+  }
+  if(!pending.length)ResultUI.reset(null);
   $('facts-list').innerHTML=state.tasks.filter(t=>t.status==='active').map(t=>'<p><b>'+esc(t.title)+'</b> · осталось '+esc(t.remaining)+' мин</p>').join('')+
-    (state.facts.length?'<ul class="compact">'+[...state.facts].reverse().map(f=>'<li><b>'+esc(taskBy(f.taskId)?.title??'Задача')+'</b> · '+dstr(f.date)+' '+fmt(f.time)+' · факт '+f.minutes+' мин из '+f.planned+' мин плана.<br><small>Состояние: умственный '+f.levels.cognitive+', физический '+f.levels.physical+'; прогноз не переписан.</small></li>').join('')+'</ul>':info('Нет подтверждённых фактов.'))+
+    (state.facts.length?'<ul class="compact">'+[...state.facts].reverse().map(f=>'<li><b>'+esc(taskBy(f.taskId)?.title??'Задача')+'</b> · '+dstr(f.date)+' '+fmt(f.time)+' · факт '+f.minutes+' мин из '+f.planned+' мин плана.<br><small>Состояние: умственный '+f.levels.cognitive+', физический '+f.levels.physical+'.</small></li>').join('')+'</ul>':info('Нет подтверждённых фактов.'))+
     (state.history.length?'<details><summary>История переносов и решений</summary><ul class="compact">'+[...state.history].reverse().map(h=>'<li>'+dstr(h.date)+' · '+(h.action?esc(h.action):h.accepted?'План принят':'Предложение отклонено')+(h.changes.length?'<ul class="compact">'+h.changes.map(c=>'<li>'+esc(c.title)+': '+esc(c.reason)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul></details>':'');
 }
 function renderFixed(){
@@ -315,7 +322,8 @@ $('fixed-form').onsubmit=e=>{
 };
 $('fact-session').onchange=()=>{
   const s=state.sessions.find(x=>slotId(x)===$('fact-session').value);
-  $('before-box').open=!!(s&&state.profile&&state.learnEnergy);
+  $('before-box').open=false;
+  ResultUI.reset(s);
   for(const id of ['pre-cognitive','pre-physical','elapsed'])put(id,'');
   $('before-type').textContent=s?'Вид занятия: '+(taskBy(s.taskId)?.activity||taskBy(s.taskId)?.title):'';
   if(s&&state.profile)EnergyUI.useBefore(s);
@@ -359,7 +367,7 @@ $('fact-section').onsubmit=e=>{
   }
   if(date>state.to){state.to=date;if(!obj(date))replaceDay(makeDay(date));}
   $('fact-session').value='';put('fact-minutes','');put('fact-cognitive','');put('fact-physical','');
-  proposal=Engine.plan(state);store();render();say('Факт сохранён. Осталось '+t.remaining+' мин. В разделе «План» доступен пересчёт.');tab('facts');
+  proposal=Engine.plan(state);store();render();say('Сохранено · '+minutes+' мин. Осталось '+t.remaining+' мин.');tab('facts');
 };
 // Personal onboarding and feedback. Keep the two schedules isolated on this device.
 const profileKey=demo=>KEY+(demo?'-example':'-personal');
@@ -569,6 +577,7 @@ $('undo-session').onclick=()=>{
   proposal=state.pending?Engine.plan(state):null;
   store();render();say('Изменение отменено.');
 };
+ResultUI.init();
 EnergyUI.init();
 const rolled=advance();
 if(state.pending||rolled)proposal=Engine.plan(state);

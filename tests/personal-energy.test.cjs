@@ -105,6 +105,7 @@ test('Итоги: третье измерение по работе меняет
   });
   await page.reload();await page.click('#tab-facts');
   await page.selectOption('#fact-session',{index:1});
+  await page.click('#before-box summary');
   for(const [id,n] of Object.entries({'fact-minutes':60,'fact-cognitive':50,'fact-physical':45,'pre-cognitive':70,'pre-physical':50,elapsed:60})){
     await page.fill('#'+id,String(n));
   }

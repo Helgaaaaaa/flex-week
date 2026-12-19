@@ -88,6 +88,7 @@ test('AC-04: вчерашняя сессия без отметки, факт 20 
   await page.reload();await page.click('#tab-facts');
   assert.match(await page.textContent('#facts-list'),/120 мин/);
   await page.selectOption('#fact-session',{index:1});
+  await page.click('#result-more summary');
   await page.fill('#fact-date','2026-12-11');
   for(const [id,n] of Object.entries({minutes:20,cognitive:27,physical:39}))await page.fill('#fact-'+id,String(n));
   await page.click('#save-fact');await page.reload();
