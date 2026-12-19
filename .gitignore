@@ -12,3 +12,6 @@ node_modules/
 build/
 local.properties
 .gradle/
+*.p12
+*.pfx
+signing/
