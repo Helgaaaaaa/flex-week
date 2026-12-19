@@ -20,4 +20,9 @@ page=page.replace("script-src 'self'; style-src 'self';","script-src "+js.map(cs
 if(/<script\b[^>]+\bsrc=|<link\b[^>]+\brel="stylesheet"/i.test(page))throw Error('Unbundled style or script');
 const target=path.resolve(process.argv[2]||path.resolve(__dirname,'../build/flex-week.html'));
 fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,page);
+const landing=fs.readFileSync(path.join(www,'landing.html'),'utf8');
+if(path.basename(target)!=='landing.html'){
+  fs.writeFileSync(path.join(path.dirname(target),'landing.html'),
+    landing.replace('href="index.html"','href="'+encodeURIComponent(path.basename(target))+'"'));
+}
 console.log(target);
