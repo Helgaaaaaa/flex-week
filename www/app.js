@@ -166,6 +166,7 @@ function renderFacts(){
     (state.history.length?'<details><summary>История переносов и решений</summary><ul class="compact">'+[...state.history].reverse().map(h=>'<li>'+dstr(h.date)+' · '+(h.action?esc(h.action):h.accepted?'План принят':'Предложение отклонено')+(h.changes.length?'<ul class="compact">'+h.changes.map(c=>'<li>'+esc(c.title)+': '+esc(c.reason)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul></details>':'');
 }
 function renderFixed(){
+  globalThis.EventUI?.paint();
   $('fixed-list').innerHTML=state.days.flatMap(d=>d.fixed.map(f=>'<div class="entry"><span>'+dstr(d.date)+' · '+rangeText(f)+' · '+esc(f.title)+'</span>'+(point(d.date,f.start)>=point(state.from.date,state.from.time)?'<button data-drop-fixed="'+f.id+'">Убрать</button>':'')+'</div>')).join('');
 }
 function renderAnalytics(){EnergyUI.report();renderRhythm(); globalThis.PlanAnalytics?.render($('analytics-content'),state); }
@@ -215,7 +216,7 @@ function replaceTask(t){const i=state.tasks.findIndex(x=>x.id===t.id);if(i<0)sta
 function cutoff(){return point(state.from.date,state.from.time);}
 function fillSettings(){
   put('from-date',state.from.date);put('from-time',fmt(state.from.time));put('to-date',state.to);
-  put('day-date',state.from.date);put('fixed-date',state.from.date);fillDay();
+  put('day-date',state.from.date);put('fixed-date',state.from.date);globalThis.EventUI?.reset();fillDay();
 }
 function fillDay(){
   const date=$('day-date').value;if(!date)return;
@@ -318,7 +319,7 @@ $('fixed-form').onsubmit=e=>{
   e.preventDefault();const date=$('fixed-date').value,start=minute($('fixed-start').value),end=minute($('fixed-end').value),title=$('fixed-title').value.trim();
   if(!validIso(date)||date<state.from.date||date>state.to||start==null||end==null||end<=start||point(date,start)<cutoff()||!title){say('Проверь название, дату и интервал в доступном будущем.');return;}
   const day=clone(obj(date)??makeDay(date));day.fixed.push({id:uid(),title,start,end,cost:levels(numeric('fixed-cognitive'),numeric('fixed-physical'))});
-  replaceDay(day);put('fixed-title','');propose('Событие сохранено. Проверь дефицит и последствия для остальных задач.');
+  replaceDay(day);put('fixed-title','');globalThis.EventUI?.reset();propose('Событие сохранено. Проверь дефицит и последствия для остальных задач.');
 };
 $('fact-session').onchange=()=>{
   const s=state.sessions.find(x=>slotId(x)===$('fact-session').value);
