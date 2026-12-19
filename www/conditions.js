@@ -8,7 +8,6 @@ const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(
 const int=s=>{const [h,m]=s.split(':').map(Number);return h*60+m;};
 function el(tag,cl,txt){const n=document.createElement(tag);if(cl)n.className=cl;if(txt!==undefined)n.textContent=txt;return n;}
 function btn(text,fn,c=''){const b=el('button',c,text);b.type='button';b.onclick=fn;return b;}
-function svg(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;}
 function read(s){return s.split('\n').map((line,i)=>{const m=line.match(/^\s*((?:[01]\d|2[0-4]):[0-5]\d)\s*[-–—]\s*((?:[01]\d|2[0-4]):[0-5]\d)\s*$/);if(!m)return null;const a=int(m[1]),b=int(m[2]);return a<b&&b<=1440?{a,b,i}:null;}).filter(Boolean);}
 const seen=new WeakMap(), datesBound=new WeakSet(), formsBound=new WeakSet();
 function render(host,state){
@@ -64,50 +63,62 @@ function render(host,state){
  let kind='rest';
  let start='13:00',end='14:00';
  const presets=[['windows','Утренний фокус','09:00','11:00'],['rest','Пауза 30 мин','13:00','13:30'],['reserve','Запас к вечеру','17:00','18:00']];
+ let lastMove=null;
+ let moveUndo;
+ function refreshUndo(){if(moveUndo)moveUndo.disabled=!lastMove||locked;}
  function resources(){
-  resourceBox.replaceChildren(el('h3','', 'Какой запас сил?'),el('p','fc-muted','Выбери ориентир для этого дня. Точную оценку можно ввести в полях ниже.'));
-  for(const [key,name] of Object.entries(names)){
-   const rawMin=$('min-'+key).value;
-   const min=rawMin!==''&&Number(rawMin)>=0?Number(rawMin):0;
-   const scale=Math.max(20,min);
-   const options=[['', 'Не знаю'],[min+Math.round(scale*.25),'Небольшой'],[min+scale,'Обычный'],[min+Math.round(scale*1.75),'Большой']];
-   const raw=control(key).value;
-   const match=options.findIndex(([v])=>String(v)===raw);
-   const low=raw!==''&&Number(raw)<min;
-   const strip=el('div','fc-resource');
-   const row=el('div','fc-resource-head');
-   row.append(el('strong','',name),el('span',low?'fc-state fc-warn':'fc-state',low?'Ниже минимума':match===-1?'Своя оценка':options[match][1]));
-   const group=el('div','fc-segments');group.setAttribute('role','group');group.setAttribute('aria-label',name);
-   for(const [value,title] of options){
-    const b=btn(title,()=>{control(key).value=value;mark();resources();});
-    b.setAttribute('aria-pressed',String(String(value)===raw));
-    b.title=value===''?'Оставить оценку неизвестной':value+' ед. до вычета нагрузки';
-    b.disabled=locked;group.append(b);
-   }
-   strip.append(row,group);resourceBox.append(strip);
-  }
+  globalThis.EnergyMotion?.render(resourceBox,{
+   read:key=>control(key).value,
+   write:(key,value)=>{control(key).value=value;mark();},
+   getMin:key=>Number($('min-'+key).value)||0, locked
+  });
  }
- function paint(){
-  timeBox.replaceChildren(el('h3','','Из чего состоит день?'),el('p','fc-muted','Работа, отдых и резерв на одной шкале. Добавляй и убирай блоки; точное время можно настроить ниже.'));
-  const chart=svg('svg',{viewBox:'0 0 360 65',role:'img','aria-label':'Шкала суток от полуночи до полуночи'});
-  const x=m=>10+m/1440*340;
-  for(const t of [0,360,720,1080,1440]){
-   const label=svg('text',{x:x(t),y:62,'text-anchor':t===0?'start':t===1440?'end':'middle',class:'fc-axis'});label.textContent=fmt(t);chart.append(label);
+ function move(kind,index,a,b){
+  const source=control(kind),before=source.value,rows=read(before);
+  const old=rows.find(x=>x.i===index);
+  if(locked||!old||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>1440||b-a!==old.b-old.a)return false;
+  if(rows.some(x=>x.i!==index&&x.a<b&&a<x.b)){
+   helper.textContent='На этой дорожке уже есть блок. Выбери свободное место.';return false;
   }
-  const pills=el('div','fc-blocks');
-  for(const [i,[key,[name,label]]] of Object.entries(Object.entries(kinds))){
-   const y=4+Number(i)*15,source=control(key);
-   const blocks=read(source.value);
-   chart.append(svg('rect',{x:10,y,width:340,height:10,rx:5,class:'fc-track'}));
-   for(const {a,b,i:line} of blocks){
-    chart.append(svg('rect',{x:x(a),y,width:Math.max(1,x(b)-x(a)),height:10,rx:4,class:'fc-fill-'+key}));
+  if(kind==='rest'&&getDay()?.fixed?.some(x=>x.start<b&&a<x.end)){
+   helper.textContent='Отдых пересекается с фиксированным событием. Выбери другой интервал.';return false;
+  }
+  if(a===old.a)return true;
+  const lines=before.split('\n');lines[index]=fmt(a)+'–'+fmt(b);
+  source.value=lines.join('\n');
+  lastMove={kind,before,after:source.value};
+  mark();refreshUndo();
+  window.requestAnimationFrame(renderPills);
+  return true;
+ }
+ function renderPills(){
+  const pills=timeBox.querySelector('.fc-blocks');if(!pills)return;
+  pills.replaceChildren();
+  for(const [key,[name,label]] of Object.entries(kinds)){
+   const source=control(key);
+   for(const {a,b,i:line} of read(source.value)){
     const remove=btn(name+' '+fmt(a)+'–'+fmt(b)+' ×',()=>{
-     const lines=source.value.split('\n');lines.splice(line,1);source.value=lines.join('\n');mark();paint();
+     const lines=source.value.split('\n');lines.splice(line,1);source.value=lines.join('\n');lastMove=null;mark();paint();
     },'fc-tag fc-'+key);
     remove.disabled=locked;remove.setAttribute('aria-label','Убрать: '+label+', '+fmt(a)+'–'+fmt(b));pills.append(remove);
    }
   }
   if(!pills.children.length)pills.append(el('span','fc-muted','Пока нет блоков.'));
+ }
+ function paint(){
+  timeBox.replaceChildren(el('h3','','Из чего состоит день?'),el('p','fc-muted','Потяни блок влево или вправо: продолжительность сохранится. Для точного изменения используй кнопки под шкалой.'));
+  const chart=el('div','fc-motion-board');
+  const pills=el('div','fc-blocks');
+  const moves=el('div','fc-motion-ops');
+  moveUndo=btn('Отменить перенос',()=>{
+   if(!lastMove)return;
+   const source=control(lastMove.kind);
+   if(source.value!==lastMove.after){lastMove=null;refreshUndo();return;}
+   source.value=lastMove.before;lastMove=null;mark();paint();
+  },'fc-undo');
+  moves.append(moveUndo);refreshUndo();
+  globalThis.BrickMotion?.render(chart,{blocks:Object.fromEntries(Object.keys(kinds).map(key=>[key,read(control(key).value)])),locked,onMove:move});
+
   const legend=el('div','fc-segments');
   for(const [k,[name]] of Object.entries(kinds)){
    const choice=btn(name,()=>{kind=k;paint();},'fc-'+k);choice.setAttribute('aria-pressed',String(k===kind));choice.disabled=locked;legend.append(choice);
@@ -122,7 +133,7 @@ function render(host,state){
    if(!start||!end||int(start)>=int(end)){helper.textContent='Выбери начало раньше конца.';return;}
    const source=control(kind);
    if(read(source.value).some(({a,b})=>a<int(end)&&b>int(start))){helper.textContent='Этот интервал пересекается с блоком того же типа. Измени время или убери прежний блок.';return;}
-   source.value+=(source.value.trim()?'\n':'')+start+'–'+end;mark();paint();
+   source.value+=(source.value.trim()?'\n':'')+start+'–'+end;lastMove=null;mark();paint();
   });
   const quick=el('details','fc-quick');quick.append(el('summary','','Подставить типовое окно'));
   const quickRow=el('div','fc-segments');
@@ -131,10 +142,10 @@ function render(host,state){
    bttn.disabled=locked;quickRow.append(bttn);
   }
   quick.append(quickRow);
-  add.disabled=locked;timeBox.append(chart,pills,legend,quick,inputs,add);
+  add.disabled=locked;timeBox.append(chart,moves,pills,legend,quick,inputs,add);renderPills();
  }
  const draw=()=>{resources();paint();};
- for(const k of relevant){const n=control(k);n.oninput=()=>{mark();if(k==='cognitive'||k==='physical')resources();else paint();};}
+ for(const k of relevant){const n=control(k);n.oninput=()=>{mark();if(k==='cognitive'||k==='physical')resources();else{lastMove=null;paint();}};}
  for(const k of Object.keys(names))$('min-'+k).oninput=()=>{mark();resources();};
  draw();
 }

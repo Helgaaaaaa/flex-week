@@ -6,10 +6,10 @@ test('Условия: быстрые оценки, рабочий блок, от
  try{
   await p.locator('#tab-settings').click();
   const panel=p.locator('#friendly-conditions');
-  const cognitive=panel.getByRole('group',{name:'Умственный ресурс',exact:true});
-  await cognitive.getByRole('button',{name:'Не знаю',exact:true}).click();
+  const cognitive=panel.locator('.em-card').first();
+  await cognitive.getByRole('button',{name:'Не указывать',exact:true}).click();
   assert.equal(await p.locator('#day-cognitive').inputValue(),'');
-  await cognitive.getByRole('button',{name:'Небольшой',exact:true}).click();
+  await cognitive.getByRole('slider').fill('25');
   assert.equal(await p.locator('#day-cognitive').inputValue(),'25');
   await panel.getByRole('button',{name:'Убрать: Защищённый отдых, 13:00–14:00',exact:true}).click();
   assert.equal(await p.locator('#day-rest').inputValue(),'');
@@ -18,6 +18,13 @@ test('Условия: быстрые оценки, рабочий блок, от
   assert.equal(await p.locator('#day-rest').inputValue(),'');
   await panel.getByRole('button',{name:'Добавить блок',exact:true}).click();
   assert.equal(await p.locator('#day-rest').inputValue(),'13:00–13:30');
+  const brick=panel.locator('.bm-brick[data-bm-key="rest:0"]');
+  await brick.focus();
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await p.locator('#day-rest').inputValue(),'13:15–13:45');
+  await panel.getByRole('button',{name:'Отменить перенос',exact:true}).click();
+  assert.equal(await p.locator('#day-rest').inputValue(),'13:00–13:30');
+
   p.once('dialog',d=>d.dismiss());
   await panel.getByRole('button',{name:'Следующий день',exact:true}).click();
   assert.equal(await p.locator('#day-date').inputValue(),'2026-12-09');
