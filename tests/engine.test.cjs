@@ -163,3 +163,19 @@ test('Сокращение горизонта не дублирует приня
 test('Нулевая длительность новой задачи не засчитывается как выполнение',()=>{
   assert.ok(validateTask({...A(),remaining:0},ac1()).length);
 });
+test('Прямой перенос только внутри допустимых окон без изменения остальных сессий',()=>{
+ const {replacement}=require('../www/engine.js');
+ const m=ac1();m.tasks=[A()];
+ assert.equal(replacement(m,Aold).next.date,'2026-12-14');
+ assert.equal(replacement(m,Aold,{date:'2026-12-11',start:1080}),null);
+ m.days.at(-1).levels.focus=21;
+ assert.equal(replacement(m,Aold),null);
+ m.days.at(-1).levels.focus=40;
+ m.days.at(-1).rest=[work()];
+ assert.equal(replacement(m,Aold),null);
+ m.days.at(-1).rest=[];m.days.at(-1).reserve=[work()];
+ assert.equal(replacement(m,Aold).reserve,60);
+ m.tasks[0].movable=false;
+ assert.equal(replacement(m,Aold),null);
+ assert.deepEqual(m.sessions,[Aold]);
+});

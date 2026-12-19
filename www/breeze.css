@@ -98,3 +98,20 @@ body>header{overflow:visible}
 @media(max-width:959px){
  #plan-section:has(#proposal[hidden]):has(#rejected:not(:empty)) #suggest-plan{order:-2}
 }
+.vst-event.editable{grid-template-columns:6.15em minmax(0,1fr) 40px;align-items:center;cursor:pointer}
+.session-action,#session-close{width:38px;min-height:36px;border:none;padding:0;background:#ffffffb5}
+#session-close{font-size:24px;flex-shrink:0}
+#session-menu{width:410px;overflow-wrap:anywhere;max-height:90svh}
+#session-menu h2{flex:1;margin:0;font-size:1.4rem}
+#session-menu button:not(#session-close){width:100%;margin:.45rem 0}
+#session-menu small,#move-note,#session-time{display:block;color:#46616b;line-height:1.45;font-size:.86rem}
+#manual-move{margin:.5rem 0}
+#cancel-task{color:#95392d;border-color:#eccbc6;margin-top:1.3rem!important}
+#undo-panel{position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:14px;background:#183642;color:white;padding:10px 14px;border-radius:17px;width:max-content;max-width:95vw;box-shadow:0 10px 35px #18364233;font-size:.9rem}
+#undo-panel button{flex-shrink:0;padding:8px 14px;background:white}
+#change-next{margin-top:.55rem;font-size:.85rem;min-height:40px}
+@media(min-width:960px){#undo-panel{bottom:22px}}
+.calendar-list button.block.task{display:block;width:100%;text-align:left;border:0}
+#undo-panel #dismiss-undo{background:transparent;color:white;font-size:1.25rem;padding:4px;border:none}
+#tasks-list .session-action{flex-shrink:0;margin-left:auto}
+@media(max-width:450px){#undo-panel{gap:7px;padding:8px 10px;font-size:.81rem}}

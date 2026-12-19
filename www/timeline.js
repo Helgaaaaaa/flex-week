@@ -100,7 +100,7 @@
     });
     return e;
   }
-  function makeDetail(info,date){
+  function makeDetail(info,date,canEdit){
     const e=node('div','vst-detail');e.append(node('h3','vst-day-title',short(date)));
     if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет. Период можно изменить в разделе «Условия».'));return e;}
     if(info.conflict)e.append(node('p','vst-warning','Есть пересечение блоков или задача вне рабочего окна.'));
@@ -118,6 +118,12 @@
       const track=node('ol','vst-events');track.setAttribute('aria-label','Блоки на выбранный день');
       for(const b of blocks){const li=node('li','vst-event vst-event-'+b.kind);
         li.append(node('div','vst-event-time',clock(b.start)+'–'+clock(b.end)),node('span','vst-event-title',b.title));
+        if(b.kind==='task'&&canEdit(b)){
+          const action=makeButton('session-'+b.start,'Изменить занятие: '+b.title,'session-action','•••');
+          action.dataset.slot=[b.taskId,b.date,b.start,b.end].join('/');
+          li.append(action);li.classList.add('editable');
+          li.onclick=e=>{if(!action.contains(e.target))action.click();};
+        }
         track.append(li);
       }
       e.append(track);
@@ -194,9 +200,14 @@
       const item=node('span','');item.append(node('i','mark-'+kind),text);legend.append(item);
     }
     week.append(grid,legend,back);
-    wrap.append(week,makeDetail(dayInfo(state,pos.date,use),pos.date));container.replaceChildren(wrap);
+    wrap.append(week,makeDetail(dayInfo(state,pos.date,use),pos.date,b=>!pos.preview&&
+      (b.date>state.from.date||(b.date===state.from.date&&b.start>=state.from.time))));container.replaceChildren(wrap);
   }
-  const api={render,dayInfo,monday,monthStep};
+  function select(container,date){
+    const pos=memory.get(container);
+    if(pos){pos.date=date;pos.preview=false;}
+  }
+  const api={render,dayInfo,monday,monthStep,select};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.ScheduleTimeline=api;
 })(globalThis);

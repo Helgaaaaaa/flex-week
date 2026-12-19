@@ -277,7 +277,36 @@
       complete:conflicts.length===0&&warnings.length===0,warnings,proposedMinutes:Array.from(best.result.values()).reduce((a,b)=>a+b,0),
       requiredMinutes:tasks.reduce((n,t)=>n+(Number.isInteger(t.remaining)&&t.remaining>0?t.remaining:0),0)};
   }
-  const api={plan,formatTime,validateTask};
+  // Check one replacement against the other sessions without moving them.
+  function replacement(state,source,exact){
+    const t=state.tasks.find(x=>x.id===source.taskId);
+    if(!t||t.status!=='active'||t.movable===false||started(source,state.from)||
+       !state.sessions.some(s=>equivalent(s,source))||validateTask(t,state).length)return null;
+    const duration=len(source);
+    if(duration<t.min||duration>t.max||duration>t.remaining)return null;
+    const others=state.sessions.filter(s=>!equivalent(s,source)&&!before(s,state.from)&&s.date<=state.to);
+    const used=new Set(others.map(s=>s.taskId));
+    const tasks=state.tasks.filter(x=>used.has(x.id)).map(x=>({...x,movable:false}));
+    const probe={...t,id:'__replacement',remaining:duration,min:duration,max:duration};
+    // Intersect the original allowed windows with the requested interval.
+    probe.windows=[];
+    for(const d of state.days){
+      if(d.date<state.from.date||d.date>state.to||(exact&&d.date!==exact.date))continue;
+      const allowed=t.windows?.length?t.windows.filter(w=>w.date===d.date):d.windows;
+      const desired=exact?[{start:exact.start,end:exact.start+duration}]:
+        d.date<source.date?[]:[{start:d.date===source.date?source.end:0,end:1440}];
+      for(const range of intersections(allowed,desired))probe.windows.push({...range,date:d.date});
+    }
+    if(!probe.windows.length)return null;
+    const result=plan({...state,tasks:[...tasks,probe],sessions:others});
+    const slot=result.sessions.find(s=>s.taskId===probe.id);
+    if(!slot)return null;
+    const next={...slot,taskId:t.id};
+    if(equivalent(next,source))return null;
+    const reserve=total(intersections([next],state.days.find(d=>d.date===next.date).reserve||[]));
+    return {next,reserve};
+  }
+  const api={plan,formatTime,validateTask,replacement};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.Engine=api;
 })(globalThis);

@@ -38,7 +38,9 @@ const round=x=>x==null?'?':Number(x.toFixed(2));
 const obj=k=>state.days.find(d=>d.date===k);
 let state=fresh(),proposal=null,currentTab='plan',editing=null,serial=0,local=true;
 try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p?.resources?.length&&p?.history&&Array.isArray(p.tasks))state=p;}catch{local=false;}
+let undoState=null;
 function store(){
+  undoState=null;$('undo-panel').hidden=true;
   state.pending=!!proposal;
   try{localStorage.setItem(KEY,JSON.stringify(state));local=true;}catch{local=false;}
 }
@@ -72,13 +74,14 @@ function renderNext(){
   const target=$('next-session');
   target.hidden=!!proposal;
   if(proposal)return;
-  const next=state.sessions.find(s=>future(s)&&taskBy(s.taskId)?.remaining>0);
+  const next=state.sessions.find(s=>future(s)&&taskBy(s.taskId)?.status==='active'&&taskBy(s.taskId)?.remaining>0);
   const total=state.tasks.filter(t=>t.status==='active').reduce((n,t)=>n+(t.remaining||0),0);
   const task=taskBy(next?.taskId);
   target.innerHTML=next?
     '<div class="next-meta">Ближайшее занятие · '+slotLabel(next)+'</div><strong>'+esc(task.title)+'</strong>'+
     '<p>'+esc(task.goal||'Осталось по задаче '+task.remaining+' мин')+' · Всего в работе '+total+' мин</p>'+
-    '<button id="record-next">Отметить факт →</button>':
+    '<div class="row"><button id="record-next">Отметить факт →</button>'+
+    (point(next.date,next.start)>=cutoff()?'<button id="change-next" data-slot="'+esc(slotId(next))+'">Перенести / отменить</button>':'')+'</div>':
     '<strong>Нет запланированных занятий</strong><p>'+(total?'Осталось распределить '+total+' мин. Проверь условия дня.':'Укажи запас сил в «Условиях» и добавь задачу.')+'</p>';
   if(next)$('record-next').onclick=()=>{
     tab('facts');put('fact-session',slotId(next));$('fact-session').onchange();
@@ -118,22 +121,31 @@ function renderPlan(){
       ...d.fixed.map(r=>({...r,label:r.title,cls:'fixed'})),
       ...ScheduleTimeline.dayInfo(state,d.date,state.sessions).reserved.map(r=>({...r,label:'Резерв гибкости',cls:'reserve'})),
       ...state.sessions.filter(s=>s.date===d.date).map(s=>({...s,label:taskBy(s.taskId)?.title??'Задача',cls:'task'}))].sort((a,b)=>a.start-b.start);
-    return '<div class="day"><b>'+dstr(d.date)+'</b>'+(d.date<state.from.date?' <small> · прошедший день</small>':'')+blocks.map(r=>'<div class="block '+r.cls+'">'+rangeText(r)+' · '+esc(r.label)+'</div>').join('')+'</div>';
+    return '<div class="day"><b>'+dstr(d.date)+'</b>'+(d.date<state.from.date?' <small> · прошедший день</small>':'')+blocks.map(r=>{
+      const title=rangeText(r)+' · '+esc(r.label);
+      return r.cls==='task'&&point(r.date,r.start)>=cutoff()
+        ?'<button class="block task" data-slot="'+esc(slotId(r))+'">'+title+' ···</button>'
+        :'<div class="block '+r.cls+'">'+title+'</div>';
+    }).join('')+'</div>';
   }).join('')||info('Нет дней в плане.');
 }
+function taskAction(t){
+  const next=state.sessions.find(s=>s.taskId===t.id&&point(s.date,s.start)>=cutoff());
+  return next&&t.status==='active'?'<button class="session-action" aria-label="Перенести или отменить ближайшее занятие" data-slot="'+esc(slotId(next))+'">•••</button>':'';
+}
 function renderTasks(){
-  $('tasks-list').innerHTML=state.tasks.map(t=>'<div class="entry"><div><b>'+esc(t.title)+'</b>'+(t.goal?info(t.goal):'')+'<p class="muted">'+(t.status==='draft'?'Черновик · не занимает время':esc(t.remaining)+' мин осталось'+(t.due?' · до '+dstr(t.due.date)+' '+fmt(t.due.time):''))+'</p></div><button id="edit-'+t.id+'" data-edit="'+t.id+'">Править</button></div>').join('')||info('Задач пока нет.');
+  $('tasks-list').innerHTML=state.tasks.map(t=>'<div class="entry"><div><b>'+esc(t.title)+'</b>'+(t.goal?info(t.goal):'')+'<p class="muted">'+(t.status==='cancelled'?'Отменена · осталось '+esc(t.remaining)+' мин':t.status==='draft'?'Черновик · не занимает время':esc(t.remaining)+' мин осталось'+(t.due?' · до '+dstr(t.due.date)+' '+fmt(t.due.time):''))+'</p></div>'+taskAction(t)+'<button id="edit-'+t.id+'" data-edit="'+t.id+'">'+(t.status==='cancelled'?'Вернуть в работу':'Править')+'</button></div>').join('')||info('Задач пока нет.');
 }
 function renderFacts(){
   const old=$('fact-session').value,cur=$('fact-date').value;
-  const pending=state.sessions.filter(s=>!state.facts.some(f=>f.key===slotId(s)));
+  const pending=state.sessions.filter(s=>taskBy(s.taskId)?.status==='active'&&!state.facts.some(f=>f.key===slotId(s)));
   $('fact-session').innerHTML='<option value="">Выбрать сессию</option>'+pending.map(s=>'<option value="'+esc(slotId(s))+'">'+esc(taskBy(s.taskId)?.title)+' · '+slotLabel(s)+'</option>').join('');
   if(pending.some(s=>slotId(s)===old))$('fact-session').value=old;
   if(!cur)$('fact-date').value=state.from.date;
   $('save-fact').disabled=!pending.length;
   $('facts-list').innerHTML=state.tasks.filter(t=>t.status==='active').map(t=>'<p><b>'+esc(t.title)+'</b> · осталось '+esc(t.remaining)+' мин</p>').join('')+
     (state.facts.length?'<ul class="compact">'+[...state.facts].reverse().map(f=>'<li><b>'+esc(taskBy(f.taskId)?.title??'Задача')+'</b> · '+dstr(f.date)+' '+fmt(f.time)+' · факт '+f.minutes+' мин из '+f.planned+' мин плана.<br><small>Состояние: умственный '+f.levels.cognitive+', физический '+f.levels.physical+'; прогноз не переписан.</small></li>').join('')+'</ul>':info('Нет подтверждённых фактов.'))+
-    (state.history.length?'<details><summary>История переносов и решений</summary><ul class="compact">'+[...state.history].reverse().map(h=>'<li>'+dstr(h.date)+' · '+(h.accepted?'План принят':'Предложение отклонено')+(h.changes.length?'<ul class="compact">'+h.changes.map(c=>'<li>'+esc(c.title)+': '+esc(c.reason)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul></details>':'');
+    (state.history.length?'<details><summary>История переносов и решений</summary><ul class="compact">'+[...state.history].reverse().map(h=>'<li>'+dstr(h.date)+' · '+(h.action?esc(h.action):h.accepted?'План принят':'Предложение отклонено')+(h.changes.length?'<ul class="compact">'+h.changes.map(c=>'<li>'+esc(c.title)+': '+esc(c.reason)+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul></details>':'');
 }
 function renderFixed(){
   $('fixed-list').innerHTML=state.days.flatMap(d=>d.fixed.map(f=>'<div class="entry"><span>'+dstr(d.date)+' · '+rangeText(f)+' · '+esc(f.title)+'</span>'+(point(d.date,f.start)>=point(state.from.date,state.from.time)?'<button data-drop-fixed="'+f.id+'">Убрать</button>':'')+'</div>')).join('');
@@ -304,7 +316,15 @@ $('reset-demo').onclick=()=>replaceState(true);
 $('blank-week').onclick=()=>replaceState(false);
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  const edit=b.dataset.edit;if(edit)editTask(taskBy(edit));
+  if(b.dataset.slot)openSession(b.dataset.slot);
+  const edit=b.dataset.edit;
+  if(edit){
+    const t=taskBy(edit);
+    if(t.status==='cancelled'){
+      t.status='active';
+      propose('Задача снова в работе. Проверь предложенное время.');
+    }else editTask(t);
+  }
   const drop=b.dataset.dropFixed;
   if(drop){
     for(const d of state.days)d.fixed=d.fixed.filter(f=>f.id!==drop);
@@ -316,6 +336,70 @@ $('stale').oncancel=e=>e.preventDefault();
 window.addEventListener('storage',e=>{
   if((e.key===KEY||e.key===null)&&!$('stale').open)$('stale').showModal();
 });
+function openSession(key){
+  const s=state.sessions.find(x=>slotId(x)===key);
+  const t=taskBy(s?.taskId);
+  if(!s||!t||t.status!=='active'||point(s.date,s.start)<cutoff())return;
+  const dialog=$('session-menu'),auto=Engine.replacement(state,s);
+  const label=r=>slotLabel(r.next)+(r.reserve?' · резерв '+r.reserve+' мин':'');
+  $('session-name').textContent=t.title;
+  $('session-time').textContent=slotLabel(s);
+  $('move-options').hidden=t.movable===false;
+  $('move-auto').hidden=!auto;
+  $('move-auto').textContent=auto?'Перенести на '+label(auto):'';
+  $('move-note').textContent=t.movable===false?'Перенос запрещён в условиях задачи.':
+    auto?'Другие занятия останутся на своих местах.':'Позже до срока нет подходящего окна. Можно проверить более раннее время.';
+  $('manual-move').open=false;
+  $('move-error').textContent='';
+  put('move-date',s.date);put('move-time',fmt(s.start));
+  $('move-date').min=state.from.date;$('move-date').max=state.to;
+  $('session-close').onclick=()=>dialog.close();
+  dialog.showModal();
+  $('move-auto').onclick=()=>{if(auto)apply('move',auto);};
+  $('move-picked').onclick=()=>{
+    const start=minute($('move-time').value);
+    const choice=start==null?null:Engine.replacement(state,s,{date:$('move-date').value,start});
+    if(!choice){$('move-error').textContent='Время не подходит. Проверь окно задачи, срок, занятость и запас сил.';return;}
+    if(choice.reserve&&!confirm('Использовать '+choice.reserve+' мин резерва?'))return;
+    apply('move',choice);
+  };
+  $('skip-session').onclick=()=>apply('skip');
+  $('cancel-task').onclick=()=>apply('cancel');
+  function apply(mode,choice){
+    const saved=clone(state),cancel=mode==='cancel';
+    const removed=state.sessions.filter(x=>cancel?x.taskId===t.id&&point(x.date,x.start)>=cutoff():same(x,s));
+    state.sessions=state.sessions.filter(x=>!removed.includes(x));
+    if(choice){
+      state.sessions.push(choice.next);
+      state.sessions.sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
+    }
+    if(cancel){
+      t.status='cancelled';
+      state.rejected=state.rejected.filter(x=>x.taskId!==t.id);
+    }else if(!choice){
+      state.rejected=state.rejected.filter(x=>x.taskId!==t.id);
+      state.rejected.push({taskId:t.id,reason:'Снято с плана '+(s.end-s.start)+' мин. Пересчитай план, чтобы найти другое время.'});
+    }
+    const action=cancel?'Задача отменена':choice?'Занятие перенесено':'Занятие снято с плана';
+    const reason=removed.map(slotLabel).join(', ')+(choice?' → '+label(choice):'');
+    state.history.push({action,date:state.from.date,accepted:true,changes:[{title:t.title,reason}]});
+    if(editing===t.id){$('task-form').hidden=true;editing=null;}
+    dialog.close();
+    ScheduleTimeline.select($('visual-schedule'),choice?.next.date??s.date);
+    if(proposal)proposal=Engine.plan(state);
+    store();render();say('');
+    undoState=saved;
+    $('undo-text').textContent=choice?'Перенесено на '+label(choice):action;
+    $('undo-panel').hidden=false;
+  }
+}
+$('dismiss-undo').onclick=()=>{undoState=null;$('undo-panel').hidden=true;};
+$('undo-session').onclick=()=>{
+  if(!undoState)return;
+  state=undoState;
+  proposal=state.pending?Engine.plan(state):null;
+  store();render();say('Изменение отменено.');
+};
 if(state.pending)proposal=Engine.plan(state);
 fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');

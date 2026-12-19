@@ -24,4 +24,21 @@
 <section id="facts-section" hidden><div class="card"><h2>Отметить факт</h2><p class="muted">Время блока само по себе не означает выполнения. Факт хранится отдельно от плана.</p>
 <form id="fact-section"><label>Сессия <select id="fact-session" required></select></label><div class="fields"><label>Выполнено, мин <input id="fact-minutes" type="number" min="0" required></label><label>Дата факта <input id="fact-date" type="date" required></label><label>Время <input id="fact-time" type="time" required></label><label>Умственный ресурс по факту <input id="fact-cognitive" type="number" min="0" step="any" required></label><label>Физический ресурс по факту <input id="fact-physical" type="number" min="0" step="any" required></label></div><button id="save-fact" class="primary">Сохранить факт</button></form><p id="fact-error" role="status" class="errors"></p></div><div class="card"><h2>История и остатки</h2><div id="facts-list"></div></div></section>
 <section id="analytics-section" hidden><div id="analytics-content"></div></section>
-</main><dialog id="stale"><h2>План изменён в другой вкладке</h2><p>Чтобы не затереть новые данные, обнови эту вкладку. Несохранённые поля будут сброшены.</p><button class="primary" id="reload">Обновить план</button></dialog><footer class="wrap">Работает офлайн · Хранение только на этом устройстве</footer></body></html>
+</main>
+<dialog id="session-menu" aria-labelledby="session-name">
+ <div class="bar"><h2 id="session-name"></h2><button id="session-close" aria-label="Закрыть">×</button></div>
+ <p id="session-time"></p>
+ <div id="move-options">
+  <button class="primary" id="move-auto"></button>
+  <details id="manual-move"><summary>Выбрать дату и время</summary>
+   <div class="fields"><label>Дата<input id="move-date" type="date"></label><label>Начало<input id="move-time" type="time"></label></div>
+   <p class="errors" id="move-error" role="status"></p><button id="move-picked">Перенести</button>
+  </details>
+ </div>
+ <p id="move-note"></p>
+ <button id="skip-session">Снять занятие с плана</button>
+ <small>Задача останется в работе. При пересчёте можно выбрать новое время.</small>
+ <button id="cancel-task">Отменить задачу целиком</button>
+ <small>Будущие занятия этой задачи исчезнут. Факты и история сохранятся.</small>
+</dialog>
+<div id="undo-panel" hidden role="status"><span id="undo-text"></span><button id="undo-session">Вернуть</button><button id="dismiss-undo" aria-label="Скрыть уведомление">×</button></div><dialog id="stale"><h2>План изменён в другой вкладке</h2><p>Чтобы не затереть новые данные, обнови эту вкладку. Несохранённые поля будут сброшены.</p><button class="primary" id="reload">Обновить план</button></dialog><footer class="wrap">Работает офлайн · Хранение только на этом устройстве</footer></body></html>

@@ -68,9 +68,9 @@ test('Другая вкладка не может затереть новый ч
  try{
   const second=await context.newPage();await second.goto(page.url());
   await page.click('#add-urgent');await page.fill('#task-title','Новые данные');await page.click('#save-draft');
-  await second.locator('dialog[open]').waitFor({timeout:8000});
+  await second.locator('#stale[open]').waitFor({timeout:8000});
   await second.keyboard.press('Escape');
-  assert.equal(await second.isVisible('dialog'),true);
+  assert.equal(await second.isVisible('#stale'),true);
   await second.click('#reload');await second.click('#tab-tasks');
   assert.match(await second.innerText('#tasks-list'),/Новые данные/);
  }finally{await browser.close()}
@@ -115,3 +115,27 @@ test('Календарь: месяц при открытии, выбор дня,
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });
+test('Два нажатия: перенос, возврат, снятие занятия и отмена задачи с восстановлением', {timeout:60000},async()=>{
+ const {browser,page,errors}=await startBrowser();
+ try{
+  page.setDefaultTimeout(5000);
+  const click=id=>page.click('#'+id);
+  await page.click('.vst-event-task .vst-event-title');
+  assert.match(await page.innerText('#move-auto'),/14.12/);
+  await click('move-auto');
+  assert.match(await page.innerText('#next-session'),/14.12/);
+  await click('undo-session');
+  assert.match(await page.innerText('#next-session'),/10.12/);
+  await click('change-next');await click('skip-session');
+  assert.match(await page.innerText('#rejected'),/Снято с плана/);
+  await click('undo-session');
+  await click('change-next');await click('cancel-task');
+  await page.reload();await click('suggest-plan');
+  assert.match(await page.innerText('#proposal-list'),/0 из 0/);
+  await click('tab-tasks');assert.match(await page.innerText('#tasks-list'),/Отменена/);
+  await click('edit-a');
+  assert.match(await page.innerText('#proposal-list'),/60 из 60/);
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close()}
+});
+
