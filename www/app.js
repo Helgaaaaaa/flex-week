@@ -44,10 +44,11 @@ function store(){
 function uid(){return 't'+Date.now().toString(36)+(++serial).toString(36);}
 function say(message){const notice=$('notice');notice.textContent=message+(local?'':' Сохранение на устройстве недоступно.');notice.hidden=!notice.textContent;}
 function tab(name,scroll=true){
-  currentTab=name;for(const t of ['plan','tasks','settings','facts']){
+  currentTab=name;document.body.dataset.view=name;for(const t of ['plan','tasks','settings','facts','analytics']){
     $(t+'-section').hidden=t!==name;
     $('tab-'+t).setAttribute('aria-current',t===name?'page':'false');
   }
+  if(name==='analytics') renderAnalytics();
   if(scroll)window.scrollTo(0,0);
 }
 function rangeText(r){return fmt(r.start)+'–'+fmt(r.end);}
@@ -68,14 +69,8 @@ function changeList(p){
 }
 function renderPlan(){
   $('subtitle').textContent=state.demo?'Демо · условные данные в часовом поясе Москвы':'Мои задачи и личные ограничения';
-  $('range').textContent=dstr(state.from.date)+' '+fmt(state.from.time)+' — '+dstr(state.to)+' · прошедшие сессии не меняются';
-  const week=dates(state.from.date,plusDays(state.from.date,6));
-  const shortDay=date=>new Intl.DateTimeFormat('ru-RU',{weekday:'short',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
-  $('week-chart').innerHTML=week.map((date,i)=>{
-    const total=state.sessions.filter(s=>s.date===date).reduce((n,s)=>n+s.end-s.start,0);
-    const step=Math.min(5,Math.ceil(total/45));
-    return '<div class="chart-day '+(i===0?'today':'')+'"><div class="chart-track"><div class="chart-bar tier-'+step+'"></div></div><span>'+esc(shortDay(date))+'</span><b>'+date.slice(-2)+'</b><small>'+total+' мин</small></div>';
-  }).join('');
+  $('range').textContent=dstr(state.from.date)+' '+fmt(state.from.time)+' — '+dstr(state.to);
+  globalThis.ScheduleTimeline?.render($('visual-schedule'),state,proposal);
   const p=proposal, box=$('proposal');
   box.hidden=!p;
   $('accept-plan').disabled=!!p?.days.some(d=>d.fixedConflicts.length);
@@ -123,7 +118,8 @@ function renderFacts(){
 function renderFixed(){
   $('fixed-list').innerHTML=state.days.flatMap(d=>d.fixed.map(f=>'<div class="entry"><span>'+dstr(d.date)+' · '+rangeText(f)+' · '+esc(f.title)+'</span>'+(point(d.date,f.start)>=point(state.from.date,state.from.time)?'<button data-drop-fixed="'+f.id+'">Убрать</button>':'')+'</div>')).join('');
 }
-function render(){renderPlan();renderTasks();renderFacts();renderFixed();}
+function renderAnalytics(){ globalThis.PlanAnalytics?.render($('analytics-content'),state); }
+function render(){renderPlan();renderTasks();renderFacts();renderFixed();if(currentTab==='analytics')renderAnalytics();}
 function propose(message){proposal=Engine.plan(state);store();render();tab('plan');say(message||'Предложение обновилось. Прежний план пока не менялся.');}
 function saveClear(message){proposal=null;store();render();say(message);}
 function parts(s,withDate=false){
@@ -171,6 +167,7 @@ function fillDay(){
   put('day-cognitive',d.levels.cognitive);put('day-physical',d.levels.physical);
   for(const r of state.resources)put('min-'+r.id,r.min);
   for(const k of ['windows','rest','reserve'])put('day-'+k,dayText(d[k]));
+  globalThis.FriendlyConditions?.render($('friendly-conditions'),state);
 }
 function replaceDay(d){const i=state.days.findIndex(x=>x.date===d.date);if(i<0)state.days.push(d);else state.days[i]=d;state.days.sort((a,b)=>a.date.localeCompare(b.date));}
 

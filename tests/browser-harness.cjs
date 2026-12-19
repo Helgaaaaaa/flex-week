@@ -82,6 +82,8 @@ async function hasText(locator, expected) {
 async function firstDemo(page, {title='Срочно: обновить расчёты', capture=async()=>{}}={}) {
   await page.locator('#tab-plan').waitFor();
   const calendar = page.locator('#calendar');
+  const list=page.locator('.calendar-list');
+  if(await list.count() && !(await list.getAttribute('open')!==null)) await list.locator('summary').click();
   const originally = await hasText(calendar, /10\.12[\s\S]*18:00–19:00 · Подготовить отчёт/);
   const originallyProtected = originally.split('\n').filter(line=>line.includes('Отдых'));
   await capture('План до изменений', 'В существующем плане задача A уже занимает окно в четверг.', '#calendar');
