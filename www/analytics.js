@@ -92,11 +92,18 @@
   function render(mount,state){
     if(!mount||!state)return;
     const through=state.demo&&iso(state.from?.date)?state.from.date:today();
-    const initial=state.demo||state.facts?.length||state.observations?.length?'recent':'week';
+    const initial='week';
     const ui=stateUI.get(mount)||{mode:initial,anchor:through,selected:through,example:!!state.demo&&!(state.facts||[]).length,demo:!!state.demo};
     if(ui.demo!==!!state.demo){ui.mode=initial;ui.example=!!state.demo&&!(state.facts||[]).length;ui.anchor=ui.selected=through;ui.demo=!!state.demo;}
     if(!state.demo||(state.facts||[]).length)ui.example=false;
     stateUI.set(mount,ui);
+    mount.onchange=e=>{
+      if(!e.target.matches('.pa-range select'))return;
+      ui.mode=e.target.value;
+      ui.anchor=ui.selected=through;
+      render(mount,state);
+      mount.querySelector('.pa-range select').focus({preventScroll:true});
+    };
     mount.onclick=e=>{
       const control=e.target.closest('button[data-pa-action]');if(!control||!mount.contains(control))return;
       const key=control.dataset.paAction,value=control.dataset.paValue;
@@ -128,7 +135,11 @@
     const btn=(key,value,label,active)=>'<button type="button" data-pa-action="'+key+'" data-pa-value="'+html(value)+'"'+(active!==undefined?' aria-pressed="'+active+'"':'')+'>'+label+'</button>';
     const sample=state.demo&&!state.facts?.length?btn('example','toggle',ui.example?'Учебный пример · скрыть':'Показать пример'):'';
     const end=period.end>through;
-    const nav='<div class="pa-period"><button data-pa-action="navigate" data-pa-value="-1" aria-label="Назад">‹</button><strong>'+html(title)+'</strong><button data-pa-action="navigate" data-pa-value="1" aria-label="Вперёд" '+(end?'disabled':'')+'>›</button></div>';
+    const range=ui.mode==='month'?'<strong>'+html(title)+'</strong>':
+      '<label class="pa-range"><strong>'+html(title)+'</strong><span aria-hidden="true">⌄</span>'+
+      '<select aria-label="Выбрать неделю"><option value="week" '+(ui.mode==='week'?'selected':'')+'>Календарная неделя (пн–вс)</option>'+
+      '<option value="recent" '+(ui.mode==='recent'?'selected':'')+'>Последние 7 дней</option></select></label>';
+    const nav='<div class="pa-period"><button data-pa-action="navigate" data-pa-value="-1" aria-label="Назад">‹</button>'+range+'<button data-pa-action="navigate" data-pa-value="1" aria-label="Вперёд" '+(end?'disabled':'')+'>›</button></div>';
     const ring='<svg viewBox="0 0 108 108" class="pa-ring" aria-hidden="true"><circle cx="54" cy="54" r="46" stroke="#ffffff94"/><circle cx="54" cy="54" r="46" stroke="#087666" stroke-linecap="round" transform="rotate(-90 54 54)" pathLength="100" stroke-dasharray="'+Math.min(100,percent||0)+' 100"/></svg>';
     const booked=rows.reduce((sum,r)=>sum+(r.schedule||0),0);
     const hero=(!recorded.length&&booked)?'<div class="pa-summary"><div>В расписании<strong>'+mins(booked)+'</strong><small>Пока без итогов</small></div></div>':'<div class="pa-summary"><div><span>Время занятий</span><strong>'+(recorded.length?mins(total):'—')+'</strong><small>'+(planned?(matched===total?'План · '+mins(planned):mins(matched)+' из '+mins(planned)):recorded.length?'Нет плана для сравнения':'Пока нет итогов')+'</small></div><div class="pa-score">'+ring+'<b>'+(percent==null?'—':percent+'%')+'</b><small>от плана</small></div></div>';
@@ -155,7 +166,7 @@
     const entries=picked.data?.entries.map(f=>'<li><span>'+html(ui.example?'Учебное занятие':state.tasks?.find(t=>t.id===f.taskId)?.title??'Задача')+'</span><b>'+minuteText(f.minutes)+'</b></li>').join('');
     const calendar='<section class="pa-card"><h3>Календарь занятий</h3><div class="pa-heat">'+headings.map(w=>'<small>'+w+'</small>').join('')+'<i></i>'.repeat(pad)+heat+'</div><div class="pa-scale">Минуты <i class="zero"></i>0 <i class="low"></i>1–29 <i class="mid"></i>30–59 <i class="high"></i>60+</div><h4>'+fullFmt.format(utc(picked.date))+'</h4>'+(entries?'<ul>'+entries+'</ul>':'<small>Нет итогов занятий</small>')+'</section>';
     mount.classList.add('pa-history');
-    mount.innerHTML='<div class="pa-title"><h2>Аналитика</h2>'+sample+'</div><div class="pa-segments">'+btn('mode','recent','7 дней',ui.mode==='recent')+btn('mode','week','Неделя',ui.mode==='week')+btn('mode','month','Месяц',ui.mode==='month')+'</div>'+nav+hero+work+energy+calendar;
+    mount.innerHTML='<div class="pa-title"><h2>Аналитика</h2>'+sample+'</div><div class="pa-segments">'+btn('mode','week','Неделя',ui.mode!=='month')+btn('mode','month','Месяц',ui.mode==='month')+'</div>'+nav+hero+work+energy+calendar;
   }
   const api={render,seriesFor,collect,periodDates,sampleFacts};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

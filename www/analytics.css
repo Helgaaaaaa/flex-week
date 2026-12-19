@@ -58,3 +58,7 @@ body[data-view=analytics] main{padding-top:14px}
 #rhythm p,#energy-report p{font-size:.86rem;margin:8px 0}
 @media(min-width:740px){.pa-history{grid-template-columns:repeat(2,minmax(0,1fr))}.pa-history>:not(.pa-card),.pa-history>.pa-card:last-child{grid-column:1/-1}}
 @media(max-width:365px){.pa-summary,.pa-card{padding:11px}.pa-title h2{font-size:1.4rem}.pa-title button{font-size:.68rem}.pa-score{width:80px;height:80px}}
+.pa-history .pa-range{position:relative;display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;padding:4px 0;font-size:inherit}
+.pa-range span{font-size:1.15rem;line-height:1;transform:translateY(-3px)}
+.pa-range select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.pa-range:focus-within{outline:2px solid #23639e;outline-offset:3px;border-radius:8px}

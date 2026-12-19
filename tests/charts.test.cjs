@@ -21,6 +21,10 @@ test('Аналитика — синхронный выбор дня, месяц,
   try{
     page.setDefaultTimeout(5000);
     await page.tap('#tab-analytics');
+    assert.deepEqual(await page.locator('.pa-segments button').allTextContents(),['Неделя','Месяц']);
+    assert.match(await page.innerText('.pa-range strong'),/7 декабря – 13 декабря/);
+    await page.selectOption('.pa-range select','recent');
+    assert.match(await page.innerText('.pa-range strong'),/3 декабря – 9 декабря/);
     assert.equal(await page.locator('.pa-graph').count(),2);
     assert.match(await page.innerText('.pa-score'),/93%/);
     await page.tap('.pa-energy [data-pa-value="2026-12-08"]');
