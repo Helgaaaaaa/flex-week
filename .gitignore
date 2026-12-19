@@ -1,0 +1,14 @@
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.key
+*.apk
+*.aab
+*.mp4
+node_modules/
+.build/
+build/
+local.properties
+.gradle/
