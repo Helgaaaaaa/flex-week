@@ -177,3 +177,20 @@ body>header{overflow:visible}
  #task-form h3{margin-bottom:.3rem}
  #setup{padding:1rem}
 }
+.voice-open{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border:1px solid #94cec4;background:#f6fffe;color:#13544f;font-weight:600;min-height:44px}
+.voice-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#speak-plan{width:100%;margin:.35rem 0}
+#speak-editor{margin-bottom:.9rem}
+#voice{width:min(94vw,540px);max-width:94vw;max-height:90svh;overscroll-behavior:contain}
+#voice h2{font-size:1.35rem;margin:0}
+#voice-close{font-size:1.25rem;padding:4px 12px}
+#voice-context,#voice-privacy,#voice small{font-size:.84rem;color:#405b67}
+#voice-status{color:#145559;font-weight:600;margin:.6rem 0 0}
+#voice .primary{display:block;width:100%;margin-top:.85rem}
+#voice-start{background:#d4f5ea}
+#transcript{margin:.5rem 0;resize:vertical}
+#voice fieldset{margin:.8rem 0;padding:.8rem;background:#edf8f7;min-width:0;border:0;border-radius:16px}
+#voice .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#voice input,#voice select{min-width:0}
+@media(max-width:959px){#plan-section:has(#proposal[hidden]) #speak-plan{order:-2;margin:0}}
+@media(max-width:450px){#voice{padding:1rem}#voice select,#voice input{padding:.44rem;font-size:.88rem}}

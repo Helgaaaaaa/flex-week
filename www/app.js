@@ -181,6 +181,7 @@ function validIso(d){const t=new Date(d+'T00:00:00Z');return !isNaN(+t)&&t.toISO
 const dayText=a=>a.map(rangeText).join('\n');
 function put(id,v){$(id).value=v??'';}
 function editTask(t=null){
+  $('speak-editor').hidden=!!t;
   editing=t?.id??null;tab('tasks');say('');$('task-more').open=false;$('task-form').hidden=false;
   $('editor-title').textContent=t?'Параметры задачи':'Новая задача';
   put('task-title',t?.title);put('task-goal',t?.goal);put('task-remaining',t?.remaining);put('task-due-date',t?.due?.date);
@@ -404,6 +405,7 @@ function renderFlow(){
   const rhythm=Engine.rhythm(state);
   $('review-plan').hidden=!proposal;
   $('plan-heading').textContent=proposal?'Проверь изменения':personal?'Мой план':'Учебный план';
+  $('speak-plan').hidden=false;
   const add=$('add-urgent');
   $('plan-heading').parentElement.parentElement.append(add);
   add.hidden=!!proposal;
