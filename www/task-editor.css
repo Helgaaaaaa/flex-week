@@ -1,0 +1,56 @@
+#tasks-section:has(#task-form:not([hidden])) .card{padding:0;background:none;border:0}
+#task-form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:560px;margin:0 auto;padding:18px;border-radius:26px;background:linear-gradient(145deg,#f6fcffed,#e9faf5ed);border:1px solid white}
+#task-form :is(button,input,label,fieldset,legend,details,h3,summary){min-width:0;margin:0}
+#task-form button{line-height:1.2;font-size:.86rem;padding:8px;min-height:38px}
+#task-form :is(.task-head,.task-tools,.task-choices,.task-actions,.task-pair,.task-flags,#due-options:not([hidden])){display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#task-form .task-head h3{font-size:1.45rem}
+#task-form #close-task{font-size:1.5rem;height:36px;width:36px;min-height:0;padding:0;border-radius:50%}
+#task-form input:not([type=checkbox],[type=range],[id=task-cognitive],[id=task-physical]){padding:6px 9px;min-height:0;height:42px;font-size:1rem}
+#task-form .task-tools{margin-top:-10px}
+#task-form .task-tools button{border:0;background:none;padding:0 2px;min-height:30px;color:#186962}
+#task-form :is(.task-group>label,.task-group>strong,legend){font-size:.96rem;font-weight:650;display:block;margin-bottom:7px;padding:0}
+#task-form .task-choices>*{flex:1;background:#e1edf6;border:1px solid white;color:#1c394b;font-size:.82rem;padding:6px 2px;border-radius:13px;letter-spacing:-.02em}
+#task-form #task-days button:first-child{flex:1.35}
+#task-form #task-days button:last-child{flex:.75}
+#task-form #task-lengths label{display:flex;align-items:center;background:white;justify-content:center;height:38px;padding-right:6px;color:#365566;flex:1.2}
+#task-form #task-lengths #task-remaining{width:55%;height:34px;padding:0;border:none;text-align:center;appearance:textfield}
+#task-remaining::-webkit-inner-spin-button{appearance:none}
+#task-form [data-load]{background:#d8f4e9}
+#task-form [data-load="10,4"]{background:#d9ebff;flex:1.28}
+#task-form [data-load="4,12"]{background:#ffe5d9;flex:1.22}
+#task-form .task-choices button[aria-pressed=true]{color:white;background:#235461}
+#task-form #due-options{margin-top:7px}
+#task-form #task-due-date{flex:1;max-width:100%}
+#task-form #due-clock{background:transparent;color:#156156;border:0;padding:2px;font-size:.8rem}
+#task-form #day-end{color:#33535b;font-size:.78rem}
+#task-form #due-exact:not([hidden]){display:flex;align-items:center;gap:4px;flex:1}
+#task-form #due-options.exact #due-clock{order:3;min-height:26px;width:100%;text-align:right}
+#task-form details{padding:0;border:none;background:none}
+#task-form summary{font-size:.93rem;padding:10px 0;font-weight:600;cursor:pointer}
+#task-form #task-more,#task-form details details{border-top:1px solid #cfe2e6}
+#task-form .task-flags{padding:6px 0 12px}
+#task-form .task-flags label{font-size:.85rem;display:flex;align-items:center;gap:5px}
+#task-form .task-pair label{flex:1;font-size:.86rem}
+#task-form details[open]>:last-child{margin-bottom:10px}
+#task-form .task-pair{margin-top:8px}
+#task-form .slot-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#task-form .slot-row input:first-child{grid-column:1/-1;grid-row:1;width:calc(100% - 48px)}
+#task-form .slot-row button{grid-column:2;grid-row:1;justify-self:end;width:40px}
+#slot-items:empty:before{content:"В любое рабочее время";display:block;font-size:.88rem;margin-bottom:8px}
+#task-form #task-errors:empty{display:none}
+#task-form .task-actions button{flex:1;min-height:46px}
+#task-form .task-actions button.primary{flex:1.6;font-size:.94rem}
+#task-form .task-flags input[type=checkbox]{width:21px;height:21px;min-height:0;flex:none;accent-color:#176957}
+#task-form .task-flags label{min-height:38px}
+#task-form #task-lengths label{position:relative}
+#task-form #task-lengths.preset label:not(:focus-within) :is(input,span){opacity:0}
+#task-form #task-lengths.preset label:not(:focus-within):after{content:"Своё";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#task-form #due-options:not([hidden]){padding:0 6px}
+#task-form #day-end{font-size:.87rem}
+#task-form #due-options.exact #due-exact{flex:none}
+#task-form #due-options.exact #task-due-date[hidden]~#due-clock{width:auto}
+#task-form #due-options.exact #task-due-date:not([hidden]){flex-basis:100%}
+#task-form #task-more{border-radius:0}
+#task-form details details{border-radius:0}
+#task-form #task-errors{margin:0}
+#task-form .task-actions button.primary{min-width:0}

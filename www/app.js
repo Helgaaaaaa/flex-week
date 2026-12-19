@@ -196,16 +196,16 @@ function editTask(t=null){
   editing=t?.id??null;tab('tasks');say('');$('task-more').open=false;$('task-form').hidden=false;
   $('editor-title').textContent=t?'Параметры задачи':'Новая задача';
   put('task-title',t?.title);put('task-goal',t?.goal);put('task-remaining',t?.remaining);put('task-due-date',t?.due?.date);
-  put('task-due-time',t?.due?fmt(t.due.time):'');put('task-min',t?.min);put('task-max',t?.max);
+  put('task-due-time',t?.due?.time!=null&&t.due.time!==1439?fmt(t.due.time):'');put('task-min',t?.min);put('task-max',t?.max);
   put('task-cognitive',t?.rate?.cognitive);put('task-physical',t?.rate?.physical);
   put('task-windows',t?.rawWindows??t?.windows?.map(w=>w.date+' '+rangeText(w)).join('\n'));
   $('task-urgent').checked=!!t?.urgent;$('task-movable').checked=t?.movable!==false;
   $('save-draft').hidden=t?.status==='active';$('task-sample').hidden=!state.demo;
   $('activate-task').textContent=t?.status==='active'?'Сохранить и пересчитать':'Подобрать время';
-  $('task-errors').textContent='';loadSummary();
+  $('task-errors').textContent='';TaskEditor.init();loadSummary();
 }
 function collectTask(status){
-  const prev=taskBy(editing), date=$('task-due-date').value,time=minute($('task-due-time').value), rawWindows=$('task-windows').value;
+  const prev=taskBy(editing), date=$('task-due-date').value,time=minute($('task-due-time').value)??(date?1439:null), rawWindows=$('task-windows').value;
   const w=parts(rawWindows,true);
   const value={id:prev?.id??uid(),title:$('task-title').value.trim(),goal:$('task-goal').value.trim(),status,remaining:numeric('task-remaining'),min:numeric('task-min'),max:numeric('task-max'),rate:levels(numeric('task-cognitive'),numeric('task-physical')),due:date||$('task-due-time').value?{date,time}:null,windows:w.ranges,rawWindows,movable:$('task-movable').checked,urgent:$('task-urgent').checked};
   value.activity=$('activity').value.trim().toLowerCase()||EnergyUI.activity(value.rate)||value.title.toLowerCase();
@@ -243,8 +243,8 @@ $('task-sample').onclick=()=>{
   put('task-remaining',90);put('task-min',30);put('task-max',60);put('task-due-date','2026-12-11');put('task-due-time','19:00');
   put('task-cognitive',10);put('task-physical',4);
   put('task-windows','2026-12-10 18:00–19:00\n2026-12-11 18:00–19:00');
-  $('task-urgent').checked=true;$('task-movable').checked=true;$('task-more').open=true;
-  $('task-errors').textContent='';loadSummary();
+  $('task-urgent').checked=true;$('task-movable').checked=true;$('task-more').open=false;
+  $('task-errors').textContent='';TaskEditor.init();loadSummary();
 };
 $('activate-task').onclick=()=>{
   const {value:t,windowErrors}=collectTask('active');
@@ -254,11 +254,11 @@ $('activate-task').onclick=()=>{
   const errs=Engine.validateTask(t,state);
   if(t.remaining===0)t.inputIssues.push('Нулевой остаток возможен только после отметки факта.');
   if(errs.length){
-    $('task-more').open=true;
+    TaskEditor.showErrors(t,windowErrors);
     if(hadActive&&t.remaining===0)t.remaining=taskBy(editing).remaining;
     t.status=hadActive?'active':'draft';replaceTask(t);store();renderTasks();
     if(hadActive){proposal=Engine.plan(state);store();renderPlan();}
-    $('task-errors').textContent=errs.join(' ');$('task-errors').scrollIntoView({block:'center'});
+    $('task-errors').textContent=TaskEditor.errorText(t,errs);$('task-errors').scrollIntoView({block:'center'});
     say(hadActive?'Обязательство не удалено; план не подтверждён.':'Неполная задача сохранена как черновик.');
     return;
   }
@@ -467,14 +467,14 @@ function renderRhythm(){
 }
 function loadSummary(){
   const a=numeric('task-cognitive'),b=numeric('task-physical');
-  $('load-info').textContent=a==null||b==null?'Выбери нагрузку или задай её вручную ниже.':
-    'За час: концентрация −'+a+', силы −'+b+'. Занятия по '+$('task-min').value+'–'+$('task-max').value+' мин. Можно изменить ниже.';
+  TaskEditor.paint();
   for(const el of document.querySelectorAll('[data-load]'))el.setAttribute('aria-pressed',String(el.dataset.load===a+','+b));
 }
 function autoLengths(){
   const n=numeric('task-remaining');
-  if(n>0&&!$('task-more').open&&!taskBy(editing)?.min){
-    put('task-min',Math.min(n,15));put('task-max',Math.min(n,60));
+  if(n>0&&TaskEditor.mode()!=='custom'){
+    const full=TaskEditor.mode()==='full';
+    put('task-min',full?n:Math.min(n,15));put('task-max',full?n:Math.min(n,60));
   }
   loadSummary();
 }
@@ -485,6 +485,7 @@ for(const el of document.querySelectorAll('[data-load]'))el.onclick=()=>{
   put('task-cognitive',a);put('task-physical',b);autoLengths();
 };
 for(const id of ['task-min','task-max','task-cognitive','task-physical'])$(id).oninput=()=>{
+  if(id==='task-min'||id==='task-max')TaskEditor.custom();
   if(id==='task-cognitive'||id==='task-physical')$('task-form').dataset.manualRate='true';
   loadSummary();
 };
