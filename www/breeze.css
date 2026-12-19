@@ -152,7 +152,7 @@ body>header{overflow:visible}
 #task-form .primary{min-width:170px}
 #tasks-section:has(#task-form:not([hidden])) .card{padding:1.3rem}
 #setup-form .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#setup-form .primary{position:sticky;bottom:0;background:#173947;width:100%}
+#setup-form .primary{background:#173947;width:100%}
 #setup-form input[type=time]{width:100%;min-width:0}
 #setup-form .bar{margin-bottom:.4rem}
 #setup-form .check{margin:.65rem 0}
@@ -194,3 +194,29 @@ body>header{overflow:visible}
 #voice input,#voice select{min-width:0}
 @media(max-width:959px){#plan-section:has(#proposal[hidden]) #speak-plan{order:-2;margin:0}}
 @media(max-width:450px){#voice{padding:1rem}#voice select,#voice input{padding:.44rem;font-size:.88rem}}
+#energy-now{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:.6rem 0}
+#energy-now small{flex:1 0 100%;color:#33535a}
+#energy-now button{font-size:.87rem;min-height:40px;padding:.55rem .85rem}
+#log-energy{background:#173947;color:white;border:0}
+#view-energy{background:transparent;border:0}
+#checkin{width:min(94vw,480px);max-width:94vw;max-height:92svh;padding:1.15rem}
+#checkin .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#checkin h2{flex:1;font-size:1.25rem}
+#checkin-close{font-size:1.35rem}
+#checkin .primary{width:100%}
+#energy-report p,#energy-why p,#checkin p{font-size:.9rem;color:#395463;margin:.65rem 0}
+#energy-report h3{margin:1rem 0 .45rem;font-size:1.12rem}
+#energy-report details,#before-box,#energy-report .check{margin:.8rem 0}
+.energy-table{display:grid;gap:4px;margin:.65rem 0}
+.energy-table>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(74px,.8fr);align-items:center;gap:8px;background:#e6f4f4;border-radius:12px;padding:10px;font-size:.88rem;overflow-wrap:anywhere}
+.energy-table small{text-align:right;color:#385463}
+#energy-report button{font-size:.85rem;padding:.45rem .8rem}
+#energy-report{overflow-wrap:anywhere}
+#energy-why{background:#f4fffe;padding:.6rem;border-radius:12px}
+#before-box{background:#e8f4f6;padding:.85rem;border-radius:16px}
+@media(max-width:959px){#plan-section:has(#proposal[hidden]) #energy-now{order:-2;margin:0}}
+.forecast>div{grid-template-columns:45px minmax(0,1fr);gap:3px 8px}
+.forecast small{grid-column:2;text-align:left}
+#energy-now[hidden],#energy-why[hidden]{display:none}
+#setup-form{padding-bottom:.5rem}
+#before-type button{font-size:.85rem;padding:.45rem .7rem}

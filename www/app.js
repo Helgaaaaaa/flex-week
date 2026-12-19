@@ -91,14 +91,14 @@ function renderNext(){
 }
 function renderPlan(){
   document.body.classList.toggle('personal',!state.demo);
-  renderFlow();
+  renderFlow();EnergyUI.render();
   renderNext();
   $('subtitle').textContent=state.demo?'Демо · декабрь 2026 · Москва':'Мои задачи и личные ограничения';
   $('range').textContent=dstr(state.from.date)+' '+fmt(state.from.time)+' — '+dstr(state.to);
   globalThis.ScheduleTimeline?.render($('visual-schedule'),state,proposal);
   const p=proposal, box=$('proposal');
   box.hidden=!p;
-  $('accept-plan').disabled=!!p?.days.some(d=>d.fixedConflicts.length);
+  $('accept-plan').disabled=!!p?.unstable||!!p?.days.some(d=>d.fixedConflicts.length);
   if(p){
     const changes=changeList(p);
     $('proposal-title').textContent=p.complete?'Всё помещается':'Есть ограничения';
@@ -161,7 +161,7 @@ function renderFacts(){
 function renderFixed(){
   $('fixed-list').innerHTML=state.days.flatMap(d=>d.fixed.map(f=>'<div class="entry"><span>'+dstr(d.date)+' · '+rangeText(f)+' · '+esc(f.title)+'</span>'+(point(d.date,f.start)>=point(state.from.date,state.from.time)?'<button data-drop-fixed="'+f.id+'">Убрать</button>':'')+'</div>')).join('');
 }
-function renderAnalytics(){renderRhythm(); globalThis.PlanAnalytics?.render($('analytics-content'),state); }
+function renderAnalytics(){EnergyUI.report();renderRhythm(); globalThis.PlanAnalytics?.render($('analytics-content'),state); }
 function render(){renderPlan();renderTasks();renderFacts();renderFixed();if(currentTab==='analytics')renderAnalytics();}
 function propose(message){advance();proposal=Engine.plan(state);store();render();tab('plan');say(message||'Предложение обновилось. Прежний план пока не менялся.');}
 function saveClear(message){proposal=null;store();render();say(message);}
@@ -181,6 +181,9 @@ function validIso(d){const t=new Date(d+'T00:00:00Z');return !isNaN(+t)&&t.toISO
 const dayText=a=>a.map(rangeText).join('\n');
 function put(id,v){$(id).value=v??'';}
 function editTask(t=null){
+  put('activity',t?.activity);
+  $('activity-list').replaceChildren(...[...new Set(state.tasks.map(x=>x.activity).filter(Boolean))].map(x=>new Option(x,x)));
+  $('task-form').dataset.manualRate=String(t?.manualRate??(!!t&&!t.activity));
   $('speak-editor').hidden=!!t;
   editing=t?.id??null;tab('tasks');say('');$('task-more').open=false;$('task-form').hidden=false;
   $('editor-title').textContent=t?'Параметры задачи':'Новая задача';
@@ -197,6 +200,8 @@ function collectTask(status){
   const prev=taskBy(editing), date=$('task-due-date').value,time=minute($('task-due-time').value), rawWindows=$('task-windows').value;
   const w=parts(rawWindows,true);
   const value={id:prev?.id??uid(),title:$('task-title').value.trim(),goal:$('task-goal').value.trim(),status,remaining:numeric('task-remaining'),min:numeric('task-min'),max:numeric('task-max'),rate:levels(numeric('task-cognitive'),numeric('task-physical')),due:date||$('task-due-time').value?{date,time}:null,windows:w.ranges,rawWindows,movable:$('task-movable').checked,urgent:$('task-urgent').checked};
+  value.activity=$('activity').value.trim().toLowerCase()||EnergyUI.activity(value.rate)||value.title.toLowerCase();
+  value.manualRate=$('task-form').dataset.manualRate==='true';
   return {value, windowErrors:w.errors};
 }
 function replaceTask(t){const i=state.tasks.findIndex(x=>x.id===t.id);if(i<0)state.tasks.push(t);else state.tasks[i]=t;editing=t.id;}
@@ -254,8 +259,8 @@ $('activate-task').onclick=()=>{
 };
 $('suggest-plan').onclick=()=>propose();
 $('accept-plan').onclick=()=>{
-  if(!proposal||proposal.days.some(d=>d.fixedConflicts.length))return;
-  state.history.push({date:state.from.date,accepted:true,changes:changeList(proposal)});
+  if(!proposal||proposal.unstable||proposal.days.some(d=>d.fixedConflicts.length))return;
+  state.history.push({date:state.from.date,accepted:true,changes:changeList(proposal),energy:proposal.forecast?{forecast:proposal.forecast,adjustments:proposal.adjustments}:null});
   state.sessions=clone(proposal.sessions);
   const added=state.sessions.find(s=>future(s)&&state.history.at(-1).changes.some(c=>c.taskId===s.taskId));
   if(added)ScheduleTimeline.select($('visual-schedule'),added.date);
@@ -297,7 +302,8 @@ $('day-form').onsubmit=e=>{
   const d=clone(obj(date)??makeDay(date)),configs=['windows','rest','reserve'].map(k=>[k,parts($('day-'+k).value)]);
   const errs=configs.flatMap(([,w])=>w.errors),mins=[numeric('min-cognitive'),numeric('min-physical')];
   if(errs.length||mins.some(v=>!Number.isFinite(v)||v<0)){say(errs.join(' ')||'Каждому ресурсу нужен неотрицательный минимум.');return;}
-  if(state.profile&&date===state.from.date)d.measuredAt=state.from.time;
+  if(state.profile&&date===state.from.date){d.measuredAt=state.from.time;d.measureKind='manual';}
+  d.manualLevels=true;
   configs.forEach(([k,w])=>d[k]=w.ranges);d.levels=levels(numeric('day-cognitive'),numeric('day-physical'));
   state.resources.forEach((r,i)=>r.min=mins[i]);replaceDay(d);propose('Условия сохранены; план пересчитан без изменения сроков.');
 };
@@ -309,6 +315,10 @@ $('fixed-form').onsubmit=e=>{
 };
 $('fact-session').onchange=()=>{
   const s=state.sessions.find(x=>slotId(x)===$('fact-session').value);
+  $('before-box').open=!!(s&&state.profile&&state.learnEnergy);
+  for(const id of ['pre-cognitive','pre-physical','elapsed'])put(id,'');
+  $('before-type').textContent=s?'Вид занятия: '+(taskBy(s.taskId)?.activity||taskBy(s.taskId)?.title):'';
+  if(s&&state.profile)EnergyUI.useBefore(s);
   if(s){put('fact-date',s.end===1440?plusDays(s.date,1):s.date);put('fact-time',s.end===1440?'00:00':fmt(s.end));put('fact-minutes','');}
 };
 $('fact-section').onsubmit=e=>{
@@ -327,7 +337,15 @@ $('fact-section').onsubmit=e=>{
       error.textContent='Занятие ещё не закончилось. Отметь результат после него.';return;
     }
   }
-  state.facts.push({key,taskId:t.id,date,time,minutes,planned:s.end-s.start,levels:actual,excluded:$('exclude-fact').checked});
+  const before=levels(numeric('pre-cognitive'),numeric('pre-physical')),elapsed=numeric('elapsed');
+  const paired=!!state.profile&&(elapsed!=null||Object.values(before).some(v=>v!=null));
+  if(paired&&(!PersonalEnergy.valid(before)||!Number.isInteger(elapsed)||elapsed<10||elapsed>240||!PersonalEnergy.valid(actual))){
+    $('before-box').open=true;error.textContent='Укажи обе оценки до и после от 0 до 100 и длительность 10–240 минут или очисти дополнительные поля.';return;
+  }
+  state.facts.push({key,taskId:t.id,date,time,minutes,planned:s.end-s.start,levels:actual,excluded:$('exclude-fact').checked,
+    ...(paired?{before,elapsed,activity:t.activity||t.title.toLowerCase()}: {})});
+  for(const id of ['pre-cognitive','pre-physical','elapsed'])put(id,'');
+  $('before-box').open=false;$('before-type').textContent='';
   $('exclude-fact').checked=false;
   t.remaining-=minutes;
   if(point(date,time)>cutoff())state.from={date,time};
@@ -336,7 +354,7 @@ $('fact-section').onsubmit=e=>{
     const day=obj(state.from.date);
     if(day&&date===state.from.date&&(!day.measuredAt||day.measuredAt<=time)){
       day.originalLevels??=clone(day.levels);
-      day.levels=clone(actual);day.measuredAt=time;
+      day.levels=clone(actual);day.measuredAt=time;day.measureKind='fact';
     }
   }
   if(date>state.to){state.to=date;if(!obj(date))replaceDay(makeDay(date));}
@@ -350,7 +368,7 @@ function templateDay(date,profile){
   const weekend=[0,6].includes(new Date(date+'T00:00:00Z').getUTCDay());
   day.windows=profile.weekends&&weekend?[]:[iv(profile.start,profile.end)];
   day.rest=clone(profile.rest);
-  day.levels=levels(profile.energy,profile.energy);
+  day.template=true;day.levels=levels(profile.energy,profile.energy);
   return day;
 }
 function advance(){
@@ -391,7 +409,7 @@ $('setup-form').onsubmit=e=>{
   }
   const personal=fresh(false);
   personal.profile={start,end,weekends:$('weekends').checked,energy:numeric('base-energy'),rest:pause.ranges};
-  personal.adapt=$('allow-rhythm').checked;
+  personal.adapt=$('allow-rhythm').checked;personal.learnEnergy=$('allow-energy').checked;
   personal.to=plusDays(personal.from.date,13);
   personal.days=dates(personal.from.date,personal.to).map(d=>templateDay(d,personal.profile));
   $('setup').close();switchProfile(false,personal);
@@ -432,7 +450,7 @@ function renderRhythm(){
     (state.demo?'<button id="own-rhythm">Перейти к своему плану</button>':
     '<div class="rhythm-rows">'+r.rows.map(b=>'<div><span>'+b.name+'</span><b>'+(b.percent==null?'—':b.percent+'%')+'</b><small>'+b.days+' дн.</small></div>').join('')+'</div>'+
     '<label class="check"><input type="checkbox" id="use-history" '+(r.enabled?'checked':'')+'> Учитывать мой ритм при подборе времени</label>'+
-    '<details><summary>Как это считается?</summary><p>За последние 90 дней сравниваем выполненную долю плана по времени начала занятия. Утро до 12:00, день до 17:00, затем вечер. Каждый день имеет одинаковый вес. Дни без записей пропускаем. Это наблюдение по твоим отметкам, а не измерение способностей.</p><p>Приоритет получают сроки, отдых и ранее принятые занятия. Оценки нагрузки и запас сил не меняются автоматически.</p></details>');
+    '<details><summary>Как это считается?</summary><p>За последние 90 дней сравниваем выполненную долю плана по времени начала занятия. Утро до 12:00, день до 17:00, затем вечер. Каждый день имеет одинаковый вес. Дни без записей пропускаем. Это наблюдение по твоим отметкам, а не измерение способностей.</p><p>Приоритет получают сроки, отдых и ранее принятые занятия. Отдельная настройка «Запас сил» управляет прогнозом ресурсов.</p></details>');
   if($('own-rhythm'))$('own-rhythm').onclick=()=>switchProfile(false);
   if($('use-history'))$('use-history').onchange=e=>{
     state.adapt=e.target.checked;propose(state.adapt?'Подбор по истории включён.':'Подбор по истории выключен.');
@@ -453,10 +471,14 @@ function autoLengths(){
 }
 $('task-remaining').oninput=autoLengths;
 for(const el of document.querySelectorAll('[data-load]'))el.onclick=()=>{
+  $('task-form').dataset.manualRate='false';
   const [a,b]=el.dataset.load.split(',');
   put('task-cognitive',a);put('task-physical',b);autoLengths();
 };
-for(const id of ['task-min','task-max','task-cognitive','task-physical'])$(id).oninput=loadSummary;
+for(const id of ['task-min','task-max','task-cognitive','task-physical'])$(id).oninput=()=>{
+  if(id==='task-cognitive'||id==='task-physical')$('task-form').dataset.manualRate='true';
+  loadSummary();
+};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.slot)openSession(b.dataset.slot);
@@ -547,6 +569,7 @@ $('undo-session').onclick=()=>{
   proposal=state.pending?Engine.plan(state):null;
   store();render();say('Изменение отменено.');
 };
+EnergyUI.init();
 const rolled=advance();
 if(state.pending||rolled)proposal=Engine.plan(state);
 if(rolled)store();

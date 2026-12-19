@@ -79,7 +79,9 @@
     const best=comparable&&eligible[0].percent-eligible[1].percent>=15?eligible[0]:null;
     return {rows,days:dates.size,span,comparable,best,enabled:!state.demo&&state.adapt===true};
   }
-  function plan(state) {
+  const personal=root.PersonalEnergy||(typeof require==='function'?require('./personal-energy.js'):null);
+  function plan(state){return personal.schedule(state,solve);}
+  function solve(state) {
     const pattern=rhythm(state);
     const preferred=pattern.enabled?pattern.best:null;
     const suited=s=>preferred&&s.start>=preferred.start&&s.start<preferred.end;
@@ -332,7 +334,7 @@
     if(!probe.windows.length)return null;
     const result=plan({...state,tasks:[...tasks,probe],sessions:others});
     const slot=result.sessions.find(s=>s.taskId===probe.id);
-    if(!slot)return null;
+    if(!slot||result.unstable||result.days.some(d=>d.fixedConflicts.length))return null;
     const next={...slot,taskId:t.id};
     if(equivalent(next,source))return null;
     const reserve=total(intersections([next],state.days.find(d=>d.date===next.date).reserve||[]));

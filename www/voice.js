@@ -116,7 +116,7 @@
       const windows=date||period!=='any'?(date?[date]:dates(state.from.date,state.to)).map(date=>({date,start,end})):[];
       const [c,p]=field('load').value.split(',').map(Number);
       const t={id:uid(),title,status:'active',remaining:n,min:Math.min(15,n),max:Math.min(60,n),
-        windows,due:date?{date,time:Math.min(1439,end)}:null,rate:levels(c,p),movable:true,urgent:field('urgent').checked};
+        windows,due:date?{date,time:Math.min(1439,end)}:null,rate:levels(c,p),activity:EnergyUI.activity(levels(c,p)),movable:true,urgent:field('urgent').checked};
       const errors=Engine.validateTask(t,state);
       if(errors.length){notice(errors.join(' '));return;}
       batch.push(t);
