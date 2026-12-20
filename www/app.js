@@ -42,6 +42,7 @@ let undoState=null;
 function store(){
   undoState=null;$('undo-panel').hidden=true;
   state.pending=!!proposal;
+  globalThis.Reminders?.refresh();
   try{localStorage.setItem(KEY,JSON.stringify(state));local=true;}catch{local=false;}
 }
 function uid(){return 't'+Date.now().toString(36)+(++serial).toString(36);}
@@ -173,7 +174,7 @@ function renderFixed(){
   $('fixed-list').innerHTML=state.days.flatMap(d=>d.fixed.map(f=>'<div class="entry"><span>'+dstr(d.date)+' · '+rangeText(f)+' · '+esc(f.title)+'</span>'+(point(d.date,f.start)>=point(state.from.date,state.from.time)?'<button data-drop-fixed="'+f.id+'">Убрать</button>':'')+'</div>')).join('');
 }
 function renderAnalytics(){EnergyUI.report();renderRhythm(); globalThis.PlanAnalytics?.render($('analytics-content'),state); }
-function render(){renderPlan();renderTasks();renderFacts();renderFixed();if(currentTab==='analytics')renderAnalytics();}
+function render(){globalThis.Reminders?.refresh();renderPlan();renderTasks();renderFacts();renderFixed();if(currentTab==='analytics')renderAnalytics();}
 function propose(message){advance();proposal=Engine.plan(state);store();render();tab('plan');say(message||'Предложение обновилось. Прежний план пока не менялся.');}
 function saveClear(message){proposal=null;store();render();say(message);}
 function parts(s,withDate=false){

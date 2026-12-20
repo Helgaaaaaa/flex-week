@@ -16,7 +16,7 @@ page=page.replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_match,name)
 });
 if(!css.length||!js.length||!page.includes("script-src 'self'; style-src 'self';"))throw Error('Missing local assets or CSP');
 page=page.replace("script-src 'self'; style-src 'self';","script-src "+js.map(csp).join(' ')+"; style-src "+css.join(' ')+";")
-  .replace('</body>',js.map(text=>'<script>'+text+'</script>').join('')+'</body>');
+  .replace('</body>',()=>js.map(text=>'<script>'+text+'</script>').join('')+'</body>');
 if(/<script\b[^>]+\bsrc=|<link\b[^>]+\brel="stylesheet"/i.test(page))throw Error('Unbundled style or script');
 const target=path.resolve(process.argv[2]||path.resolve(__dirname,'../build/flex-week.html'));
 fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,page);
