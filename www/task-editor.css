@@ -15,7 +15,7 @@
 #task-form [data-load]{background:#d8f4e9}
 #task-form [data-load="10,4"]{background:#d9ebff;flex:1.28}
 #task-form [data-load="4,12"]{background:#ffe5d9;flex:1.22}
-#task-form .task-choices button[aria-pressed=true]{color:white;background:#235461}
+#task-form .task-choices button[aria-pressed=true]{color:#214954;background:#e1f2ef;border-color:#8bbdb5}
 #task-form #due-options{margin-top:7px}
 #task-form #task-due-date{flex:1;max-width:100%}
 #task-form #due-clock{background:transparent;color:#156156;border:0;padding:2px;font-size:.8rem}
@@ -53,6 +53,6 @@
 #task-form #task-remaining{width:100%;height:42px}
 #duration-units{display:flex;padding:3px;background:#dcebf1;border-radius:15px}
 #task-form #duration-units button{background:transparent;border:0;border-radius:12px;min-width:50px;min-height:36px;color:#234357}
-#task-form #duration-units button[aria-pressed=true]{background:#235461;color:#fff}
+#task-form #duration-units button[aria-pressed=true]{background:#dff1ee;color:#214954}
 #duration-hint{grid-column:1/-1;color:#30586c;margin-top:4px}
 #duration-hint:empty{display:none}

@@ -8,7 +8,7 @@
 #fixed-form #event-types button:nth-child(2){background:#d6f5e8}
 #fixed-form #event-types button:last-child{background:#ffe5d9}
 #fixed-form .event-options button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #214c58}
-#fixed-form #event-length button[aria-pressed=true]{background:#214c58;color:white}
+#fixed-form #event-length button[aria-pressed=true]{background:#e0f0ef;color:#214c58}
 #event-types svg{display:block;width:22px;height:22px;margin:0 auto 6px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #fixed-form :is(#fixed-title,#fixed-date,input[type=time]){height:42px;min-height:0;padding:5px 9px;font-size:1rem}
 #fixed-form .event-day button{font-size:1.5rem;padding:0;width:44px;height:42px;min-height:0}

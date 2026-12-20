@@ -12,7 +12,7 @@
 #friendly-conditions .fc-state.fc-warn{background:#f8e9ba;color:#67471c}
 #friendly-conditions .fc-segments,#friendly-conditions .fc-blocks{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;margin:.32rem 0 .56rem}
 #friendly-conditions .fc-segments button,#friendly-conditions .fc-tag{padding:.32rem .55rem;font-size:.81rem;min-height:36px;border-color:#a9bbb0}
-#friendly-conditions .fc-segments button[aria-pressed=true]{background:#182f28;color:white;border-color:#182f28}
+#friendly-conditions .fc-segments button[aria-pressed=true]{background:#e4f3ec;color:#263f35;border-color:#8fbdae}
 #friendly-conditions .fc-tag{background:#e8efeb}
 #friendly-conditions .fc-rest{background:#f3eae0}
 #friendly-conditions .fc-reserve{background:#deefec}

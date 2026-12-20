@@ -9,7 +9,7 @@ body[data-view=analytics] main{padding-top:14px}
 .pa-title button{font-size:.74rem;background:#fff9;border:1px solid white;color:#224558}
 .pa-segments{background:#ffffffa8;padding:4px;display:flex;border-radius:20px}
 .pa-segments button{flex:1;background:none;color:#304c63;border:0;border-radius:18px}
-.pa-segments button[aria-pressed=true]{background:#182f3c;color:white}
+.pa-segments button[aria-pressed=true]{background:#e2f2ef;color:#22464e;box-shadow:inset 0 0 0 1px #9dc8c2}
 .pa-period{font-size:.93rem}
 .pa-period button{background:#ffffff9c;font-size:1.5rem;line-height:1;width:38px;border-radius:50%;border:0}
 .pa-summary,.pa-card{border:1px solid white;border-radius:24px;padding:16px;background:#ffffffd9;box-shadow:0 6px 21px #26516008}

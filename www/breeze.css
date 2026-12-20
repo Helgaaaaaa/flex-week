@@ -31,7 +31,7 @@ button.primary:hover,#record-next:hover{background:#343742}
 .vst-week{background:#e2f6f9;border-radius:22px}
 .vst-arrow,.vst-day{border:none}
 .vst-day{border-radius:16px}
-.vst button[aria-pressed=true]{color:white;background:#18191d}
+.vst button[aria-pressed=true]{color:#173947;background:#e6f4f4;border-color:#98bfc4}
 .vst-hint{color:#465963;margin-top:.62rem}
 .vst-number{background:#d7f0ff;border-radius:17px;padding:.8rem}
 .vst-number-open{background:#d6f7e8}
@@ -71,8 +71,8 @@ body>header{overflow:visible}
 .vst .vst-day b{font-size:.98rem;font-weight:600}
 .vst .vst-day.unplanned{background:transparent;color:#4f6975}
 .vst .vst-day.adjacent{color:#718994;background:transparent}
-.vst .vst-day:hover{background:#bcdfed}
-.vst .vst-day[aria-pressed=true]{background:#173947;color:white}
+@media(hover:hover) and (pointer:fine){.vst .vst-day:hover{background:#d9edf3}}
+.vst .vst-day[aria-pressed=true]{background:#e2f2f4;color:#173947;border-color:#8bb9c2}
 .vst-weekday{text-align:center;font-size:.8rem;color:#48616b;padding-bottom:.25rem}
 .vst-range{font-size:1.04rem}
 .vst-marks,.vst-key,.vst-key span{display:flex;align-items:center;justify-content:center;gap:4px}
@@ -129,7 +129,7 @@ body>header{overflow:visible}
 #load-presets{border:0;margin:1.1rem 0;padding:0}
 #load-presets legend{font-weight:600;margin-bottom:.4rem}
 #load-presets button{font-size:.87rem;margin:0 .2rem .4rem 0;padding:.6rem .8rem}
-#load-presets [aria-pressed=true]{background:#183642;color:white}
+#load-presets [aria-pressed=true]{background:#e4f3f0;color:#183642;border-color:#91bfb6}
 #load-info{display:block;color:#385463}
 #task-more{background:#e8f4f6;padding:.9rem;border-radius:14px}
 #tasks-section:has(#task-form:not([hidden])) .bar{display:none}
