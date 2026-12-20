@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-  const TYPE={task:'Задача',fixed:'Событие',rest:'Отдых',reserve:'Резерв',free:'Свободно'};
+  const TYPE={task:'Задача',fixed:'Событие',reserve:'Резерв',free:'Свободно'};
   const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
   const memory=new WeakMap();
   const ymd=x=>new Date(x+'T00:00:00Z');
@@ -48,7 +48,7 @@
     const reserved=intersect(reserve,free);
     const open=cut(free,reserved);
     const conflict=blocked.some((r,i)=>rest.some(x=>overlaps(r,x))||blocked.slice(i+1).some(x=>overlaps(r,x)))||task.some(t=>!windows.some(w=>w.start<=t.start&&w.end>=t.end));
-    return {day,task,fixed,rest,reserve,windows,booked,total:total(working),busy:total(booked),available:total(open),held:total(reserved),open,reserved,conflict};
+    return {day,task,fixed,rest,reserve,windows,working,booked,total:total(working),busy:total(booked),available:total(open),held:total(reserved),open,reserved,conflict};
   }
   function node(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e;}
   function svgNode(tag,attrs={}){
@@ -74,7 +74,7 @@
     return e;
   }
   function timeline(info){
-    const rows=[...info.windows,...info.rest,...info.fixed,...info.reserve,...info.task];
+    const rows=[...info.windows,...info.fixed,...info.reserved,...info.task];
     if(!rows.length)return null;
     const start=Math.floor(Math.min(...rows.map(x=>x.start))/60)*60;
     const end=Math.ceil(Math.max(...rows.map(x=>x.end))/60)*60;
@@ -82,10 +82,10 @@
     const x=m=>left+(m-start)*(w-left-right)/(end-start);
     const e=svgNode('svg',{viewBox:'0 0 336 63',class:'vst-scale',role:'img','aria-label':'Шкала дня от '+clock(start)+' до '+clock(end)+'. Цвета расшифрованы в легенде и списке.'});
     rect(e,left,18,w-left-right,21,'vst-scale-bg',6);
-    for(const r of info.windows)rect(e,x(r.start),18,x(r.end)-x(r.start),21,'vst-window',4);
-    for(const key of ['reserve','rest','fixed','task']){
-      for(const r of info[key]){
-        const geometry={reserve:[18,4],rest:[22,17],fixed:[23,7],task:[31,8]}[key];
+    for(const r of info.working)rect(e,x(r.start),18,x(r.end)-x(r.start),21,'vst-window',4);
+    for(const key of ['reserve','fixed','task']){
+      for(const r of (key==='reserve'?info.reserved:info[key])){
+        const geometry={reserve:[18,4],fixed:[23,7],task:[31,8]}[key];
         rect(e,x(r.start),geometry[0],x(r.end)-x(r.start),geometry[1],'vst-color-'+key,2);
       }
     }
@@ -112,7 +112,7 @@
     const legend=node('ul','vst-legend');
     for(const [kind,label] of Object.entries(TYPE)){const li=node('li');li.append(node('i','vst-dot vst-dot-'+kind),node('span','',label));legend.append(li);}
     if(chart&&!globalThis.DayRail)e.append(legend);
-    const blocks=[...info.task,...info.fixed,...info.rest,...info.reserved.map(r=>({...r,kind:'reserve',title:'Свободный резерв'})),...info.open.map(r=>({...r,kind:'free',title:'Свободное окно'}))]
+    const blocks=[...info.task,...info.fixed,...info.reserved.map(r=>({...r,kind:'reserve',title:'Свободный резерв'})),...info.open.map(r=>({...r,kind:'free',title:'Свободное окно'}))]
       .sort((a,b)=>a.start-b.start||a.end-b.end);
     if(blocks.length){
       const track=node('ol','vst-events');track.setAttribute('aria-label','Блоки на выбранный день');

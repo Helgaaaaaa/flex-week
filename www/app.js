@@ -119,11 +119,10 @@ function renderPlan(){
     $('proposal-title').textContent=p.complete?'Всё помещается':p.conflicts.length?'Не для всех дел есть время':'Проверь время встреч';
     $('accept-plan').textContent=p.complete?'Принять план':'Сохранить то, что поместилось';
     const available=p.days.reduce((n,d)=>n+d.availableMinutes,0),reserve=p.days.reduce((n,d)=>n+d.reserveMinutes,0),used=p.days.reduce((n,d)=>n+d.reserveUsed,0);
-    const rest=state.days.filter(d=>d.date>=state.from.date&&d.date<=state.to).flatMap(d=>ScheduleTimeline.dayInfo(state,d.date,[]).rest).reduce((n,r)=>n+r.end-r.start,0);
     const diagnostics=p.warnings;
     const hard=p.days.some(d=>d.fixedConflicts.length);
-    $('proposal-list').innerHTML='<p><b>'+p.proposedMinutes+' из '+p.requiredMinutes+' мин</b> размещено.</p><details'+(used?' open':'')+'><summary>Свободное время, отдых и резерв</summary><p>'+available+' мин доступно после ограничений.</p>'+
-      '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b> · отдых '+rest+' мин, не передвигается.</p></details>'+
+    $('proposal-list').innerHTML='<p><b>'+p.proposedMinutes+' из '+p.requiredMinutes+' мин</b> размещено.</p><details'+(used?' open':'')+'><summary>Свободное время и резерв</summary><p>'+available+' мин доступно после ограничений.</p>'+
+      '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b></p></details>'+
       (changes.length?'<ul class="compact">'+changes.map(c=>Alternatives.card(c,p)).join('')+'</ul>':(p.conflicts.length?'':info('Расписание не изменится.')))+
       p.conflicts.map(problemCard).join('')+
       (hard?'<div class="alert"><b>План нельзя принять:</b> встречи или перерывы совпали. Проверь их в настройках.</div>':'')+
@@ -137,7 +136,6 @@ function renderPlan(){
   const visible=state.days.filter(d=>selected.has(d.date)||dates(state.from.date,plusDays(state.from.date,6)).includes(d.date));
   $('calendar').innerHTML=visible.map(d=>{
     const blocks=[
-      ...d.rest.map(r=>({...r,label:'Отдых',cls:'rest'})),
       ...d.fixed.map(r=>({...r,label:r.title,cls:'fixed'})),
       ...ScheduleTimeline.dayInfo(state,d.date,state.sessions).reserved.map(r=>({...r,label:'Резерв гибкости',cls:'reserve'})),
       ...state.sessions.filter(s=>s.date===d.date).map(s=>({...s,label:taskBy(s.taskId)?.title??'Задача',cls:'task'}))].sort((a,b)=>a.start-b.start);

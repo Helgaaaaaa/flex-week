@@ -73,6 +73,8 @@ test('Мышь и касание — перенос, растяжение кра
     page.setDefaultTimeout(5000);
     await openDay(page);
     const line=page.locator('.rail-line'),job=page.locator('.rail-job').last();
+    assert.equal(await page.locator('.rail-lock.rest, .rail-mini .rest, .vst-event-rest').count(),0);
+    assert.doesNotMatch(await page.innerText('.vst-events'),/Отдых/);
     const scale=(await line.boundingBox()).width/660;
     let r=await job.boundingBox();
     const touch=await context.newCDPSession(page);

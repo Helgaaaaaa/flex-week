@@ -13,6 +13,7 @@ test('first-run tour: full mobile screen, three steps, cancel setup and skip wit
     assert.equal(await welcome.isVisible(),true);
     assert.deepEqual(await welcome.evaluate(el=>[el.clientWidth,el.clientHeight]),[320,480]);
     assert.match(await heading.innerText(),/У тебя есть планы/);
+    assert.doesNotMatch(await welcome.innerText(),/01 \/ ЗНАКОМСТВО|Пауза на обед/);
     await page.tap('#welcome-next');
     assert.match(await heading.innerText(),/Сколько сил/);
     assert.equal(await page.locator('#welcome-steps').getAttribute('aria-label'),'Шаг 2 из 3');
@@ -41,7 +42,7 @@ test('returning user: reopen training from settings without saving or changing a
   try{
     await page.tap('#welcome-start');
     await page.tap('#setup-form .primary');
-    assert.equal(await page.isVisible('#welcome'),false);
+    await page.locator('#welcome').waitFor({state:'hidden',timeout:5000});
     await page.reload();
     assert.equal(await page.isVisible('#welcome'),false);
     await page.tap('#tab-settings');

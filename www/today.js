@@ -52,7 +52,7 @@ const Today=(()=>{
     const best=rhythm.best;
     const insight=best?'Лучше всего получается '+({Утро:'утром',День:'днём',Вечер:'вечером'}[best.name])+'. В среднем '+best.percent+'% плана за '+best.days+' дн.':'Дней с итогами · '+rhythm.days+'. '+(rhythm.comparable?'Пока нет явного лидера.':'Отмечай дела в разное время. Сравним результаты через неделю.');
     summary.innerHTML='<div class="daily-review"><div><h3>Итоги дня</h3><b>'+minutes+' мин</b></div>'+
-      (facts.length?'<progress max="'+Math.max(1,planned,minutes)+'" value="'+minutes+'"></progress><small>План отмеченных занятий · '+planned+' мин</small>':'<small>Заверши занятие по таймеру или открой «Итоги и история».</small>')+
+      (facts.length?'<progress max="'+Math.max(1,planned,minutes)+'" value="'+minutes+'"></progress><small>План отмеченных дел · '+planned+' мин</small>':'<small>Заверши дело по таймеру или открой «Итоги и история».</small>')+
       '<div class="day-stats"><div><small>Без итога</small><b>'+left.length+'</b></div><div><small>На завтра</small><b>'+tomorrowSlots.reduce((n,s)=>n+s.end-s.start,0)+' мин</b></div></div><button id="tomorrow">Посмотреть завтра →</button></div>'+
       (rhythm.enabled?'<div class="daily-review"><h3>Твой ритм</h3><p>'+insight+'</p><button id="daily-insight">Посмотреть динамику →</button></div>':'');
     $('tomorrow').onclick=()=>{ScheduleTimeline.select($('visual-schedule'),tomorrow);tab('calendar');};
@@ -92,7 +92,7 @@ const Today=(()=>{
     $('fact-minutes').dispatchEvent(new Event('input'));
     if(t.before&&elapsed>=10&&elapsed<=240){
       put('pre-cognitive',t.before.cognitive);put('pre-physical',t.before.physical);put('elapsed',elapsed);
-      $('before-type').textContent='По таймеру · '+elapsed+' мин. Оценки до занятия подставлены.';
+      $('before-type').textContent='По таймеру · '+elapsed+' мин. Оценки до начала подставлены.';
     }
     $('result-slot').textContent+=' · таймер '+elapsed+' мин';
   }

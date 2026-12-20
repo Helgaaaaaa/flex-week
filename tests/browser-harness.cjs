@@ -87,7 +87,7 @@ async function firstDemo(page, {title='Срочно: обновить расчё
   const list=page.locator('.calendar-list');
   if(await list.count() && !(await list.getAttribute('open')!==null)) await list.locator('summary').click();
   const originally = await hasText(calendar, /10\.12[\s\S]*18:00–19:00 · Подготовить отчёт/);
-  const originallyProtected = originally.split('\n').filter(line=>line.includes('Отдых'));
+  const originallyProtected = await page.evaluate(()=>state.days.map(d=>d.rest));
   await capture('План до изменений', 'В существующем плане задача A уже занимает окно в четверг.', '#calendar');
   await page.click('#tab-plan');
   await page.locator('#add-urgent').click();
@@ -121,10 +121,13 @@ async function firstDemo(page, {title='Срочно: обновить расчё
   const committed = await calendar.innerText();
   assert.match(committed,/14\.12[\s\S]*18:00–19:00 · Подготовить отчёт/);
   assert.equal(committed.split(title).length-1,2,'Новое обязательство состоит из двух сессий');
-  assert.deepEqual(committed.split('\n').filter(line=>line.includes('Отдых')),originallyProtected);
+  assert.doesNotMatch(committed,/ · Отдых/);
+  assert.deepEqual(await page.evaluate(()=>state.days.map(d=>d.rest)),originallyProtected);
+  assert.equal(await page.evaluate(()=>state.sessions.some(s=>obj(s.date)?.rest.some(r=>r.start<s.end&&r.end>s.start))),false);
   await capture('План применён', 'Только после подтверждения календарь меняется. Защищённый отдых остаётся.', '#calendar');
 
   await page.locator('#tab-facts').click();
+  assert.equal(await page.locator('#facts-section h2').first().innerText(),'Итоги дела');
   const fact = page.locator('#fact-session');
   const label = (await fact.locator('option').allTextContents()).find(text=>text.includes(title));
   assert.ok(label, 'В списке занятий должна быть сессия принятой срочной задачи');

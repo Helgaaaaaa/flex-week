@@ -2,7 +2,7 @@
 globalThis.DayRail=(()=>{
   const overlap=(a,b)=>a.start<b.end&&b.start<a.end;
   function build(info,date,editable,preview){
-    const items=[...info.task,...info.rest,...info.fixed,...info.windows,...info.reserve];
+    const items=[...info.task,...info.fixed,...info.windows,...info.reserved];
     if(!items.length)return null;
     const base=Math.floor(Math.min(...items.map(x=>x.start))/60)*60;
     const end=Math.ceil(Math.max(...items.map(x=>x.end))/60)*60;
@@ -22,16 +22,16 @@ globalThis.DayRail=(()=>{
       position(el,r);line.append(el);return el;
     }
     for(let h=base;h<end;h+=60)block({start:h,end:h+60},'rail-hour',fmt(h));
-    for(const w of info.windows)block(w,'rail-window','');
-    for(const r of info.reserve)block(r,'rail-reserve','');
-    for(const r of [...info.rest,...info.fixed])block(r,'rail-lock '+r.kind,r.title);
+    for(const w of info.working)block(w,'rail-window','');
+    for(const r of info.reserved)block(r,'rail-reserve','');
+    for(const r of info.fixed)block(r,'rail-lock '+r.kind,r.title);
     const all=info.task.slice().sort((a,b)=>a.start-b.start);
     const movable=s=>editable(s)&&taskBy(s.taskId)?.movable!==false&&slotId(s)!==state.timer?.key;
     const overview=document.createElement('div');
     overview.className='rail-mini';
     overview.innerHTML='<small>'+fmt(base)+'</small><div></div><small>'+fmt(end)+'</small>';
     const map=overview.querySelector('div');
-    for(const r of [...info.rest,...info.fixed,...all]){
+    for(const r of [...info.fixed,...all]){
       const mark=document.createElement('i');mark.className=r.kind;
       position(mark,r);map.append(mark);
     }

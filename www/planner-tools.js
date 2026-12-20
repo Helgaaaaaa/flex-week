@@ -41,7 +41,7 @@ globalThis.PlannerTools=(()=>{
         if(valid.length>=6)break;
       }
       if(preferred?.date===date&&valid.includes(preferred.start))valid.unshift(...valid.splice(valid.indexOf(preferred.start),1));
-      const blocks=[...info.task,...info.fixed,...info.rest].sort((a,b)=>a.start-b.start);
+      const blocks=[...info.task,...info.fixed].sort((a,b)=>a.start-b.start);
       detail.innerHTML='<b>'+dstr(date)+' · '+shortTime(info.available)+' свободно</b>'+
         '<div class="move-busy">'+blocks.map(b=>'<small>'+rangeText(b)+' · '+esc(b.title)+'</small>').join('')+'</div>'+
         (valid.length?'<small>Подходящее начало</small><div class="move-times">'+valid.map(n=>'<button data-start="'+n+'">'+fmt(n)+'</button>').join('')+'</div>':'<small>Нет готовых вариантов. Выбери другой день или проверь своё время.</small>');
@@ -72,7 +72,7 @@ globalThis.PlannerTools=(()=>{
         .sort((a,b)=>b.time-a.time)[0];
       if(known&&point(s.date,s.start)<=point(isoToday(),new Date().getHours()*60+new Date().getMinutes())){
         put('pre-cognitive',known.levels.cognitive);put('pre-physical',known.levels.physical);
-        $('before-type').textContent='До занятия · по отметке в '+fmt(known.time)+'.';
+        $('before-type').textContent='До начала · по отметке в '+fmt(known.time)+'.';
         $('before-box').open=true;
       }
     }

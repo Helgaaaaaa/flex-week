@@ -37,7 +37,7 @@ globalThis.EventUI=(()=>{
     }
     if(min)mark({start:0,end:min},'Прошедшее время');
     day?.fixed.forEach(f=>mark(f,f.title));
-    day?.rest.forEach(r=>mark(r,'Отдых'));
+    if(ok&&!note&&day?.rest.some(r=>a<r.end&&b>r.start))note='Это время недоступно. Проверь условия дня или выбери другое время.';
     state.sessions.filter(s=>s.date===date.value).forEach(s=>mark(s,taskBy(s.taskId)?.title||'Задача'));
     block.hidden=!ok;
     if(ok){

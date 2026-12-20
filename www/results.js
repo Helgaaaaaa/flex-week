@@ -79,9 +79,9 @@ const ResultUI=(()=>{
     sync();
   }
   function init(){
-    extraTrack('pre-cognitive','Концентрация до занятия',100);
-    extraTrack('pre-physical','Запас сил до занятия',100);
-    extraTrack('elapsed','Длительность занятия в минутах',240);
+    extraTrack('pre-cognitive','Концентрация до начала',100);
+    extraTrack('pre-physical','Запас сил до начала',100);
+    extraTrack('elapsed','Сколько времени заняло дело (мин)',240);
     const card=$('result-task');
     for(const k of keys){
       const slide=bar(k),number=field(k);

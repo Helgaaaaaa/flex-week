@@ -58,7 +58,8 @@ test('Перезагрузка сохраняет предложение, отк
   await page.click('#tab-facts');await page.selectOption('#fact-session',{index:1});
   for(const [id,n] of Object.entries({minutes:30,cognitive:35,physical:38}))await page.fill('#fact-'+id,String(n));
   await page.click('#save-fact');await page.reload();
-  assert.match(await page.textContent('#calendar'),/18:30–19:00 · Отдых/);
+  assert.doesNotMatch(await page.textContent('#calendar'),/18:30–19:00 · Отдых/);
+  assert.deepEqual(await page.evaluate(()=>state.days[0].rest),[{start:1110,end:1140}]);
   assert.equal(await page.evaluate(()=>state.tasks[0].remaining),0);
  }finally{await browser.close()}
 });

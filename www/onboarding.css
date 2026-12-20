@@ -13,15 +13,14 @@
 .ob-art-title span{font-size:.59rem;letter-spacing:.045em;font-weight:780;color:#375a6c}
 .ob-slot{display:flex;gap:9px;align-items:center;margin-top:5px;padding:5px 8px;border-radius:9px;background:#ddeeff;color:#17384e}
 .ob-slot span{min-width:40px;font-variant-numeric:tabular-nums;font-size:.69rem;color:#37586d}
-.ob-rest{background:#ffecd5}.ob-reserve{background:#ddf2eb}.ob-urgent{background:#fce2df}
+.ob-event{background:#ffecd5}.ob-reserve{background:#ddf2eb}.ob-urgent{background:#fce2df}
 .ob-meter{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;margin:.45rem 0;font-size:.72rem}
 .ob-meter span{color:#315768;background:#e6f4f1;border-radius:99px;padding:2px 6px}
 .ob-meter div{grid-column:1/-1;height:7px;background:#e3edf3;border-radius:10px}
 .ob-meter i{position:relative;display:block;width:61%;height:100%;border-radius:10px;background:linear-gradient(90deg,#89cbe6,#70bdac)}
 .ob-meter:nth-child(3) i{width:33%}
 .ob-meter i::after{content:'';position:absolute;right:-4px;top:-3px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #25476355}
-#welcome .ob-copy .ob-kicker{font-size:.71rem;font-weight:800;letter-spacing:.11em;color:#3b6170;margin:16px 0 5px}
-#welcome .ob-copy h2{line-height:1.05;font-size:clamp(1.63rem,7vw,2.4rem);letter-spacing:-.043em;margin:0;text-wrap:balance}
+#welcome .ob-copy h2{line-height:1.05;font-size:clamp(1.63rem,7vw,2.4rem);letter-spacing:-.043em;margin:16px 0 0;text-wrap:balance}
 #welcome .ob-copy h2:focus{outline:none}
 #welcome .ob-copy p{margin:8px 0 13px;font-size:.92rem;line-height:1.42}
 .ob-steps{display:flex;gap:6px;align-items:center;justify-content:center;margin:10px auto 6px}
