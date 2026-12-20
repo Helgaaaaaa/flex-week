@@ -96,7 +96,7 @@ globalThis.Reminders=(()=>{
   function notify(row){
     if(failed||!prefs.system||!canNotify()||Notification.permission!=='granted'||prefs.sent[row.key])return;
     try{
-      const alert=new Notification('Гибкая неделя · '+row.time,{body:row.title,tag:row.key});
+      const alert=new Notification('Планы? · '+row.time,{body:row.title,tag:row.key});
       openAlerts.set(row.key,alert);
       alert.onclick=()=>{window.focus();if(list(Date.now()).some(r=>r.key===row.key))go(row);alert.close();};
       alert.onerror=()=>{failed=true;status();};

@@ -9,7 +9,7 @@ const css=[],js=[];
 const showcase=process.argv.includes('--showcase');
 let page=fs.readFileSync(path.join(www,'index.html'),'utf8');
 if(showcase){
-  page=page.replace('<title>Гибкая неделя</title>','<title>Гибкая неделя · Заполненный пример</title><link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>');
+  page=page.replace('<title>Планы?</title>','<title>Планы? · Заполненный пример</title><link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>');
 }
 page=page.replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_match,name)=>{
   const text=read(name);if(/<\/style/i.test(text))throw Error(name);

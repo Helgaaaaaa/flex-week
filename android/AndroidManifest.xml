@@ -10,7 +10,7 @@
         android:fullBackupContent="false"
         android:debuggable="false"
         android:icon="@drawable/ic_planner"
-        android:label="Гибкая неделя · новая"
+        android:label="Планы?"
         android:supportsRtl="true"
         android:theme="@style/PlannerTheme"
         android:usesCleartextTraffic="false">
