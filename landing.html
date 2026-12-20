@@ -3,80 +3,58 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c9eef4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Планы? — личное расписание</title>
-<meta name="description" content="Планируйте работу с учётом времени и сил. Сравните переносы и сохраните время для отдыха.">
+<title>Планы? — расписание, которое можно перестроить</title>
+<meta name="description" content="Планы? подскажет, какие дела перенести, чтобы успеть срочное, не занимая время отдыха.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#142d37;font:16px/1.5 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 86% 28%,#b4f3d9,transparent 52%),radial-gradient(ellipse at 8% 0,#bbebfa,transparent 65%),linear-gradient(160deg,#e4f6fd,#eff4fa)}
 .page{width:min(1120px,88%);min-height:100svh;margin:auto;display:flex;flex-direction:column}
-header,footer,.logo,.cta,.day,.top,.choice{display:flex;align-items:center}
-header,footer,.top{justify-content:space-between}
-header{height:100px;border-bottom:1px solid #fff9}
-.logo{gap:12px;font-size:23px;font-weight:650;letter-spacing:-.04em}
+header{display:flex;align-items:center;min-height:88px;border-bottom:1px solid #fff9}
+.logo{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:650;letter-spacing:-.04em}
 .mark{display:grid;gap:3px;width:30px}
 .mark i{height:6px;border-radius:3px;background:#1a4958;width:21px}
 .mark i:nth-child(2){margin-left:9px;background:#258a79}
-header small,footer{font-size:14px;color:#425d67}
-main{flex:1;display:grid;grid-template-columns: .95fr 1.05fr;gap:6%;align-items:center;padding:48px 0 64px}
+main{flex:1;display:grid;grid-template-columns:1.04fr .96fr;gap:6%;align-items:center;padding:44px 0 64px}
 h1,h2,p{margin:0}
-h1{font-size:clamp(39px,4.85vw,62px);line-height:1.04;font-weight:620;letter-spacing:-.055em}
-.copy p{color:#374f59;font-size:clamp(17px,1.5vw,20px);line-height:1.55;max-width:435px;margin:26px 0 34px}
-.cta{display:inline-flex;gap:42px;text-decoration:none;background:#183642;color:white;padding:16px 24px;border-radius:15px;font-weight:550;box-shadow:0 10px 24px #172e4115}
-.subcta{display:inline-block;margin-top:12px;color:#234b5b;text-underline-offset:3px}.steps{padding-left:1.2em;margin:19px 0 0;color:#374f59;font-size:15px}.steps li+li{margin-top:5px}.cta:focus-visible,.subcta:focus-visible{outline:2px solid #256586;outline-offset:3px}.cta:hover{background:#215065}
-.cta span{font-size:24px;line-height:1}
-.example{padding:clamp(20px,2.4vw,36px);background:#ffffffa8;border:1px solid #fff;border-radius:26px;box-shadow:0 28px 65px -20px #31668033;backdrop-filter:blur(20px)}
-.top{gap:14px;flex-wrap:wrap}
-h2{font-size:22px;letter-spacing:-.035em;font-weight:650}
-.choice{background:#deeeef;border-radius:12px;padding:4px;gap:2px}
-input{position:absolute;opacity:0;width:1px;height:1px}
-label{cursor:pointer;padding:7px 14px;font-size:14px;border-radius:9px;color:#3c5a62}
-#old:checked~.top [for=old],#new:checked~.top [for=new]{background:white;box-shadow:0 3px 7px #18364213;color:#152e38;font-weight:600}
-#old:focus-visible~.top [for=old],#new:focus-visible~.top [for=new]{outline:2px solid #256586}
-.day{gap:18px;border-bottom:1px solid #254b591a;padding:15px 0}
-.day:first-of-type{margin-top:13px}
-.date{display:grid;text-align:center;width:40px;flex:none;font-size:13px;color:#46616d}
-.date b{font-size:23px;line-height:1.15;color:#183642;font-weight:600}
-.block{display:flex;flex-direction:column;flex:1;padding:11px 16px;border-radius:13px;background:#deebff;font-size:16px;font-weight:600}
-time{font-size:13px;font-weight:450;color:#3b5361;font-variant-numeric:tabular-nums}
-.urgent{background:#c5f1de}
-.free{background:transparent;border:1px dashed #adc7ce;font-weight:400;color:#44616b}
-#old:checked~.day .after,#new:checked~.day .before,#old:checked~.after,#new:checked~.before{display:none}
-.example p{margin-top:20px;font-size:15px;line-height:1.5;color:#354f5a;min-height:3em}
-footer{padding:24px 0 32px;border-top:1px solid #fff9;gap:20px}
+.kicker{color:#315862;font-size:14px;font-weight:650;margin-bottom:12px}
+h1{font-size:clamp(39px,4.85vw,62px);line-height:1.04;font-weight:650;letter-spacing:-.055em}
+.lead{color:#374f59;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:440px;margin:18px 0 26px}
+.cta{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;text-decoration:none;background:#183642;color:white;padding:14px 20px;min-height:50px;border-radius:14px;font-weight:650;box-shadow:0 10px 24px #172e4115}
+.cta span{font-size:22px;line-height:1}.cta:hover{background:#215065}
+.subcta{display:block;width:fit-content;margin-top:12px;padding:7px 0;color:#234b5b;text-underline-offset:4px}
+a:focus-visible{outline:2px solid #256586;outline-offset:3px}
+.example{padding:clamp(17px,2.4vw,32px);background:#ffffffa8;border:1px solid #fff;border-radius:26px;box-shadow:0 28px 65px -20px #31668033}
+h2{font-size:clamp(21px,2.6vw,29px);line-height:1.15;letter-spacing:-.04em}
+.example-label{color:#315862;font-weight:650;font-size:13px;margin:0 0 7px}
+.moves{list-style:none;padding:0;display:grid;gap:8px;margin:18px 0 0}
+.moves li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:13px;background:#e6eeff}
+.moves .urgent{background:#d2f3e5}
+.moves strong{font-size:16px}.moves small{grid-column:1/-1;color:#374f59;font-size:14px}
+.control{margin-top:12px;color:#374f59;font-size:13px}
+.badge{color:#124635;font-size:12px;font-weight:650}
 @media(max-width:850px){
-.page{width:min(520px,90%)}header{height:76px}.logo{font-size:20px;gap:8px}header small{font-size:12px}
-main{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:32px;padding:36px 0}
-h1{font-size:clamp(40px,10.6vw,56px)}.copy p{font-size:16px;margin:15px 0 22px}
-.cta{width:100%;justify-content:space-between;padding:15px 22px}
-.example{padding:18px}.day{padding:10px 0;gap:10px}.block{padding:9px 12px;font-size:15px}
-h2{font-size:18px}label{padding:6px 10px}.example p{font-size:14px;margin-top:14px}
-footer{justify-content:center;text-align:center;font-size:13px}footer span:last-child{display:none}
+.page{width:min(520px,90%)}header{min-height:65px}.logo{font-size:20px;gap:8px}
+main{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:20px;padding:25px 0 30px}
+h1{font-size:clamp(36px,9vw,54px)}.lead{font-size:16px;margin:12px 0 17px}
+.cta{width:100%}.subcta{margin-top:5px}.moves{margin-top:12px}.moves li{padding:9px 11px}
 }
-@media(max-width:370px){header small{display:none}.top{gap:6px}.example{padding:14px}label{padding:5px 8px}}
 </style></head>
 <body><div class="page">
-<header><div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Планы?</div><small>Без регистрации</small></header>
+<header><div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Планы?</div></header>
 <main><div class="copy">
-<h1>Планы меняются.<br>Отдых остаётся.</h1>
-<p>Планировщик для студентов и тех, кто сам распределяет проектную работу. Если появляется срочное дело, «Планы?» предлагает, что перенести с учётом сроков и запаса сил.</p>
-<a class="cta" href="app.html?demo=1">Попробовать на примере <span aria-hidden="true">→</span></a>
-<ol class="steps"><li>Добавь срочное дело из примера.</li><li>Посмотри, что перенесётся, и реши, принимать ли план.</li></ol>
-<a class="subcta" href="app.html">Открыть личный планировщик</a>
+<p class="kicker">Планировщик для учёбы и работы</p>
+<h1>Срочное дело?<br>Вот что можно перенести.</h1>
+<p class="lead">Приложение подскажет, какие дела перенести с учётом сроков и запаса сил, не занимая время отдыха.</p>
+<a class="cta" href="app.html?demo=1">Попробовать перенос <span aria-hidden="true">→</span></a>
+<a class="subcta" href="app.html">Открыть планировщик</a>
 </div>
-<section class="example" aria-label="Пример переноса задач">
-<input type="radio" name="version" id="old"><input type="radio" name="version" id="new" checked>
-<div class="top"><h2>Пример недели</h2><div class="choice"><label for="old">Было</label><label for="new">Стало</label></div></div>
-<div class="day"><span class="date">Чт<b>10</b></span>
-<div class="block before"><time>18:00 – 19:00</time>Подготовить отчёт</div>
-<div class="block urgent after"><time>18:00 – 19:00</time>Обновить расчёты</div></div>
-<div class="day"><span class="date">Пт<b>11</b></span>
-<div class="block free before"><time>18:00 – 19:00</time>Свободное время</div>
-<div class="block urgent after"><time>18:00 – 18:30</time>Завершить расчёты</div></div>
-<div class="day"><span class="date">Пн<b>14</b></span>
-<div class="block free before"><time>18:00 – 19:00</time>Свободное время</div>
-<div class="block after"><time>18:00 – 19:00</time>Подготовить отчёт</div></div>
-<p class="before">К 19:00 пятницы нужно найти 90 минут на расчёты. Отчёт можно сдать во вторник.</p>
-<p class="after">На расчёты есть 90 минут до срока. Отчёт перенесён на понедельник. Выходные остаются свободными.</p>
+<section class="example" aria-labelledby="example-title">
+<p class="example-label">Пример предложения</p>
+<h2 id="example-title">Как освободить 90 минут к пятнице</h2>
+<ul class="moves">
+<li class="urgent"><strong>Срочная заявка</strong><span class="badge">Добавить</span><small>60 минут в четверг + 30 в пятницу</small></li>
+<li><strong>Подготовка отчёта</strong><span class="badge">Перенести</span><small>Чт, 18:00 → Пн, 18:00</small></li>
+</ul>
+<p class="control">План меняется только после твоего подтверждения.</p>
 </section></main>
-<footer><span>Ваши планы остаются в этом браузере</span><span>Планирование доступно офлайн</span></footer>
 </div></body></html>
