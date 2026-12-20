@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#c9eef4">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Планы? — расписание, которое можно перестроить</title>
 <meta name="description" content="Планы? подскажет, какие дела перенести, чтобы успеть срочное, не занимая время отдыха.">
 <style>
@@ -14,7 +14,7 @@ header{display:flex;align-items:center;min-height:88px;border-bottom:1px solid #
 .mark{display:grid;gap:3px;width:30px}
 .mark i{height:6px;border-radius:3px;background:#1a4958;width:21px}
 .mark i:nth-child(2){margin-left:9px;background:#258a79}
-main{flex:1;display:grid;grid-template-columns:1.04fr .96fr;gap:6%;align-items:center;padding:44px 0 64px}
+main{display:grid;grid-template-columns:1.04fr .96fr;gap:6%;align-items:center;padding:54px 0 48px}
 h1,h2,p{margin:0}
 .kicker{color:#315862;font-size:14px;font-weight:650;margin-bottom:12px}
 h1{font-size:clamp(39px,4.85vw,62px);line-height:1.04;font-weight:650;letter-spacing:-.055em}
@@ -32,12 +32,23 @@ h2{font-size:clamp(21px,2.6vw,29px);line-height:1.15;letter-spacing:-.04em}
 .moves strong{font-size:16px}.moves small{grid-column:1/-1;color:#374f59;font-size:14px}
 .control{margin-top:12px;color:#374f59;font-size:13px}
 .badge{color:#124635;font-size:12px;font-weight:650}
+.showcase{padding:10px 0 64px}
+.showcase h2{margin-bottom:20px}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.screen{margin:0;min-width:0;border:1px solid #fff9;border-radius:26px;padding:22px;display:grid;gap:14px;grid-template-rows:auto 1fr;box-shadow:0 12px 35px #254b5911}
+.screen:first-child{background:linear-gradient(145deg,#dcf4ee,#bce3d6)}
+.screen:last-child{background:linear-gradient(145deg,#ebf6ff,#cfdfef)}
+.screen figcaption{font-size:clamp(16px,2vw,21px);font-weight:650;letter-spacing:-.02em}
+.device{margin:auto;box-sizing:border-box;width:min(100%,324px);border:5px solid #163843;border-radius:22px;padding:5px;box-shadow:0 16px 27px #1a3b4e29;background:#f8fcfd}
+.device img{display:block;width:100%;height:auto;border-radius:12px}
 @media(max-width:850px){
 .page{width:min(520px,90%)}header{min-height:65px}.logo{font-size:20px;gap:8px}
 main{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:20px;padding:25px 0 30px}
 h1{font-size:clamp(36px,9vw,54px)}.lead{font-size:16px;margin:12px 0 17px}
+.showcase{padding:4px 0 35px}.screens{gap:12px}.screen{padding:11px;gap:10px;border-radius:19px}.device{border-width:3px;padding:2px;border-radius:13px}.device img{border-radius:8px}
 .cta{width:100%}.subcta{margin-top:5px}.moves{margin-top:12px}.moves li{padding:9px 11px}
 }
+@media(max-width:540px){.screens{grid-template-columns:1fr}.screen{padding:15px 16px 18px}.device{width:min(100%,308px)}}
 </style></head>
 <body><div class="page">
 <header><div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Планы?</div></header>
@@ -52,9 +63,16 @@ h1{font-size:clamp(36px,9vw,54px)}.lead{font-size:16px;margin:12px 0 17px}
 <p class="example-label">Пример предложения</p>
 <h2 id="example-title">Как освободить 90 минут к пятнице</h2>
 <ul class="moves">
-<li class="urgent"><strong>Срочная заявка</strong><span class="badge">Добавить</span><small>60 минут в четверг + 30 в пятницу</small></li>
+<li class="urgent"><strong>Исправить презентацию</strong><span class="badge">Добавить</span><small>60 минут в четверг + 30 в пятницу</small></li>
 <li><strong>Подготовка отчёта</strong><span class="badge">Перенести</span><small>Чт, 18:00 → Пн, 18:00</small></li>
 </ul>
 <p class="control">План меняется только после твоего подтверждения.</p>
 </section></main>
+<section class="showcase" aria-labelledby="screens-title">
+<h2 id="screens-title">Так выглядит приложение</h2>
+<div class="screens">
+<figure class="screen"><figcaption>Предложение переноса</figcaption><div class="device"><img src="landing-proposal.jpg" width="591" height="915" alt="В предложении отчёт переносится на 14 декабря, а срочная презентация помещается до пятницы." loading="lazy"></div></figure>
+<figure class="screen"><figcaption>Календарь после подтверждения</figcaption><div class="device"><img src="landing-calendar.jpg" width="540" height="842" alt="В календаре презентация стоит 10 и 11 декабря, отчёт перенесён на 14 декабря." loading="lazy"></div></figure>
+</div>
+</section>
 </div></body></html>
