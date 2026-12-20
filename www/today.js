@@ -112,16 +112,7 @@ const Today=(()=>{
     }
   }
   function init(){
-    const welcome=$('welcome');
-    welcome.oncancel=e=>e.preventDefault();
-    $('welcome-start').onclick=()=>switchProfile(false);
-    $('welcome-demo').onclick=()=>{welcome.close();store();};
-    $('setup').addEventListener('close',()=>{if(state.profile)welcome.close();});
-    if(state.demo&&!state.history.length&&!state.facts.length){
-      let first=!local;
-      try{first=first||!localStorage.getItem(KEY);}catch{first=true;}
-      if(first)welcome.showModal();
-    }
+    Onboarding.init();
     $('begin-close').onclick=()=>$('begin').close();
     $('begin-simple').onclick=()=>start();
     $('begin-rated').onclick=()=>start(levels(numeric('before-0'),numeric('before-1')));
