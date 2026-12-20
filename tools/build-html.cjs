@@ -16,7 +16,8 @@ page=page.replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_match,name)
   css.push(csp(text));return '<style>'+text+'</style>';
 }).replace(/<script defer src="([\w.-]+\.js)"><\/script>/g,(_match,name)=>{
   const text=read(name);if(/<\/script/i.test(text))throw Error(name);
-  js.push(showcase?text.replace(/\blocalStorage\b/g,'exampleStorage'):text);return '';
+  // Appearance is a browser preference, not part of the isolated demo plan.
+  js.push(showcase && name!=='appearance.js'?text.replace(/\blocalStorage\b/g,'exampleStorage'):text);return '';
 });
 if(!css.length||!js.length||!page.includes("script-src 'self'; style-src 'self';"))throw Error('Missing local assets or CSP');
 page=page.replace("script-src 'self'; style-src 'self';","script-src "+js.map(csp).join(' ')+"; style-src "+css.join(' ')+";")
