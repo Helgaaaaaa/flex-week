@@ -52,6 +52,7 @@ public final class MainActivity extends Activity {
     private volatile boolean consent;
     private volatile int consentGeneration;
     private int meterStep;
+    private String metricClient;
     private static final int PICK_CALENDAR = 1042;
     private static final int MAX_CALENDAR_BYTES = 4 * 1024 * 1024;
     private WebView web;
@@ -75,7 +76,10 @@ public final class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         final WebSettings settings = web.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString() + " FlexWeekAndroid/1");
+        // Use the real WebView engine signature without model, build, or OS version.
+        final String webViewAgent = settings.getUserAgentString();
+        metricClient = webViewAgent.replaceFirst("\\([^)]*\\)", "(Linux; Android; Mobile; wv)") + " Plany/1";
+        settings.setUserAgentString(webViewAgent + " FlexWeekAndroid/1");
         settings.setJavaScriptEnabled(true); // Only CSP-approved, bundled scripts run.
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -165,7 +169,7 @@ public final class MainActivity extends Activity {
                 connection.setConnectTimeout(3500);
                 connection.setReadTimeout(3500);
                 connection.setUseCaches(false);
-                connection.setRequestProperty("User-Agent", "PlanyAndroid/1");
+                connection.setRequestProperty("User-Agent", metricClient);
                 final int status = connection.getResponseCode();
                 android.util.Log.i("PlanyStats", "Demo counter HTTP " + status);
             } catch (IOException ignored) {
