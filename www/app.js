@@ -674,7 +674,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 Alternatives.init();CalendarImport.init();Today.init();fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
-if(launchDemo)LaunchDemo.init({
+if(launchDemo||LaunchDemo.native)LaunchDemo.init({
   personal:location.pathname,
   hasWork:()=>!!(proposal||state.history.length||state.tasks.some(t=>t.urgent)),
   suggest:()=>{

@@ -1,6 +1,7 @@
 package ru.flexweek.planner;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -20,6 +21,10 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import javax.net.ssl.HttpsURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -28,15 +33,25 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** An offline-only app; the HTTPS origin is resolved exclusively from the packaged assets. */
+/** Planner content stays on a local asset origin; demo metrics use an isolated native transport. */
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String PREFIX = "/assets/";
     private static final String INDEX = "index.html";
     private static final String ORIGIN = "https://" + HOST;
     private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            + "img-src 'self' data:; font-src 'self'; connect-src 'none'; "
+            + "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
             + "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'";
+    private static final String APP_PAGE = ORIGIN + PREFIX + INDEX;
+    private static final String DEMO_PAGE = APP_PAGE + "?demo=1";
+    private static final String METER = ORIGIN + "/__plany_stats/v1/";
+    private static final String COUNT = "https://plany-flex-week.goatcounter.com/count?e=true&p=android_";
+    private static final String[] EVENTS = {"demo_started", "proposal_shown", "plan_accepted"};
+    private final ExecutorService meter = Executors.newSingleThreadExecutor();
+    private volatile boolean demoPage;
+    private volatile boolean consent;
+    private volatile int consentGeneration;
+    private int meterStep;
     private static final int PICK_CALENDAR = 1042;
     private static final int MAX_CALENDAR_BYTES = 4 * 1024 * 1024;
     private WebView web;
@@ -79,7 +94,7 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (request.isForMainFrame() && request.hasGesture()
-                        && (ORIGIN + PREFIX + INDEX).equals(view.getUrl())
+                        && (APP_PAGE.equals(view.getUrl()) || DEMO_PAGE.equals(view.getUrl()))
                         && (openCalendarImport(url) || openSupportMail(url))) return true;
                 return !request.isForMainFrame() || !INDEX.equals(allowedAsset(url));
             }
@@ -89,6 +104,8 @@ public final class MainActivity extends Activity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if (!"GET".equals(request.getMethod())) return error(405, "Method Not Allowed");
+                if (!request.isForMainFrame() && request.getUrl().toString().startsWith(METER))
+                    return metricResponse(request.getUrl().toString());
                 return assetResponse(request.getUrl());
             }
             @Override
@@ -97,7 +114,73 @@ public final class MainActivity extends Activity {
             }
         });
         setContentView(root);
-        web.loadUrl(ORIGIN + PREFIX + INDEX);
+        web.loadUrl(APP_PAGE);
+    }
+
+    private synchronized void resetConsent() {
+        consent = false;
+        consentGeneration++;
+        meterStep = 0;
+    }
+
+    private void confirmDemoConsent() {
+        if (web == null || !DEMO_PAGE.equals(web.getUrl()) || isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Статистика учебного демо")
+                .setMessage("Отправлять в GoatCounter три события учебного демо? При соединении сервис видит IP-адрес. Личные задачи, календарь и оценки сил не отправляются.")
+                .setNegativeButton("Не отправлять", (dialog, which) -> notifyDemoConsent())
+                .setPositiveButton("Разрешить", (dialog, which) -> {
+                    if (web == null || !DEMO_PAGE.equals(web.getUrl())) return;
+                    demoPage = true;
+                    consent = true;
+                    notifyDemoConsent();
+                }).show();
+    }
+
+    private void notifyDemoConsent() {
+        if (web != null && DEMO_PAGE.equals(web.getUrl()))
+            web.evaluateJavascript("LaunchDemo.nativeConsent(" + consent + ")", null);
+    }
+
+    private synchronized WebResourceResponse metricResponse(String url) {
+        if (url.equals(METER + "allow")) {
+            runOnUiThread(this::confirmDemoConsent);
+            return ok();
+        }
+        if (url.equals(METER + "deny")) {
+            resetConsent();
+            runOnUiThread(this::notifyDemoConsent);
+            return ok();
+        }
+        if (!demoPage || !consent || meterStep >= EVENTS.length
+                || !url.equals(METER + EVENTS[meterStep])) return error(403, "Forbidden");
+        final String label = EVENTS[meterStep++];
+        final int generation = consentGeneration;
+        meter.execute(() -> {
+            if (!consent || !demoPage || generation != consentGeneration) return;
+            HttpsURLConnection connection = null;
+            try {
+                connection = (HttpsURLConnection) new URL(COUNT + label).openConnection();
+                connection.setInstanceFollowRedirects(false);
+                connection.setConnectTimeout(3500);
+                connection.setReadTimeout(3500);
+                connection.setUseCaches(false);
+                connection.setRequestProperty("User-Agent", "PlanyAndroid/1");
+                final int status = connection.getResponseCode();
+                android.util.Log.i("PlanyStats", "Demo counter HTTP " + status);
+            } catch (IOException ignored) {
+                android.util.Log.i("PlanyStats", "Demo counter unavailable: " + ignored.getClass().getSimpleName());
+                // Optional telemetry never blocks or retries the offline workflow.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+        return ok();
+    }
+
+    private static WebResourceResponse ok() {
+        return new WebResourceResponse("text/plain", "UTF-8", 200, "OK", headers(),
+                new ByteArrayInputStream(new byte[0]));
     }
 
     /** Accept only an explicit navigation gesture from the packaged top-level page. */
@@ -155,7 +238,7 @@ public final class MainActivity extends Activity {
     }
 
     private void calendarResult(WebView view, String encoded, String result) {
-        if (web != view || isFinishing() || isDestroyed() || !(ORIGIN + PREFIX + INDEX).equals(view.getUrl())) return;
+        if (web != view || isFinishing() || isDestroyed() || !(APP_PAGE.equals(view.getUrl()) || DEMO_PAGE.equals(view.getUrl()))) return;
         for (int i = 0; i < encoded.length(); i += 32000) {
             // Standard Base64 alphabet cannot break out of the JavaScript string.
             String chunk = encoded.substring(i, Math.min(i + 32000, encoded.length()));
@@ -180,6 +263,7 @@ public final class MainActivity extends Activity {
     }
 
     private static String allowedAsset(Uri url) {
+        if (url != null && DEMO_PAGE.equals(url.toString())) return INDEX;
         if (url == null || !"https".equals(url.getScheme()) || !HOST.equals(url.getHost())
                 || url.getPort() != -1 || url.getUserInfo() != null || url.getQuery() != null) return null;
         final String path = url.getEncodedPath();
@@ -192,6 +276,18 @@ public final class MainActivity extends Activity {
         final String name = allowedAsset(url);
         if (name == null) return error(403, "Forbidden");
         try {
+            if (INDEX.equals(name)) {
+                try (InputStream input = getAssets().open("www/"+INDEX);
+                     ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                    final byte[] buffer = new byte[8192];
+                    int n;
+                    while ((n = input.read(buffer)) != -1) output.write(buffer, 0, n);
+                    final String html = new String(output.toByteArray(), StandardCharsets.UTF_8)
+                            .replace("connect-src 'none';", "connect-src 'self';");
+                    return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers(),
+                            new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
+                }
+            }
             return new WebResourceResponse(mime(name), "UTF-8", 200, "OK", headers(),
                     getAssets().open("www/" + name));
         } catch (IOException ignored) {
@@ -226,6 +322,8 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        resetConsent();
+        meter.shutdownNow();
         if (web != null) {
             web.stopLoading();
             if (web.getParent() instanceof FrameLayout) ((FrameLayout) web.getParent()).removeView(web);

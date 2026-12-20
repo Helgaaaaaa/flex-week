@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="ru.flexweek.planner.visual"
-    android:versionCode="6"
-    android:versionName="1.4.1-calendar">
+    android:versionCode="8"
+    android:versionName="1.4.3">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/no_data_extraction"

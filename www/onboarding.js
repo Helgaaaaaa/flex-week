@@ -42,7 +42,7 @@ const Onboarding=(()=>{
     };
     prev.onclick=()=>{if(index>0){index--;paint().focus();}};
     skip.onclick=leave;
-    $('welcome-demo').onclick=leave;
+    $('welcome-demo').onclick=()=>{leave();if(globalThis.LaunchDemo?.native)location.href='index.html?demo=1';};
     start.onclick=personal;
     $('onboarding-help').onclick=()=>open(true);
     dialog.oncancel=event=>{event.preventDefault();leave();};
