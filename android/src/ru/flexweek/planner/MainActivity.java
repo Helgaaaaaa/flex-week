@@ -21,10 +21,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
-import javax.net.ssl.HttpsURLConnection;
-import java.net.URL;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -40,19 +36,16 @@ public final class MainActivity extends Activity {
     private static final String INDEX = "index.html";
     private static final String ORIGIN = "https://" + HOST;
     private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            + "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+            + "img-src 'self' data:; font-src 'self'; connect-src 'self' https://plany-flex-week.goatcounter.com/count; "
             + "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'";
     private static final String APP_PAGE = ORIGIN + PREFIX + INDEX;
     private static final String DEMO_PAGE = APP_PAGE + "?demo=1";
     private static final String METER = ORIGIN + "/__plany_stats/v1/";
     private static final String COUNT = "https://plany-flex-week.goatcounter.com/count?e=true&p=android_";
     private static final String[] EVENTS = {"demo_started", "proposal_shown", "plan_accepted"};
-    private final ExecutorService meter = Executors.newSingleThreadExecutor();
     private volatile boolean demoPage;
     private volatile boolean consent;
-    private volatile int consentGeneration;
     private int meterStep;
-    private String metricClient;
     private static final int PICK_CALENDAR = 1042;
     private static final int MAX_CALENDAR_BYTES = 4 * 1024 * 1024;
     private WebView web;
@@ -78,8 +71,7 @@ public final class MainActivity extends Activity {
         final WebSettings settings = web.getSettings();
         // Use the real WebView engine signature without model, build, or OS version.
         final String webViewAgent = settings.getUserAgentString();
-        metricClient = webViewAgent.replaceFirst("\\([^)]*\\)", "(Linux; Android; Mobile; wv)") + " Plany/1";
-        settings.setUserAgentString(webViewAgent + " FlexWeekAndroid/1");
+        settings.setUserAgentString(webViewAgent.replaceFirst("\\([^)]*\\)", "(Linux; Android; Mobile; wv)") + " FlexWeekAndroid/1");
         settings.setJavaScriptEnabled(true); // Only CSP-approved, bundled scripts run.
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -110,6 +102,8 @@ public final class MainActivity extends Activity {
                 if (!"GET".equals(request.getMethod())) return error(405, "Method Not Allowed");
                 if (!request.isForMainFrame() && request.getUrl().toString().startsWith(METER))
                     return metricResponse(request.getUrl().toString());
+                if (!request.isForMainFrame() && allowedCounter(request.getUrl().toString()))
+                    return null; // Only the explicit consent-gated counter is reachable.
                 return assetResponse(request.getUrl());
             }
             @Override
@@ -123,7 +117,6 @@ public final class MainActivity extends Activity {
 
     private synchronized void resetConsent() {
         consent = false;
-        consentGeneration++;
         meterStep = 0;
     }
 
@@ -156,30 +149,14 @@ public final class MainActivity extends Activity {
             runOnUiThread(this::notifyDemoConsent);
             return ok();
         }
+        return error(403, "Forbidden");
+    }
+
+    private synchronized boolean allowedCounter(String url) {
         if (!demoPage || !consent || meterStep >= EVENTS.length
-                || !url.equals(METER + EVENTS[meterStep])) return error(403, "Forbidden");
-        final String label = EVENTS[meterStep++];
-        final int generation = consentGeneration;
-        meter.execute(() -> {
-            if (!consent || !demoPage || generation != consentGeneration) return;
-            HttpsURLConnection connection = null;
-            try {
-                connection = (HttpsURLConnection) new URL(COUNT + label).openConnection();
-                connection.setInstanceFollowRedirects(false);
-                connection.setConnectTimeout(3500);
-                connection.setReadTimeout(3500);
-                connection.setUseCaches(false);
-                connection.setRequestProperty("User-Agent", metricClient);
-                final int status = connection.getResponseCode();
-                android.util.Log.i("PlanyStats", "Demo counter HTTP " + status);
-            } catch (IOException ignored) {
-                android.util.Log.i("PlanyStats", "Demo counter unavailable: " + ignored.getClass().getSimpleName());
-                // Optional telemetry never blocks or retries the offline workflow.
-            } finally {
-                if (connection != null) connection.disconnect();
-            }
-        });
-        return ok();
+                || !url.equals(COUNT + EVENTS[meterStep])) return false;
+        meterStep++;
+        return true;
     }
 
     private static WebResourceResponse ok() {
@@ -287,7 +264,7 @@ public final class MainActivity extends Activity {
                     int n;
                     while ((n = input.read(buffer)) != -1) output.write(buffer, 0, n);
                     final String html = new String(output.toByteArray(), StandardCharsets.UTF_8)
-                            .replace("connect-src 'none';", "connect-src 'self';");
+                            .replace("connect-src 'none';", "connect-src 'self' https://plany-flex-week.goatcounter.com/count;");
                     return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers(),
                             new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
                 }
@@ -327,7 +304,6 @@ public final class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         resetConsent();
-        meter.shutdownNow();
         if (web != null) {
             web.stopLoading();
             if (web.getParent() instanceof FrameLayout) ((FrameLayout) web.getParent()).removeView(web);

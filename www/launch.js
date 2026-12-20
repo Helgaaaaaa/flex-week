@@ -18,7 +18,7 @@ globalThis.LaunchDemo=(()=>{
     if(event!=='demo_started'&&get(funnel[funnel.indexOf(event)-1])!=='1')return;
     if(!set(event,'1'))return;
     if(native){
-      nativeQueue=nativeQueue.then(()=>nativeAllowed?fetch('/__plany_stats/v1/'+event,{credentials:'omit',cache:'no-store'}):null).catch(()=>{});
+      nativeQueue=nativeQueue.then(()=>nativeAllowed?fetch('https://plany-flex-week.goatcounter.com/count?e=true&p=android_'+event,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}):null).catch(()=>{});
       return;
     }
     const url=new URL('https://'+host+'/count');
