@@ -18,7 +18,7 @@ globalThis.LaunchDemo=(()=>{
     const url=new URL('https://'+host+'/count');
     url.searchParams.set('p',event);
     url.searchParams.set('e','true');
-    fetch(url,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,redirect:'error'}).catch(()=>{});
+    fetch(url,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{});
   }
   function init({personal,hasWork,suggest}){
     if(!active)return;
