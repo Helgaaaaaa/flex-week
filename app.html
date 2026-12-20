@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="theme-color" content="#c6eff4"><title>Планы?</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="timeline.css"><link rel="stylesheet" href="analytics.css"><link rel="stylesheet" href="conditions.css"><link rel="stylesheet" href="energy-motion.css"><link rel="stylesheet" href="brick-motion.css"><link rel="stylesheet" href="breeze.css"><script defer src="personal-energy.js"></script><script defer src="engine.js"></script><script defer src="timeline.js"></script><script defer src="analytics.js"></script><script defer src="energy-motion.js"></script><script defer src="brick-motion.js"></script><script defer src="conditions.js"></script><script defer src="dictation.js"></script><script defer src="energy-ui.js"></script><link rel="stylesheet" href="results.css"><script defer src="results.js"></script><link rel="stylesheet" href="today.css"><link rel="stylesheet" href="onboarding.css"><script defer src="onboarding.js"></script><script defer src="today.js"></script><link rel="stylesheet" href="day-rail.css"><script defer src="day-rail.js"></script><link rel="stylesheet" href="alternatives.css"><script defer src="alternatives.js"></script><link rel="stylesheet" href="planner-tools.css"><script defer src="planner-tools.js"></script><link rel="stylesheet" href="calendar-import.css"><script defer src="ical-vendor.js"></script><script defer src="calendar-ics.js"></script><script defer src="calendar-import.js"></script><link rel="stylesheet" href="launch.css"><script defer src="launch.js"></script><script defer src="app.js"></script><link rel="stylesheet" href="events.css"><script defer src="events.js"></script><link rel="stylesheet" href="task-editor.css"><script defer src="task-editor.js"></script><script defer src="voice.js"></script><link rel="stylesheet" href="reminders.css"><script defer src="reminders.js"></script><link rel="stylesheet" href="task-flow.css"><link rel="stylesheet" href="press-feedback.css"><script defer src="task-flow.js"></script><script defer src="support.js"></script><script defer src="press-feedback.js"></script><link rel="stylesheet" href="appearance.css"><script defer src="appearance.js"></script></head>
+<body><header><div class="wrap"><div class="kicker">ЛИЧНОЕ РАСПИСАНИЕ</div><h1>Планы?</h1><p id="subtitle">План, который можно изменить</p></div></header>
+<nav class="nav" aria-label="Разделы"><div class="wrap"><button id="tab-plan" data-tab="plan"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></span><span>Сегодня</span></button><button id="tab-calendar" data-tab="calendar"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v5m10-5v5M3 11h18M8 15h1m3 0h1m3 0h1M8 18h1m3 0h1"/></svg></span><span>Календарь</span></button><button id="tab-tasks" data-tab="tasks"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="m8 10 2 2 5-5m-6 9h6"/></svg></span><span>Задачи</span></button><button id="tab-analytics" data-tab="analytics"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 4 2 5-7m0 0v5m0-5h-5"/></svg></span><span>Аналитика</span></button></div></nav>
+<main class="wrap"><div class="daily-tools"><b>Планы?</b><button id="bell" aria-label="Напоминания" title="Напоминания"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7M10 20q2 3 4 0"/></svg></button><button id="tab-settings" aria-label="Настройки" title="Настройки" data-tab="settings"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></span><span>Настройки</span></button><button id="tab-facts" data-tab="facts"><span class="tab-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v4m5-7v7m5-11v11m5-15v15"/></svg></span><span>Итоги и история</span></button></div><div id="saved-result" hidden role="status"></div><p id="notice" role="status" hidden></p>
+<section class="card launch-demo" id="launch-demo" hidden aria-labelledby="launch-title">
+<h2 id="launch-title">Попробуй на учебной неделе</h2>
+<p id="launch-hint">Появилось срочное дело на 90 минут. Добавь его и посмотри, что «Планы?» предложит перенести. Личный план не изменится.</p>
+<details id="launch-analytics" hidden><summary>Статистика демо <span id="launch-choice"></span></summary>
+<p id="launch-privacy">Если разрешишь, GoatCounter получит только три события: запуск примера, показ предложения и принятие плана. Сервис также получает технические данные запроса (IP и сведения о браузере). Названия дел, календарь и оценки сил не отправляются. Выбор действует в этой вкладке.</p>
+<div class="row"><button id="launch-allow" type="button" aria-describedby="launch-privacy">Разрешить</button><button id="launch-deny" type="button">Не отправлять</button></div>
+<p><a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">Как GoatCounter обрабатывает данные</a></p></details>
+<div class="row"><button class="primary" type="button" id="launch-run">Добавить срочное дело</button><a id="launch-personal" href="index.html">Перейти к личному плану</a></div>
+</section>
+<section id="plan-section"><div class="card plan-card"><div class="bar"><div><h2 id="plan-heading">Мой план</h2><p id="range" class="muted"></p></div><button id="add-urgent" class="primary">Добавить задачу</button></div>
+<div id="flow"></div><div id="energy-now" hidden></div><button id="chat-open">Написать, что нужно сделать</button><button id="waiting" hidden></button><div id="next-session"></div><div id="timer-host"></div><div id="proposal" class="proposal" hidden><h3 id="proposal-title">Предложение</h3><div id="why-plan"></div><div id="energy-why" hidden></div><button id="alt-reset" hidden>Вернуть первый вариант</button><div id="proposal-list"></div><div class="row"><button id="accept-plan" class="primary">Принять план</button><button id="reject-plan">Отклонить</button></div></div><button id="suggest-plan">Пересчитать план</button><div id="rejected"></div></div>
+<div id="daily-summary"></div></section><section id="calendar-section" hidden><div class="daily-calendar"><h2>Календарь</h2><div class="calendar-actions"><button type="button" data-import-calendar>Импорт .ics</button><button id="add-fixed">+ Событие</button></div></div><div id="visual-schedule"></div><details class="card agenda calendar-list"><summary>Расписание списком</summary><div id="calendar"></div></details></section>
+<section id="tasks-section" hidden><div class="card"><div class="bar"><h2>Мои задачи</h2><button id="new-task" class="primary">Новая задача</button></div><form id="task-form" hidden>
+<div class="task-head"><h3 id="editor-title">Новая задача</h3><button type="button" id="close-task" aria-label="Закрыть">×</button></div>
+<input id="task-title" maxlength="100" aria-label="Название задачи" placeholder="Что нужно сделать?">
+<div class="task-tools"><button id="list-editor" type="button" class="list-open">Добавить списком</button><button type="button" id="task-sample">Пример</button></div>
+<div class="task-group"><label for="task-remaining">Сколько времени нужно всего?</label>
+<div class="task-choices" id="task-lengths"><button type="button" value="15">15 мин</button><button type="button" value="30">30 мин</button><button type="button" value="60">1 ч</button><button type="button" value="120">2 ч</button></div><div id="duration-entry"><input id="task-remaining" type="text" inputmode="decimal" maxlength="10" placeholder="Своё время" aria-label="Всего минут"><div id="duration-units" role="group" aria-label="Единица времени"><button type="button" value="min" aria-pressed="true">мин</button><button type="button" value="h" aria-pressed="false">ч</button></div><small id="duration-hint" aria-live="polite"></small></div></div>
+<div class="task-group"><strong>Когда закончить?</strong>
+<div class="task-choices" id="task-days"><button type="button" id="no-due">Без срока</button><button type="button" id="due-first"></button><button type="button" id="due-next"></button><button type="button" id="due-other">Дата</button></div>
+<div id="due-options" hidden><input id="task-due-date" type="date" aria-label="Закончить до конца дня"><span id="day-end">До конца дня</span><button type="button" id="due-clock">Указать время</button>
+<label id="due-exact" hidden>До <input id="task-due-time" type="time" aria-label="Закончить до"></label></div></div>
+<fieldset id="load-presets"><legend>Какая нагрузка?</legend><div class="task-choices">
+<button type="button" data-load="5,5">Лёгкая</button><button type="button" data-load="10,4">Умственная</button><button type="button" data-load="4,12">Физическая</button></div>
+<small id="load-info" hidden></small></fieldset>
+<div id="split-ideas" hidden><div class="split-title"><strong>Как распределить?</strong><small id="split-feedback"></small></div><div id="split-list"></div></div>
+<details id="task-more"><summary>Настроить задачу</summary>
+<div class="task-flags"><label><input id="task-urgent" type="checkbox"> Срочно</label><label><input id="task-movable" type="checkbox" checked> Можно переносить</label></div>
+<details id="task-split"><summary>Как разбить на части?</summary>
+<div class="task-choices"><button type="button" id="length-auto">Автоматически</button><button type="button" id="length-full">За один раз</button></div>
+<div class="task-pair"><label>От, мин <input id="task-min" type="number" min="1"></label><label>До, мин <input id="task-max" type="number" min="1"></label></div></details>
+<details id="task-slots"><summary>Когда удобно заниматься?</summary>
+<div id="slot-items"></div><button id="slot-add" type="button">+ Добавить время</button><textarea id="task-windows" hidden></textarea></details>
+<details id="task-rates"><summary>Нагрузка за час</summary><div class="result-energies"><div class="result-meter mind"><div><label for="task-cognitive">Умственная</label><input id="task-cognitive" type="number" min="0" step="any" placeholder="—"></div>
+<input class="result-track" id="rate-cognitive" aria-label="Умственная за час" type="range" min="0" max="100"></div><div class="result-meter body"><div><label for="task-physical">Физическая</label><input id="task-physical" type="number" min="0" step="any" placeholder="—"></div>
+<input class="result-track" id="rate-physical" aria-label="Физическая за час" type="range" min="0" max="100"></div></div><label id="activity-label" hidden>Вид занятия для сравнения<input id="activity" list="activity-list" maxlength="48" placeholder="Например, проектирование"><datalist id="activity-list"></datalist><small>Одинаковые названия объединяются. Если оставить пустым, используем вид нагрузки.</small></label>
+</details>
+<details><summary>Что получится в итоге?</summary><input aria-label="Результат" id="task-goal" maxlength="160" placeholder="Например, отправить отчёт"></details>
+</details><p id="task-errors" class="errors" role="status"></p><div class="task-actions"><button type="button" id="activate-task" class="primary">Подобрать время</button><button type="button" id="save-draft">В черновики</button></div></form><div id="tasks-list"></div></div></section>
+<section id="settings-section" hidden><div class="settings-hero"><span>УСЛОВИЯ ДНЯ</span><h2>Настройки дня</h2><p>Настрой запас сил и оставь место для пауз.</p><div class="settings-orbit" aria-hidden="true"></div></div><div class="card theme-card"><h3 id="theme-title">Тема оформления</h3><p class="muted">Выбери, как выглядит приложение.</p>
+<div class="theme-picker" role="group" aria-labelledby="theme-title">
+<button type="button" data-appearance="light" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>Светлая</button>
+<button type="button" data-appearance="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 16a8.6 8.6 0 0 1-11.6-11A8.8 8.8 0 1 0 19.7 16Z"/></svg>Тёмная</button>
+</div></div><div class="card"><div class="bar"><h3>Импорт расписания</h3><button type="button" data-import-calendar>Импорт .ics</button></div><p class="muted">Добавь занятое время из файла Google Календаря или другого календаря.</p></div><div class="card onboarding-help-card"><div class="bar"><h3>Как пользоваться</h3><button type="button" id="onboarding-help" aria-haspopup="dialog">Открыть обучение</button></div><p class="muted">Три шага: настрой день, оцени запас сил и узнай, как менять план.</p></div><div class="card support-card"><div class="bar"><h3>Поддержка</h3><button type="button" data-open-support aria-haspopup="dialog">Написать нам</button></div><p class="muted">Вопрос, ошибка или идея для приложения «Планы?».</p></div><div class="card settings-day"><div id="friendly-conditions"></div><details class="exact-controls"><summary>Точная настройка</summary><label>Дата <input id="day-date" type="date"></label><form id="day-form"><div class="fields"><label>Умственный ресурс <input id="day-cognitive" type="number" min="0" step="any"></label><label>Физический ресурс <input id="day-physical" type="number" min="0" step="any"></label><label>Минимум умственного <input id="min-cognitive" type="number" min="0" step="any"></label><label>Минимум физического <input id="min-physical" type="number" min="0" step="any"></label></div><p class="muted">Пустая оценка состояния означает «неизвестно», не ноль. Минимумы действуют на весь горизонт.</p>
+<label>Рабочие окна <textarea id="day-windows" rows="2" placeholder="09:00–20:00"></textarea></label><label>Защищённый отдых <textarea id="day-rest" rows="2" placeholder="13:00–14:00"></textarea></label><label>Резерв гибкости <textarea id="day-reserve" rows="2" placeholder="18:00–18:30"></textarea></label><small>По одному интервалу на строку. Резерв свободен до подтверждения предложения.</small><p><button class="primary">Сохранить условия дня</button></p></form></details></div>
+<details class="card settings-period"><summary>Период планирования</summary><form id="period-form" class="fields"><label>Дата пересчёта <input required id="from-date" type="date"></label><label>С этого времени <input required id="from-time" type="time"></label><label>Горизонт до <input required id="to-date" type="date"></label><button class="primary">Сохранить период</button></form></details>
+<div class="card" id="event-card"><h3>Закрепить событие</h3>
+<form id="fixed-form">
+<div class="event-options" id="event-types">
+<button type="button"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7m2 3q4 1 4 5"/></svg>Встреча</button>
+<button type="button"><svg viewBox="0 0 24 24"><path d="M3 17v-6l3-6h12l3 6v6zM3 11h18M5 17v3m14-3v3M6 14h2m8 0h2"/></svg>Дорога</button>
+<button type="button"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg>Форс-мажор</button>
+</div>
+<input required id="fixed-title" maxlength="80" placeholder="Название события" aria-label="Название события">
+<div class="event-day"><button type="button" id="event-prev" aria-label="Днём раньше">‹</button><input required id="fixed-date" type="date" aria-label="Дата"><button type="button" id="event-next" aria-label="Днём позже">›</button></div>
+<div class="event-clock"><label>С <input required id="fixed-start" type="time"></label><label>До <input required id="fixed-end" type="time"></label></div>
+<div id="event-line" role="slider" aria-label="Начало события" tabindex="0"><div id="event-busy"></div><div id="event-block"></div></div>
+<div class="event-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+<div class="event-options" id="event-length"><button type="button" value="15">15 мин</button><button type="button" value="30">30 мин</button><button type="button" value="60">1 ч</button><button type="button" value="120">2 ч</button></div>
+<div id="event-note" role="status"></div>
+<div class="event-load">Нагрузка<button type="button" id="event-zero">Без нагрузки</button></div>
+<div class="result-energies"><div class="result-meter mind"><div><label for="fixed-cognitive">Умственная</label><input id="fixed-cognitive" type="number" min="0" step="any" placeholder="—"></div>
+<input class="result-track" id="load-cognitive" aria-label="Умственная нагрузка" type="range" min="0" max="100"></div><div class="result-meter body"><div><label for="fixed-physical">Физическая</label><input id="fixed-physical" type="number" min="0" step="any" placeholder="—"></div>
+<input class="result-track" id="load-physical" aria-label="Физическая нагрузка" type="range" min="0" max="100"></div></div>
+<button type="submit" class="primary">Закрепить событие</button>
+</form><div id="fixed-list"></div></div>
+<div class="card"><h3>Данные на этом устройстве</h3><p class="muted">Учебный пример и личный план хранятся отдельно в этом браузере.</p><div class="row"><button id="reset-demo">Открыть пример</button><button id="blank-week">Мой личный план</button></div></div></section>
+<section id="facts-section" hidden>
+<div class="card result-card">
+<div class="bar"><h2>Итоги дела</h2><button id="review-plan" hidden>К плану →</button></div>
+<div id="result-empty" hidden><p>Все итоги записаны</p><button type="button" data-tab="plan">К расписанию →</button></div>
+<form id="fact-section">
+<div id="result-task">
+<button id="result-grip" type="button" aria-label="Перетащить дело на результат" title="Перетащи на результат">
+<svg viewBox="0 0 16 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+<div class="result-caption"><strong id="result-title"></strong><small id="result-slot"></small></div>
+<select id="fact-session" required aria-label="Выбрать дело"></select><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 9l6 6 6-6" fill="none" stroke="white" stroke-width="2"/></svg></span>
+</div>
+<div id="drop-guide" aria-live="polite">Перетащи карточку или нажми</div>
+<div id="result-zones" role="group" aria-label="Выполнение дела">
+<button type="button" data-zone="skip"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>Пропуск</button>
+<button type="button" data-zone="part"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>Часть</button>
+<button type="button" data-zone="full"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg>По плану</button>
+</div>
+<label class="check" id="finish-line" hidden><input type="checkbox" id="finish-task"> Вся задача готова, остаток снять</label>
+<div class="result-meter work" id="work-meter">
+<div><label for="fact-minutes">Выполнено</label><input id="fact-minutes" type="number" min="0" required placeholder="—" inputmode="numeric"><span id="result-total"></span></div>
+<input class="result-track" id="slide-minutes" type="range" min="0" max="60" step="1" aria-label="Выполнено минут">
+</div>
+<div class="result-energies">
+<div class="result-meter mind"><div><label for="fact-cognitive">Концентрация</label><input id="fact-cognitive" type="number" min="0" max="100" step="any" required placeholder="—" inputmode="decimal"></div>
+<input class="result-track" id="slide-cognitive" type="range" min="0" max="100" aria-label="Концентрация после дела">
+<div class="result-ends"><span>Нет</span><span>Максимум</span></div></div>
+<div class="result-meter body"><div><label for="fact-physical">Запас сил</label><input id="fact-physical" type="number" min="0" max="100" step="any" required placeholder="—" inputmode="decimal"></div>
+<input class="result-track" id="slide-physical" type="range" min="0" max="100" aria-label="Силы после дела">
+<div class="result-ends"><span>Нет</span><span>Максимум</span></div></div>
+</div>
+<details id="before-box" hidden><summary>До начала · для сравнения нагрузки</summary>
+<p id="before-type"></p>
+<div class="fields"><label>Концентрация до<input id="pre-cognitive" type="number" min="0" max="100"></label><label>Силы до<input id="pre-physical" type="number" min="0" max="100"></label><label>Без пауз, мин<input id="elapsed" type="number" min="1" max="240" placeholder="1–240"></label></div></details>
+<details id="result-more"><summary>Дата, время и учёт в прогнозе</summary>
+<div class="fields"><label>Дата отметки<input id="fact-date" type="date" required></label><label>Время<input id="fact-time" type="time" required></label></div>
+<label class="check"><input type="checkbox" id="exclude-fact"> Исключить из расчёта</label></details>
+<p id="fact-error" role="status" class="errors"></p>
+<button id="save-fact" class="primary">Сохранить итог</button>
+</form>
+</div><div class="card result-history"><h2>История и остатки</h2><div id="facts-list"></div></div></section>
+<section id="analytics-section" hidden><div id="analytics-content"></div><div id="rhythm" class="card"></div><div class="card" id="energy-report" hidden></div></section>
+</main>
+<dialog id="support-dialog" aria-labelledby="support-heading"><h2 id="support-heading">Поддержка</h2>
+<p class="muted">Расскажи, что не получилось или чего не хватает. План, задачи и история к письму не прикладываются.</p>
+<p id="support-unavailable">Контакт поддержки ещё не указан.</p>
+<div id="support-contact" hidden>
+<label for="support-address">Почта разработчиков</label><input id="support-address" type="text" readonly autocomplete="off">
+<div class="row"><a id="support-email" class="support-link">Написать письмо</a><button type="button" id="support-copy">Скопировать адрес</button></div>
+<p id="support-status" role="status"></p></div>
+<form method="dialog"><button>Закрыть</button></form></dialog>
+<dialog id="checkin" aria-labelledby="checkin-heading"><form id="checkin-form">
+<div class="bar"><h2 id="checkin-heading">Как ты себя чувствуешь?</h2><button type="button" id="checkin-close" aria-label="Закрыть">×</button></div>
+<label>Когда<select id="moment"><option value="morning">Начало дня</option><option value="now">Сейчас</option><option value="evening">Конец дня</option><option value="break">После отдыха</option><option value="walk">После прогулки</option></select></label>
+<label>Дата<input type="date" id="check-date" required></label>
+<div id="pause-fields" hidden><label>Длительность, мин<input id="pause-time" min="10" max="180" type="number"></label>
+<div class="fields"><label>Концентрация до<input id="pause-cognitive" type="number" min="0" max="100"></label><label>Силы до<input id="pause-physical" type="number" min="0" max="100"></label></div></div>
+<p id="check-caption"></p>
+<div class="fields"><label>Концентрация<input required id="check-cognitive" type="number" min="0" max="100" placeholder="0–100"></label><label>Физические силы<input required id="check-physical" type="number" min="0" max="100" placeholder="0–100"></label></div>
+<p class="muted">0 — сил совсем нет, 50 — обычный запас, 100 — максимум. Приложение использует только твои оценки.</p>
+<p id="check-feedback" class="errors" role="status"></p><button class="primary">Сохранить и проверить план</button>
+</form></dialog>
+<dialog id="voice" aria-labelledby="voice-heading">
+<div class="bar"><h2 id="voice-heading">Список дел</h2><button id="voice-close" aria-label="Закрыть список">×</button></div>
+<p id="voice-context"></p>
+<div id="voice-message" hidden></div><div id="voice-chat" hidden role="status"></div><div id="voice-entry">
+<p>Напиши дела и длительность. Раздели их словом «потом».</p>
+<textarea id="transcript" rows="4" maxlength="1800" aria-label="Список дел" placeholder="Завтра подготовить отчёт на час, потом позвонить клиенту на 15 минут"></textarea>
+<div class="row"><button id="voice-example">Пример</button></div>
+<button class="primary" id="voice-parse">Разобрать список →</button></div>
+<form hidden id="voice-review">
+<p>Проверь названия, минуты, даты и нагрузку. Пустая дата разрешает любой день плана. Время подберётся автоматически.</p>
+<div id="voice-cards"></div>
+<button type="button" id="voice-back">Исправить текст</button>
+<button class="primary" id="voice-apply">Распределить дела</button></form>
+<p id="voice-status" role="status"></p></dialog>
+<dialog id="calendar-import" class="ics-dialog" aria-labelledby="ics-heading">
+  <div class="bar"><h2 id="ics-heading">Импорт из календаря</h2><button type="button" id="ics-close" aria-label="Закрыть">×</button></div>
+  <p>Экспорт из Google Календаря делается на компьютере. Если скачался ZIP, распакуй его и выбери файл <b>.ics</b>.</p>
+  <p id="ics-range" class="muted"></p>
+  <p class="muted">События займут время в плане. Оценку нагрузки можно задать сразу для всей выбранной группы или оставить неизвестной. Это разовый импорт, не синхронизация.</p>
+  <label for="ics-file" id="ics-file-label">Файл календаря</label><input id="ics-file" type="file" accept=".ics,text/calendar">
+  <a id="ics-native-file" class="support-link" href="flexweek:calendar-import" hidden>Выбрать файл .ics</a>
+  <p id="ics-status" class="muted" role="status"></p>
+  <label class="check ics-select-all"><input id="ics-select-all" type="checkbox" disabled> Выбрать всё доступное</label>
+  <div id="ics-list" aria-label="Предпросмотр импорта"></div>
+<fieldset class="ics-load">
+  <legend>Нагрузка выбранных событий</legend>
+  <label for="ics-rate-mode">Оценка<select id="ics-rate-mode"><option value="unknown">Не оценена</option><option value="light">Лёгкая · 5 / 2 в час</option><option value="normal">Обычная · 10 / 4 в час</option><option value="high">Высокая · 18 / 8 в час</option><option value="zero">Без нагрузки · 0 / 0</option><option value="custom">Своя оценка</option></select></label>
+  <div class="fields" id="ics-custom-rate" hidden><label>Концентрация в час<input id="ics-rate-cognitive" type="number" min="0" max="100" step="any"></label><label>Физические силы в час<input id="ics-rate-physical" type="number" min="0" max="100" step="any"></label></div>
+  <small id="ics-rate-help" class="muted">Без оценки этот день не участвует в автоматическом размещении дел. Время встречи всё равно занято.</small>
+</fieldset>
+  <button type="button" id="ics-review-load" hidden>Оценить ранее импортированные события</button>
+  <button type="button" class="primary" id="ics-apply" disabled>Добавить</button>
+  <button type="button" id="ics-remove" hidden>Убрать импорт из текущего периода</button>
+</dialog>
+<dialog id="setup">
+<form id="setup-form"><div class="bar"><h2>Твоя обычная неделя</h2><button type="button" id="setup-close" aria-label="Закрыть">×</button></div>
+<p>Задай ориентиры на ближайшие 14 дней. Любой день можно изменить отдельно.</p>
+<div class="fields"><label>Начало дня<input id="work-start" type="time" value="09:00" required></label><label>Конец дня<input id="work-end" type="time" value="18:00" required></label></div>
+<label class="check"><input id="weekends" type="checkbox" checked> Оставлять субботу и воскресенье свободными</label>
+<label>Перерыв для отдыха<input id="work-break" value="13:00–14:00" required></label>
+<details><summary>Запас сил и персонализация</summary><label>Обычный запас сил<select id="base-energy"><option value="35">Небольшой · 35 из 100</option><option value="55" selected>Обычный · 55 из 100</option><option value="80">Высокий · 80 из 100</option></select></label>
+<small>Ориентир для обеих шкал. Планировщик оставит минимум 20 баллов на каждой. Это прогноз, его можно уточнить в настройках дня.</small>
+<label class="check"><input id="allow-rhythm" type="checkbox"> Подбирать время по моим итогам за 90 дней</label>
+<label class="check"><input id="allow-energy" type="checkbox"> Учитывать прогноз сил и одобренные мной оценки нагрузки</label>
+</details><div><button type="button" id="setup-ics">Загрузить расписание из календаря</button><p class="muted" id="setup-ics-status" role="status"></p></div><p id="setup-error" class="errors" role="status"></p><button class="primary">Создать план и добавить задачу →</button></form></dialog>
+<dialog id="alt-dialog" aria-labelledby="alt-heading">
+<div class="bar"><h2 id="alt-heading"></h2><button id="alt-close" aria-label="Закрыть">×</button></div>
+<select id="alt-part" aria-label="Часть задачи"></select>
+<p id="alt-current"></p><h3>Свободное время</h3><div id="alt-list"></div>
+<h3>Свой вариант</h3><div class="alt-actions"><input type="date" id="alt-date" aria-label="Дата"><input type="time" id="alt-time" aria-label="Начало"></div>
+<p id="alt-error" role="status"></p><button id="alt-use" class="primary">Выбрать это время</button>
+<button id="alt-edit">Изменить срок или части</button>
+<small>Остальные дела останутся на своих местах.</small></dialog>
+<dialog id="done-dialog" aria-labelledby="done-heading"><div class="bar"><h2 id="done-heading">Сколько сил осталось?</h2><button id="done-close" aria-label="Закрыть">×</button></div><div id="done-body"></div></dialog>
+<dialog id="session-menu" aria-labelledby="session-name">
+ <div class="bar"><h2 id="session-name"></h2><button id="session-close" aria-label="Закрыть">×</button></div>
+ <p id="session-time"></p><div id="other-parts"></div>
+ <button id="session-result" class="finish-now">✓ Готово</button><div id="move-options">
+  <button class="primary" id="move-auto"></button>
+  <details id="manual-move"><summary>Выбрать день в календаре</summary><div id="move-grid"></div>
+   <div><input id="move-date" type="hidden"><label>Начало<input id="move-time" type="time"></label></div>
+   <p class="errors" id="move-error" role="status"></p><button id="move-picked">Перенести</button>
+  </details>
+ </div>
+ <p id="move-note"></p>
+ <button id="skip-session">Отменить только это занятие</button>
+ <small>Задача останется в работе. При пересчёте можно выбрать новое время.</small>
+ <button id="cancel-task">Отменить задачу целиком</button>
+ <small>Будущие занятия этой задачи исчезнут. Факты и история сохранятся.</small>
+</dialog>
+<aside id="reminder-toast" hidden role="status" aria-live="polite"></aside>
+<dialog id="reminder-dialog" aria-labelledby="reminder-heading">
+<div class="bar"><h2 id="reminder-heading">Напоминания</h2><button id="reminder-close" aria-label="Закрыть">×</button></div>
+<p id="reminder-demo" hidden>В примере уведомления отключены.</p>
+<label for="reminder-lead">Когда напомнить?</label>
+<select id="reminder-lead"><option value="-1">Не напоминать</option><option value="0">В момент начала</option><option value="5">За 5 минут</option><option value="10">За 10 минут</option><option value="15">За 15 минут</option><option value="30">За 30 минут</option><option value="60">За час</option></select>
+<label class="check"><input id="reminder-tasks" type="checkbox"> Включать занятия из плана</label>
+<button id="reminder-system" class="primary">Включить уведомления браузера</button>
+<p id="reminder-status" role="status"></p>
+<h3>Ближайшие события</h3><div id="reminder-upcoming"></div>
+<small id="reminder-export">Для напоминания при закрытой вкладке импортируй файл .ics в свой календарь. После переноса или отмены обнови запись вручную.</small>
+</dialog>
+<div id="undo-panel" hidden role="status"><span id="undo-text"></span><button id="undo-session">Вернуть</button><button id="dismiss-undo" aria-label="Скрыть уведомление">×</button></div><dialog id="stale"><h2>План изменён в другой вкладке</h2><p>Чтобы не затереть новые данные, обнови эту вкладку. Несохранённые поля будут сброшены.</p><button class="primary" id="reload">Обновить план</button></dialog><footer class="wrap">План хранится на устройстве</footer><dialog id="welcome" class="onboarding" aria-labelledby="welcome-title">
+  <div class="ob-top">
+    <span class="ob-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg>Планы?</span>
+    <button type="button" class="ob-plain" id="welcome-skip">Пропустить</button>
+  </div>
+  <div class="ob-pages">
+    <section class="ob-page" data-ob-page>
+      <div class="ob-art ob-art-calendar" aria-hidden="true">
+        <div class="ob-preview">
+          <div class="ob-art-title"><b>Мой день</b><span>ПН</span></div>
+          <div class="ob-slot"><span>09:00</span><b>Время для дела</b></div>
+          <div class="ob-slot ob-event"><span>14:00</span><b>Встреча</b></div>
+          <div class="ob-slot ob-reserve"><span>16:30</span><b>Свободное окно</b></div>
+        </div>
+      </div>
+      <div class="ob-copy"><h2 id="welcome-title" tabindex="-1">У тебя есть планы.<br>И время на себя.</h2><p>«Планы?» помогает распределить дела так, чтобы в расписании осталось место для отдыха.</p></div>
+    </section>
+    <section class="ob-page" data-ob-page hidden>
+      <div class="ob-art ob-art-energy" aria-hidden="true">
+        <div class="ob-preview">
+          <div class="ob-art-title"><b>Запас сил</b><span>СЕГОДНЯ</span></div>
+          <div class="ob-meter"><b>Внимание</b><span>Обычный</span><div><i></i></div></div>
+          <div class="ob-meter"><b>Физические силы</b><span>Немного</span><div><i></i></div></div>
+        </div>
+      </div>
+      <div class="ob-copy"><h2 id="welcome-energy" tabindex="-1">Сколько сил на сегодня?</h2><p>В «Настройках дня» укажи рабочие часы и паузы. Запас сил можно отметить ползунком или оставить неизвестным.</p></div>
+    </section>
+    <section class="ob-page" data-ob-page hidden>
+      <div class="ob-art ob-art-change" aria-hidden="true">
+        <div class="ob-preview">
+          <div class="ob-art-title"><b>Планы изменились</b><span>ПРЕДЛОЖЕНИЕ</span></div>
+          <div class="ob-slot ob-urgent"><span>СРОЧНО</span><b>Новая задача</b></div>
+          <div class="ob-slot ob-reserve"><span>→</span><b>Задача на завтра</b></div>
+          <div class="ob-slot ob-event"><span>15:00</span><b>Встреча без изменений</b></div>
+        </div>
+      </div>
+      <div class="ob-copy"><h2 id="welcome-change" tabindex="-1">Появилось срочное дело?</h2><p>Добавь задачу. Приложение предложит, что перенести, не занимая время отдыха. Ты решаешь, принять ли изменения.</p></div>
+    </section>
+  </div>
+  <div class="ob-steps" id="welcome-steps" role="group" aria-label="Шаг 1 из 3"><span></span><span></span><span></span></div>
+  <div class="ob-actions">
+    <button type="button" id="welcome-prev" hidden>Назад</button>
+    <button type="button" class="primary" id="welcome-next">Далее</button>
+  </div>
+  <div class="ob-choices" id="welcome-choices">
+    <button type="button" id="welcome-start">Создать мой план</button>
+    <button type="button" id="welcome-demo">Попробовать на примере</button>
+  </div>
+</dialog>
+<dialog id="begin" aria-labelledby="begin-title"><h2 id="begin-title">Перед занятием</h2><p>Две оценки помогут узнать, сколько сил уходит на такие дела.</p><div id="before-scales"></div><button class="primary" id="begin-rated">Начать с оценками</button><button id="begin-simple">Начать без оценок</button><button id="begin-close">Отмена</button></dialog>
+</body></html>

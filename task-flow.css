@@ -1,0 +1,25 @@
+#split-ideas{min-width:0}
+.split-title,.task-row>div,.slot-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.split-title strong{font-size:.96rem}
+#split-feedback{font-size:.78rem;color:#35586a}
+#split-list{display:grid;gap:6px;margin-top:8px}
+#task-form #split-list button{display:grid;gap:4px;width:100%;text-align:left;background:#e2eef8;border:1px solid #fff;color:#203e53;border-radius:15px;padding:10px 12px}
+#task-form #split-list button[aria-pressed=true]{background:#d2f3e7;border-color:#309379;color:#114e40}
+#split-list small{font-size:.78rem;color:inherit}
+.task-row{margin-top:12px;padding:14px;background:#ffffffba;border-radius:20px;border:1px solid #fff}
+.task-row b{flex:1;overflow-wrap:anywhere}
+.task-row p,.task-row small{font-size:.85rem;margin:4px 0;color:#345466}
+.task-row button,.slot-tools button,#visual-schedule .slot-tools button{border:0;font-size:.84rem;padding:8px 12px;min-height:38px;width:auto;color:#154a68;background:#dcedfd;border-radius:13px}
+.task-row>div:first-child button{background:transparent}
+.slot-tools{margin-top:8px;grid-column:1/-1}
+.slot-tools button,#visual-schedule .slot-tools button{flex:1}
+#visual-schedule .vst-event.editable{grid-template-columns:6.15em minmax(0,1fr)}
+#visual-schedule .slot-tools .cancel-link,.slot-tools .cancel-link,#next-session .cancel-link{color:#883c32;background:#ffe8de}
+#other-parts:not(:empty){margin-bottom:10px}
+#saved-result{background:linear-gradient(125deg,#d2f6e5,#f4fbff);border-radius:22px;border:1px solid white;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+#saved-result h3,#saved-result p{margin:6px 0}
+#saved-result small,#saved-result p{color:#285361;font-size:.87rem}
+#saved-result button{font-size:.86rem;padding:8px 12px;min-height:36px}
+#receipt-dismiss{float:right}
+#fact-section #finish-line:not([hidden]){display:flex;align-items:center;background:#d6f5e8;padding:10px;border-radius:12px;font-size:.86rem;gap:8px}
+#finish-task{accent-color:#13785c;flex:none;width:22px;height:22px;min-height:0}

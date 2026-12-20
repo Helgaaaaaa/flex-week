@@ -1,0 +1,14 @@
+#walkthrough{margin:0 auto 16px;padding:16px;border:1px solid white;border-radius:22px;background:#ffffffd9;color:#142f40}
+.example-top,.example-tabs{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between}
+.example-tabs{margin-top:12px}
+.example-tabs button{font-size:.84rem;flex:auto;min-height:40px;padding:8px 10px}
+.example-tabs button[aria-pressed=true]{background:#e8f5f2;color:#23464f;border-color:#94c4bc}
+#example-compare{max-width:760px;margin:18px auto 0;padding:16px;background:#effafa;border-radius:20px}
+#example-compare table{width:100%;text-align:left;border-collapse:collapse;font-size:clamp(13px,2vw,17px)}
+#example-compare :is(td,th){padding:10px 4px;border-bottom:1px solid #cce4e5}
+#example-compare td{width:27%;font-weight:700}
+#example-compare progress{display:block;width:94%;height:13px;accent-color:#2874a1}
+#example-compare tr:last-child progress{accent-color:#008769}
+#example-compare h2{margin:0}
+#energy-tips,.cost-chart{scroll-margin:32px}
+#bell,#reset-demo,#blank-week{display:none!important}

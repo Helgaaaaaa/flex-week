@@ -1,0 +1,39 @@
+
+.rail-line .rail-handle:not([hidden]){display:block;position:absolute;top:24px;width:34px;height:36px;border:2px solid white;padding:0;touch-action:none;font-size:15px;font-weight:bold;cursor:ew-resize;background:#164965;color:white;border-radius:12px 12px 2px 12px;box-shadow:0 2px 5px #16304938}
+.rail-line .rail-handle.right{border-radius:12px 12px 12px 2px}
+.rail-line .rail-job.picked{box-shadow:inset 4px 0 #53d9be,inset -4px 0 #53d9be}
+#session-menu,#done-dialog{width:min(94vw,480px);max-height:90svh;overflow:auto}
+.move-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px;margin:9px 0}
+.move-days b{font-size:.72rem}
+#session-menu #move-grid button{margin:0;padding:4px 1px;min-width:0;border-radius:10px;font-size:clamp(10px,2.7vw,13px);min-height:42px}
+#move-grid button[aria-pressed=true]{background:#e0f1f0;color:#163749;border-color:#8ebdbb}
+.move-days progress{display:block;width:80%;height:6px;margin:4px auto;accent-color:#18a08c}
+.move-busy{max-height:110px;overflow:auto;margin:.4rem 0}
+.move-times{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:.4rem 0}
+#move-grid{margin:.5rem 0}
+button.finish-now,#session-menu button.finish-now,.rail-box button.finish-now{background:#086a5a;color:white;font-size:.86rem;font-weight:600;min-height:40px;padding:7px 12px;border:0}
+.vst-event .event-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.vst-event .event-tools button{width:auto;padding:6px 12px;font-size:.8rem}
+#done-dialog h2{margin:0;font-size:1.32rem}
+#done-dialog #result-grip,#done-dialog #result-task>span,#done-dialog #fact-session,#done-dialog #result-zones{display:none}
+#done-dialog #result-task{display:block;padding:12px}
+#done-dialog .result-energies{order:-1}
+#done-dialog #fact-section{display:flex;flex-direction:column;gap:8px}
+#done-dialog #result-task{order:-2}
+#done-dialog #save-fact{width:100%}
+
+.cost-chart h4{margin:.8rem 0 .3rem}
+.cost-row{display:grid;grid-template-columns:1fr auto;gap:4px;padding:.4rem 0;font-size:.87rem;overflow-wrap:anywhere}
+.cost-row progress{grid-column:1/-1;width:100%;height:10px;accent-color:#5364b9}
+.cost-chart h4:nth-of-type(2)~.cost-row progress{accent-color:#128569}
+.lighter{flex:1 0 100%;background:#e2f5ee;padding:12px;border-radius:16px;overflow-wrap:anywhere}
+.lighter p,.lighter small{display:block;margin:.4rem 0}
+#done-dialog #fact-section[hidden]{display:none}
+
+.move-days em{display:block;font-size:.95em;font-style:normal;opacity:.82}
+.move-days progress{appearance:none;overflow:hidden;border:0;border-radius:4px;background:#d3dfe9}
+.move-days progress::-webkit-progress-bar{background:#d3dfe9}
+.move-days progress::-webkit-progress-value{background:#138674}
+#session-menu #move-picked{background:#163749;color:white;font-weight:600}
+#done-dialog #save-fact{position:sticky;bottom:0;z-index:2}
+#done-dialog #result-task{cursor:auto;touch-action:pan-y}

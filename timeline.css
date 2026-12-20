@@ -1,0 +1,41 @@
+
+/* Scoped to visual schedule. */
+.vst { --vst-ink:#17201c; --vst-mint:#e1f4ef; --vst-frame:#d3e2dc; --vst-fixed:#6d7296; --vst-rest:#f1ce86; --vst-reserve:#acd3b4; color:var(--vst-ink); }
+.vst h3 { margin:0; color:var(--vst-ink); letter-spacing:-.03em; }
+.vst-top,.vst-nav { display:flex; gap:.3rem; align-items:center; justify-content:space-between; }
+.vst-top{flex-wrap:wrap;margin-bottom:.6rem}
+.vst-week { padding:.64rem; background:var(--vst-mint); border-radius:17px; }
+.vst-range { text-align:center; font-size:.91rem; font-weight:740; }
+.vst-arrow,.vst-modes button,.vst-day { color:var(--vst-ink); border-color:#bccfc6; background:#fff; font:inherit; }
+.vst-arrow { min-width:42px; min-height:42px; padding:0 .4rem; font-size:1.55rem; line-height:1 }
+.vst-modes { display:flex; gap:.22rem; }
+.vst-modes button { min-height:36px;font-size:.75rem; padding:.22rem .48rem; }
+.vst button[aria-pressed=true] { border-color:#22332b; background:#182820; color:#fff; }
+.vst button:disabled { opacity:.48; }
+.vst-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.18rem; margin:.48rem 0 .36rem; }
+.vst-day { min-width:0; display:grid; justify-items:center; align-content:center; gap:.08rem; min-height:59px; border-radius:12px; padding:.22rem .12rem;}
+.vst-day small{color:inherit;font-size:.62rem;line-height:1.1} .vst-day b {font-size:.92rem;line-height:1.15;}
+.vst-meter{width:100%;height:6px;max-width:29px;display:block;margin-top:.18rem}
+.vst-meter-bg { fill:#c4ded3; }
+.vst-color-task { fill:#27553e; }.vst-color-fixed{fill:var(--vst-fixed)}.vst-color-reserve{fill:var(--vst-reserve)}.vst-color-rest{fill:var(--vst-rest)}
+.vst-day[aria-pressed=true] .vst-color-task{fill:#4da66c}.vst-day[aria-pressed=true] .vst-meter-bg{fill:#c0dfcb}
+.vst-hint,.vst-empty { margin:.25rem 0; font-size:.79rem; color:#415b4e; line-height:1.38; }
+.vst-detail { border-top:1px solid var(--vst-frame);margin-top:.75rem;padding-top:.7rem; }
+.vst-numbers { display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0 .1rem; }
+.vst-number { flex:1 1 77px;display:grid;gap:.13rem;border-radius:12px;padding:.43rem .56rem;background:#edf0ee; }
+.vst-number-open{background:#e2f4e9}.vst-number-held{background:#e5efdd}.vst-number b{font-size:.95rem;line-height:1.1}.vst-number span{font-size:.72rem;color:#355448}
+.vst-scale { display:block;width:100%;height:auto;margin:.2rem 0 0; }
+.vst-scale-bg{fill:#ecefed}.vst-window{fill:#d7e9de}.vst-tick{stroke:#71857b;stroke-width:1}.vst-tick-label{fill:#3e5548;font-size:10px;font-weight:650;}
+.vst-legend { margin:.3rem 0 .5rem;padding:0;display:flex;flex-wrap:wrap;gap:.25rem .58rem;list-style:none; }
+.vst-legend li{display:flex;align-items:center;gap:.22rem;color:#35433e;font-size:.71rem}
+.vst-dot { display:inline-block;width:.6rem;height:.6rem;border-radius:3px;background:#d7e9de }
+.vst-dot-task{background:#27553e}.vst-dot-fixed{background:var(--vst-fixed)}.vst-dot-reserve{background:var(--vst-reserve)}.vst-dot-rest{background:var(--vst-rest)}
+.vst-events { list-style:none;display:grid;gap:.22rem;padding:0;margin:.45rem 0 .2rem; }
+.vst-event { display:grid;grid-template-columns:6.15em minmax(0,1fr);gap:.45rem;border-left:3px solid #d7e9de;padding:.29rem .46rem;background:#f3f5f3;border-radius:5px;font-size:.79rem; }
+.vst-event-task{border-color:#27553e}.vst-event-fixed{border-color:var(--vst-fixed)}.vst-event-rest{border-color:var(--vst-rest)}.vst-event-reserve{border-color:var(--vst-reserve)}
+.vst-event-time{white-space:nowrap;font-variant-numeric:tabular-nums;color:#40584b}.vst-event-title{overflow-wrap:anywhere}
+.vst-warning{background:#ffefd7;color:#73381a;padding:.4rem;border-radius:.42rem;font-size:.82rem;}
+@media (min-width:575px){.vst-day{min-height:70px}.vst-week{padding:.86rem}.vst-days{gap:.44rem}.vst-meter{max-width:48px}.vst-event{font-size:.89rem}.vst-modes button{font-size:.84rem}}
+
+.vst{--vst-mint:#e5f6f4;--vst-frame:#d3e6e9;--vst-reserve:#acdacf}.vst-week{background:linear-gradient(145deg,#e7f2fe,#e4f8ef)}.vst-number-open{background:#e5f5ee}.vst-number-held{background:#e9f4f9}
+.vst{background:#fbfdff;border:1px solid #dfeaec;border-radius:22px;padding:clamp(.65rem,3.8vw,1.05rem);margin-bottom:.75rem;box-shadow:0 2px 6px #19343a09;}
