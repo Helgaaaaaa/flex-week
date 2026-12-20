@@ -84,13 +84,10 @@ function renderNext(){
   target.innerHTML=next?
     '<div class="next-meta">Ближайшее занятие · '+slotLabel(next)+'</div><strong>'+esc(task.title)+'</strong>'+
     '<p>'+esc(task.goal||'Осталось по задаче '+task.remaining+' мин')+' · Всего в работе '+total+' мин</p>'+
-    '<div class="row"><button id="record-next">Записать итог →</button>'+
+    '<div class="row"><button id="record-next" class="finish-now">✓ Готово</button>'+
     (point(next.date,next.start)>=cutoff()?'<button id="change-next" data-slot="'+esc(slotId(next))+'">Перенести</button><button class="cancel-link" data-cancel data-slot="'+esc(slotId(next))+'">Отменить</button>':'')+'</div>':
     '<strong>Нет запланированных занятий</strong><p>'+(total?'Осталось распределить '+total+' мин. Проверь условия дня.':'Напиши список дел или нажми «Добавить задачу».')+'</p>';
-  if(next&&state.profile&&point(next.date,next.end)>point(isoToday(),new Date().getHours()*60+new Date().getMinutes()))$('record-next').hidden=true;
-  if(next)$('record-next').onclick=()=>{
-    tab('facts');put('fact-session',slotId(next));$('fact-session').onchange();
-  };
+  if(next)$('record-next').onclick=()=>PlannerTools.openDone(slotId(next));
 }
 function problemCard(c){
   const task=taskBy(c.taskId);
@@ -155,7 +152,7 @@ function taskAction(t){
   const next=state.sessions.find(s=>s.taskId===t.id&&point(s.date,s.start)>=cutoff());
   if(!next||t.status!=='active'||!t.remaining)return '';
   const key=esc(slotId(next));
-  return '<small>'+esc(slotLabel(next))+'</small><div class="slot-tools"><button data-slot="'+key+'">Перенести</button><button class="cancel-link" data-cancel data-slot="'+key+'">Отменить</button></div>';
+  return '<small>'+esc(slotLabel(next))+'</small><div class="slot-tools"><button class="finish-now" data-done="'+key+'">✓ Готово</button><button data-slot="'+key+'">Перенести</button><button class="cancel-link" data-cancel data-slot="'+key+'">Отменить</button></div>';
 }
 function renderTasks(){
   const done=t=>t.status==='active'&&t.remaining===0;
@@ -176,8 +173,8 @@ function renderFacts(){
   $('waiting').hidden=!waiting.length;
   if(waiting.length){
     const last=waiting.at(-1);
-    $('waiting').textContent='Записать итог · '+taskBy(last.taskId).title+' · '+dstr(last.date);
-    $('waiting').onclick=()=>{tab('facts');say('');put('fact-session',slotId(last));$('fact-session').onchange();};
+    $('waiting').textContent='✓ Готово · '+taskBy(last.taskId).title+' · '+dstr(last.date);
+    $('waiting').onclick=()=>PlannerTools.openDone(slotId(last));
   }
   $('save-fact').disabled=!pending.length;
   $('fact-section').hidden=!pending.length;
@@ -364,7 +361,9 @@ $('fact-section').onsubmit=e=>{
   const actual=levels(numeric('fact-cognitive'),numeric('fact-physical'));
   if(!s||!t||state.facts.some(f=>f.key===key)){error.textContent='Выбери сессию без фактической отметки.';return;}
   const plannedEnd=s.end===1440?point(plusDays(s.date,1),0):point(s.date,s.end);
-  if(!validIso(date)||time==null||(point(date,time)<plannedEnd&&!Today.early(key,date,time))){error.textContent='Фактическая отметка должна быть не раньше конца сессии.';return;}
+  const quick=$('done-dialog').open&&$('done-dialog').dataset.key===key;
+  const earlier=quick&&state.profile&&date===isoToday()&&time!=null&&point(date,time)<plannedEnd;
+  if(!validIso(date)||time==null||(point(date,time)<plannedEnd&&!earlier&&!Today.early(key,date,time))){error.textContent='Фактическая отметка должна быть не раньше конца сессии.';return;}
   if(!Number.isInteger(t.remaining)||t.remaining<0||!Number.isInteger(minutes)||minutes<0||minutes>t.remaining){error.textContent='Укажи целое число минут от 0 до остатка. Если объём работы изменился, сначала явно уточни остаток задачи.';return;}
   if(Object.values(actual).some(v=>!Number.isFinite(v)||v<0)){error.textContent='Укажи фактическое состояние по двум шкалам.';return;}
   if(state.profile){
@@ -373,10 +372,12 @@ $('fact-section').onsubmit=e=>{
       error.textContent='Занятие ещё не закончилось. Отметь результат после него.';return;
     }
   }
-  const before=levels(numeric('pre-cognitive'),numeric('pre-physical')),elapsed=numeric('elapsed');
-  const paired=!!state.profile&&(elapsed!=null||Object.values(before).some(v=>v!=null));
-  if(paired&&(!PersonalEnergy.valid(before)||!Number.isInteger(elapsed)||elapsed<10||elapsed>240||!PersonalEnergy.valid(actual))){
-    $('before-box').open=true;error.textContent='Укажи обе оценки до и после от 0 до 100 и длительность 10–240 минут или очисти дополнительные поля.';return;
+  const before=levels(numeric('pre-cognitive'),numeric('pre-physical'));
+  if(quick&&PersonalEnergy.valid(before)&&numeric('elapsed')==null&&minutes>0&&minutes<=240)put('elapsed',minutes);
+  const elapsed=numeric('elapsed');
+  const paired=!!state.profile&&!(quick&&minutes===0)&&(elapsed!=null||Object.values(before).some(v=>v!=null));
+  if(paired&&(!PersonalEnergy.valid(before)||!Number.isInteger(elapsed)||elapsed<1||elapsed>240||!PersonalEnergy.valid(actual))){
+    $('before-box').open=true;error.textContent='Укажи обе оценки до и после от 0 до 100 и длительность 1–240 минут или очисти дополнительные поля.';return;
   }
   state.facts.push({key,taskId:t.id,date,time,minutes,planned:s.end-s.start,levels:actual,excluded:$('exclude-fact').checked,
     ...(paired?{before,elapsed,activity:t.activity||t.title.toLowerCase()}: {})});
@@ -401,6 +402,11 @@ $('fact-section').onsubmit=e=>{
     }
   }
   Today.complete(key,s,date,time);
+  if(earlier&&state.sessions.includes(s)){
+    state.sessions=state.sessions.filter(x=>x!==s);
+    state.facts.at(-1).key=key+'/ended/'+Date.now();
+  }
+  if(quick)$('done-dialog').close();
   let removed=0;
   if(t.remaining===0){
     state.sessions=state.sessions.filter(x=>{
@@ -541,6 +547,7 @@ for(const id of ['task-min','task-max','task-cognitive','task-physical'])$(id).o
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-day-settings'))tab('settings');
+  if(b.dataset.done)return PlannerTools.openDone(b.dataset.done);
   if(b.dataset.slot)openSession(b.dataset.slot,b.hasAttribute('data-cancel'));
   const edit=b.dataset.edit;
   if(edit){
@@ -561,7 +568,7 @@ $('stale').oncancel=e=>e.preventDefault();
 window.addEventListener('storage',e=>{
   if((e.key===KEY||e.key===null)&&!$('stale').open)$('stale').showModal();
 });
-function openSession(key,cancelOnly=false){
+function openSession(key,cancelOnly=false,preferred=null){
   if(state.timer?.key===key){tab('plan');say('Сначала заверши занятие в разделе «Сегодня».');return;}
   const s=state.sessions.find(x=>slotId(x)===key);
   const t=taskBy(s?.taskId);
@@ -586,14 +593,12 @@ function openSession(key,cancelOnly=false){
   $('move-auto').textContent=auto?'Перенести на '+label(auto):'';
   $('move-note').textContent=t.movable===false?'Перенос запрещён в условиях задачи.':
     auto?'Другие занятия останутся на своих местах.':'Позже до срока нет подходящего окна. Можно проверить более раннее время.';
-  $('manual-move').open=false;
+  $('manual-move').open=!cancelOnly&&t.movable!==false;
   $('move-error').textContent='';
   put('move-date',s.date);put('move-time',fmt(s.start));
-  $('move-date').min=state.from.date;$('move-date').max=state.to;
-  $('session-result').hidden=cancelOnly||!!state.profile&&point(s.date,s.end)>point(isoToday(),new Date().getHours()*60+new Date().getMinutes());
-  $('session-result').onclick=()=>{
-    dialog.close();tab('facts');put('fact-session',key);$('fact-session').onchange();
-  };
+  if($('manual-move').open)PlannerTools.calendar(s,preferred);
+  $('session-result').hidden=cancelOnly;
+  $('session-result').onclick=()=>PlannerTools.openDone(key);
   $('session-close').onclick=()=>dialog.close();
   if(!dialog.open)dialog.showModal();
   $('move-auto').onclick=()=>{if(auto)apply('move',auto);};

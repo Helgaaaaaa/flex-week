@@ -118,11 +118,21 @@
       const track=node('ol','vst-events');track.setAttribute('aria-label','Блоки на выбранный день');
       for(const b of blocks){const li=node('li','vst-event vst-event-'+b.kind);
         li.append(node('div','vst-event-time',clock(b.start)+'–'+clock(b.end)),node('span','vst-event-title',b.title));
+        if(b.kind==='task'&&!preview&&globalThis.PlannerTools){
+          const tools=node('div','event-tools');
+          if(PlannerTools.available(b))tools.append(PlannerTools.done(b));
+          if(canEdit(b)){
+            const move=node('button','','Перенести');
+            move.dataset.slot=[b.taskId,b.date,b.start,b.end].join('/');
+            tools.append(move);
+          }
+          if(tools.children.length)li.append(tools);
+        }
         if(b.kind==='task'&&canEdit(b)){
           const action=makeButton('session-'+b.start,'Изменить занятие: '+b.title,'session-action','Перенести');
           action.dataset.slot=[b.taskId,b.date,b.start,b.end].join('/');
           action.hidden=true;li.append(action);li.classList.add('editable');
-          li.onclick=e=>{if(e.target!==action)action.click();};
+          li.onclick=e=>{if(!e.target.closest('button'))action.click();};
         }
         track.append(li);
       }

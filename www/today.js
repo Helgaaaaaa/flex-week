@@ -13,12 +13,13 @@ const Today=(()=>{
     if(timer&&!session){delete state.timer;}
     if(session){
       $('next-session').hidden=true;
-      host.innerHTML='<div class="daily-focus"><small>'+(timer.stop?'Ожидает итога':'Сейчас · '+rangeText(session))+'</small><h2>'+esc(taskBy(session.taskId)?.title)+'</h2><strong id="elapsed-clock"></strong><button class="primary" id="stop-clock">'+(timer.stop?'Записать итог':'Завершить занятие')+'</button></div>';
+      host.innerHTML='<div class="daily-focus"><small>'+(timer.stop?'Ожидает итога':'Сейчас · '+rangeText(session))+'</small><h2>'+esc(taskBy(session.taskId)?.title)+'</h2><strong id="elapsed-clock"></strong><button class="primary" id="stop-clock">'+(timer.stop?'Записать итог':'✓ Готово')+'</button></div>';
       $('stop-clock').onclick=finish;tick();
     }else if(!proposal&&active()){
       const target=$('next-session'),s=active();
       target.hidden=false;
       target.innerHTML='<div class="next-meta">Сейчас · '+rangeText(s)+'</div><strong>'+esc(taskBy(s.taskId).title)+'</strong><button class="primary" id="start-clock">▶ Начать</button>';
+      target.append(PlannerTools.done(s));
       if(point(s.date,s.start)>=cutoff()){
         const tools=document.createElement('div');
         tools.className='slot-tools';
@@ -79,8 +80,7 @@ const Today=(()=>{
     if(!running())return;
     if($('stale').open)return;
     state.timer.stop??=Date.now();
-    store();paint();tab('facts');say('');
-    put('fact-session',state.timer.key);$('fact-session').onchange();
+    store();paint();say('');PlannerTools.openDone(state.timer.key);
   }
   function fill(s){
     const t=state.timer;

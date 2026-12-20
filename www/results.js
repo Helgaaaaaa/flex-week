@@ -98,7 +98,7 @@ const ResultUI=(()=>{
     zones().forEach(b=>b.onclick=()=>choose(b.dataset.zone));
     $('result-grip').onclick=()=>zones().find(b=>!b.disabled)?.focus();
     card.onpointerdown=e=>{
-      if(!e.isPrimary||e.button!==0||e.target.closest('select')||drag)return;
+      if($('done-dialog').open||!e.isPrimary||e.button!==0||e.target.closest('select')||drag)return;
       drag={x:e.clientX,y:e.clientY,id:e.pointerId,card};
       card.setPointerCapture(e.pointerId);
     };

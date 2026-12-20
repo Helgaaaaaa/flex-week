@@ -89,6 +89,28 @@
         cognitive:levels.get(date)?.levels.cognitive??null,physical:levels.get(date)?.levels.physical??null};
     });
   }
+  function costs(facts,start,end,through){
+    const map=new Map(),seen=new Set();
+    for(const f of facts){
+      if(f.excluded||!iso(f.date)||f.date<start||f.date>=end||f.date>through||!f.activity||!(f.minutes>0)||f.key&&seen.has(f.key))continue;
+      if(!['cognitive','physical'].every(k=>[f.before?.[k],f.levels?.[k]].every(n=>val(n)&&n<=100)))continue;
+      if(f.key)seen.add(f.key);
+      const entry=map.get(f.activity)||{activity:f.activity,count:0,cognitive:0,physical:0};
+      entry.count++;
+      for(const k of ['cognitive','physical'])entry[k]+=Math.max(0,f.before[k]-f.levels[k]);
+      map.set(f.activity,entry);
+    }
+    return [...map.values()];
+  }
+  function breakdown(items){
+    const column=(k,title)=>{
+      const list=items.slice().sort((a,b)=>b[k]-a[k]);
+      return '<h4>'+title+'</h4>'+list.map(x=>'<div class="cost-row"><span>'+html(x.activity)+' · '+x.count+' зан.</span><b>'+Number(x[k].toFixed(1))+'</b><progress max="'+(list[0][k]||1)+'" value="'+x[k]+'"></progress></div>').join('');
+    };
+    return '<section class="pa-card cost-chart"><h3>На что уходят силы</h3>'+
+      (items.length?column('cognitive','Внимание')+column('physical','Физические силы')+'<small>Сумма потраченных баллов за период. Учитываем только снижение по отметкам до и после занятия.</small>':
+      '<p>Нажми «Готово» и отметь силы до и после дела. Тогда здесь появится сравнение.</p>')+'</section>';
+  }
   function render(mount,state){
     if(!mount||!state)return;
     const through=state.demo&&iso(state.from?.date)?state.from.date:today();
@@ -166,9 +188,9 @@
     const entries=picked.data?.entries.map(f=>'<li><span>'+html(ui.example?'Учебное занятие':state.tasks?.find(t=>t.id===f.taskId)?.title??'Задача')+'</span><b>'+minuteText(f.minutes)+'</b></li>').join('');
     const calendar='<section class="pa-card"><h3>Календарь занятий</h3><div class="pa-heat">'+headings.map(w=>'<small>'+w+'</small>').join('')+'<i></i>'.repeat(pad)+heat+'</div><div class="pa-scale">Минуты <i class="zero"></i>0 <i class="low"></i>1–29 <i class="mid"></i>30–59 <i class="high"></i>60+</div><h4>'+fullFmt.format(utc(picked.date))+'</h4>'+(entries?'<ul>'+entries+'</ul>':'<small>Нет итогов занятий</small>')+'</section>';
     mount.classList.add('pa-history');
-    mount.innerHTML='<div class="pa-title"><h2>Аналитика</h2>'+sample+'</div><div class="pa-segments">'+btn('mode','week','Неделя',ui.mode!=='month')+btn('mode','month','Месяц',ui.mode==='month')+'</div>'+nav+hero+work+energy+calendar;
+    mount.innerHTML='<div class="pa-title"><h2>Аналитика</h2>'+sample+'</div><div class="pa-segments">'+btn('mode','week','Неделя',ui.mode!=='month')+btn('mode','month','Месяц',ui.mode==='month')+'</div>'+nav+hero+(ui.example?'':breakdown(costs(source,period.start,period.end,through)))+work+energy+calendar;
   }
-  const api={render,seriesFor,collect,periodDates,sampleFacts};
+  const api={render,costs,seriesFor,collect,periodDates,sampleFacts};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.PlanAnalytics=api;
 })(globalThis);

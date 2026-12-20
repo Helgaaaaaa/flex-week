@@ -84,6 +84,10 @@ const EnergyUI=(()=>{
       $('energy-why').hidden=false;
       $('energy-why').innerHTML=link;
     }
+    if(state.learnEnergy&&Object.keys(state.energyChoices||{}).length){
+      if(proposal?.forecast)PlannerTools.suggest($('energy-why'),proposal);
+      else if(!proposal)PlannerTools.suggest(panel,Engine.plan({...state,reviewOnly:true}));
+    }
     for(const b of document.querySelectorAll('.energy-link'))b.onclick=()=>{
       tab('analytics',false);$('energy-tips').scrollIntoView({block:'start'});
     };

@@ -55,14 +55,27 @@ globalThis.DayRail=(()=>{
       el.setAttribute('aria-label',s.title+' '+rangeText(s));
       return el;
     });
-    note.textContent=preview?'Это предложение. Для правки открой текущий план.':all.some(movable)?'Тяни дело по шкале. Брось на другое, чтобы поменять местами.':'';
+    const handles=['left','right'].map((side,i)=>{
+      const h=document.createElement('button');
+      h.type='button';h.hidden=true;h.className='rail-handle '+side;
+      h.setAttribute('aria-label',i?'Изменить конец':'Изменить начало');
+      h.textContent=i?'Ⅱ ›':'‹ Ⅱ';line.append(h);
+      h.onkeydown=e=>{
+        if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+        e.preventDefault();
+        const r=(draft||all)[selected],n=e.key==='ArrowRight'?5:-5;
+        arrange(r.start+(i?0:n),r.end+(i?n:0));
+      };
+      return h;
+    });
+    note.textContent=preview?'Это предложение. Для правки открой текущий план.':all.some(movable)?'Нажми на дело, чтобы изменить длительность. Тяни за середину для переноса.':'';
     const barriers=[...info.rest,...info.fixed,...all.filter(s=>!movable(s))];
     let selected=-1,draft=null,drag=null;
     const changed=(a,b)=>a.start!==b.start||a.end!==b.end;
     function reset(){
       box.classList.remove('editing');draft=null;all.forEach((s,i)=>position(nodes[i],s));
       controls.hidden=true;nodes.forEach(n=>n.classList.remove('picked'));
-      selected=-1;
+      handles.forEach(h=>h.hidden=true);selected=-1;
     }
     function select(i){
       if(selected===i)return;
@@ -73,6 +86,7 @@ globalThis.DayRail=(()=>{
       actions.className='slot-tools';
       actions.innerHTML='<button>Перенести</button><button class="cancel-link" data-cancel>Отменить</button>';
       for(const button of actions.children)button.dataset.slot=slotId(all[i]);
+      actions.prepend(PlannerTools.done(all[i]));
       controls.append(actions);
       controls.querySelector('[data-op=prev]').disabled=!i||!movable(all[i-1]);
       controls.querySelector('[data-op=next]').disabled=i===all.length-1||!movable(all[i+1]);
@@ -82,6 +96,12 @@ globalThis.DayRail=(()=>{
       draft=rows;
       const r=(rows||all)[selected];
       (rows||all).forEach((s,i)=>position(nodes[i],s));
+      handles.forEach((h,i)=>{
+        h.hidden=false;
+        const x=pct((i?r.end:r.start)-base);
+        h.style.left=i?'min('+x+', calc(100% - 34px))':'max(0px, calc('+x+' - 34px))';
+        h.title=(i?'Конец ':'Начало ')+fmt(i?r.end:r.start);
+      });
       controls.querySelector('strong').textContent=r.title+' · '+rangeText(r)+' · '+(r.end-r.start)+' мин';
       const dirty=rows&&rows.some((s,i)=>changed(s,all[i]));
       controls.querySelector('[data-op=save]').disabled=!dirty;
@@ -166,12 +186,15 @@ globalThis.DayRail=(()=>{
       const shift=op==='forward'?5:op==='back'?-5:0;
       arrange(r.start+shift,r.end+shift+(op==='long'?5:op==='short'?-5:0));
     };
-    nodes.forEach((el,i)=>{
-      el.onclick=()=>select(i);
+    [...nodes,...handles].forEach((el,index)=>{
+      const handle=index>=nodes.length;
+      let i=index;
+      if(!handle)el.onclick=()=>select(i);
       el.onpointerdown=e=>{
         if(!e.isPrimary||e.button!==0)return;
         const rect=el.getBoundingClientRect(),edge=Math.min(rect.width*.23,13);
-        const mode=e.clientX<rect.left+edge?'left':e.clientX>rect.right-edge?'right':'move';
+        if(handle)i=selected;
+        const mode=handle?(el===handles[0]?'left':'right'):e.clientX<rect.left+edge?'left':e.clientX>rect.right-edge?'right':'move';
         select(i);
         drag={mode,x:e.clientX,s:{...(draft||all)[i]},rect:line.getBoundingClientRect()};
         el.setPointerCapture(e.pointerId);
@@ -183,7 +206,7 @@ globalThis.DayRail=(()=>{
         if(e.clientX>bounds.right-12)scroll.scrollLeft+=12;
         else if(e.clientX<bounds.left+12)scroll.scrollLeft-=12;
         const rect=line.getBoundingClientRect(),dx=e.clientX-x+drag.rect.left-rect.left;
-        if(Math.abs(dx)<3){if(draft)draw(null,'Тяни края, чтобы изменить длительность.');return;}
+        if(Math.abs(dx)<3&&!drag.moved)return;drag.moved=true;
         const shift=Math.round(dx/rect.width*(end-base)/5)*5;
         const at=base+(e.clientX-rect.left)/rect.width*(end-base);
         const swap=mode==='move'?all.findIndex((b,j)=>i!==j&&at>=b.start&&at<b.end):-1;
