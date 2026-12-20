@@ -25,6 +25,11 @@ h1 span{display:block;color:#2d7765;margin-top:4px}
 .lead{max-width:37ch;margin:22px 0 25px;color:#49635b;font-size:clamp(16px,1.45vw,19px);line-height:1.55;text-wrap:pretty}
 .cta{display:inline-flex;align-items:center;gap:25px;min-height:53px;padding:12px 19px 13px 21px;border-radius:13px;background:#143d34;color:white;text-decoration:none;font-weight:650}
 .cta:hover{background:#216051}.cta span{font-size:20px;line-height:1}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.download{display:inline-flex;align-items:center;gap:8px;min-height:53px;padding:12px 14px;border:1px solid #aacdc0;border-radius:13px;background:#edf7f1;color:#19483c;text-decoration:none;font-weight:650}
+.download:hover{background:#dcefe5}.download span{font-size:19px;line-height:1}
+@media(max-width:550px){.actions .cta,.download{font-size:14px;min-height:48px;gap:8px;padding:10px 12px}}
+@media(max-width:365px){.actions{display:grid;grid-template-columns:1fr}.actions a{justify-content:space-between}}
 a:focus-visible{outline:2px solid #287b68;outline-offset:4px}
 .visual{isolation:isolate;position:relative;min-width:0;padding:16px 3.6% 14px;min-height:clamp(430px,44vw,570px);display:grid;align-content:center}
 .visual::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:32px;background:radial-gradient(ellipse at 9% 9%,#d1eaf6 0%,transparent 53%),radial-gradient(ellipse at 85% 72%,#c2e9da 0%,transparent 65%),linear-gradient(145deg,#e1f1f1,#deefe8);border:1px solid #e3efea}
@@ -69,7 +74,10 @@ h1{font-size:clamp(41px,8.5vw,63px);text-wrap:initial}
 <p class="kicker">Гибкий планировщик для учёбы и работы</p>
 <h1>Планируй по силам.<span>Не только по часам.</span></h1>
 <p class="lead">Отмечай концентрацию и запас сил. «Планы?» предложит, что перенести, если меняется нагрузка или появляется срочное дело.</p>
+<div class="actions">
 <a class="cta" href="app.html?demo=1">Попробовать перенос <span aria-hidden="true">→</span></a>
+<a class="download" href="https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.3-android-preview/Plans-Android-1.4.3.apk" title="Тестовая версия 1.4.3, APK">Скачать для Android <span aria-hidden="true">↓</span></a>
+</div>
 </div>
 <section class="visual" id="screens-title" aria-label="Пример переноса в приложении">
 <div class="previews">
