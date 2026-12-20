@@ -39,8 +39,35 @@ const TaskEditor=(()=>{
     due();
     if(exact)clock.focus();
   };
+  const duration=$('task-remaining'),units=[...$('duration-units').children];
+  let hours=false;
+  function minutes(){
+    const text=duration.value.trim().replace(',','.');
+    if(!/^\d+(?:\.\d+)?$/.test(text))return null;
+    const value=Number(text);
+    return hours?Math.round(value*60):Number.isInteger(value)?value:null;
+  }
+  function display(n){
+    duration.value=n==null?'':hours?String(Number((n/60).toFixed(4))).replace('.',','):String(n);
+  }
+  function paintUnits(){
+    for(const b of units)pressed(b,(b.value==='h')===hours);
+    duration.setAttribute('aria-label',hours?'Всего часов':'Всего минут');
+    duration.placeholder=hours?'Например, 1,5':'Своё время';
+    const n=minutes();
+    $('duration-hint').textContent=duration.value&&!(n>0)?(hours?'Введи часы, например 1,5':'Введи целое число минут'):hours&&n?('Это '+n+' мин'):'';
+  }
+  for(const b of units)b.onclick=()=>{
+    if((b.value==='h')===hours)return;
+    const n=minutes();
+    hours=b.value==='h';
+    if(n!=null)display(n);
+    else if(duration.value)duration.dispatchEvent(new Event('input',{bubbles:true}));
+    paintUnits();
+    duration.focus();duration.select();
+  };
   for(const btn of $('task-lengths').querySelectorAll('button'))btn.onclick=()=>{
-    put('task-remaining',btn.value);
+    display(Number(btn.value));
     autoLengths();
   };
   $('length-auto').onclick=()=>{split='auto';autoLengths();};
@@ -53,8 +80,8 @@ const TaskEditor=(()=>{
     };
   }
   function paint(){
-    for(const btn of $('task-lengths').querySelectorAll('button'))pressed(btn,btn.value===$('task-remaining').value);
-    $('task-lengths').classList.toggle('preset',!!$('task-lengths').querySelector('[aria-pressed=true]'));
+    for(const btn of $('task-lengths').querySelectorAll('button'))pressed(btn,Number(btn.value)===minutes());
+    paintUnits();
     pressed($('length-auto'),split==='auto');
     pressed($('length-full'),split==='full');
     for(const k of ['cognitive','physical']){
@@ -93,7 +120,8 @@ const TaskEditor=(()=>{
   };
   function init(){
     document.querySelectorAll('#task-more details').forEach(el=>el.open=false);
-    const n=numeric('task-remaining'),min=numeric('task-min'),max=numeric('task-max');
+    hours=false;
+    const n=minutes(),min=numeric('task-min'),max=numeric('task-max');
     split=(!min&&!max)||(min===Math.min(n,15)&&max===Math.min(n,60))?'auto':min===n&&max===n?'full':'custom';
     calendar=false;exact=!!clock.value;
     due();
@@ -107,10 +135,10 @@ const TaskEditor=(()=>{
     if(invalid||windowErrors.length)$('task-more').open=true;
   }
   function errorText(t,errs){
-    if(!Number.isInteger(t.remaining)||t.remaining<=0)return 'Укажи, сколько минут нужно на задачу.';
+    if(!Number.isInteger(t.remaining)||t.remaining<=0)return 'Укажи длительность задачи.';
     if(t.rate.cognitive==null||t.rate.physical==null)return 'Выбери нагрузку для задачи.';
     if(!t.min||!t.max||t.min>t.max||t.max>1440)return 'Проверь длительность одной части. От 1 до 1440 минут.';
     return errs.join(' ');
   }
-  return {init,paint,showErrors,errorText,mode:()=>split,custom:()=>{split='custom';}};
+  return {minutes,init,paint,showErrors,errorText,mode:()=>split,custom:()=>{split='custom';}};
 })();

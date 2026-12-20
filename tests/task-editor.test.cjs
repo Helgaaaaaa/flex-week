@@ -55,3 +55,27 @@ test('Отдельные настройки — за один раз, своё �
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
+test('Время задачи — часы, десятичная запятая, минуты и разбиение',async()=>{
+  const {browser,page,errors}=await startBrowser();
+  try{
+    page.setDefaultTimeout(5000);
+    await page.click('#add-urgent');
+    await page.fill('#task-title','Презентация');
+    const unit=value=>page.click('#duration-units [value='+value+']');
+    await unit('h');
+    await page.fill('#task-remaining','1,5');
+    await page.click('[data-load="10,4"]');
+    assert.match(await page.innerText('#duration-hint'),/90 мин/);
+    await page.locator('#split-list button').first().waitFor();
+    await unit('min');
+    assert.equal(await page.inputValue('#task-remaining'),'90');
+    await page.fill('#task-remaining','37');
+    await unit('h');await unit('min');
+    assert.equal(await page.inputValue('#task-remaining'),'37');
+    await unit('h');
+    await page.fill('#task-remaining','1.5');
+    await page.click('#activate-task');
+    assert.equal(await page.evaluate(()=>state.tasks.at(-1).remaining),90);
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+});

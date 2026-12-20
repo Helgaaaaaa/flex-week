@@ -6,8 +6,6 @@
 #task-form #split-list button{display:grid;gap:4px;width:100%;text-align:left;background:#e2eef8;border:1px solid #fff;color:#203e53;border-radius:15px;padding:10px 12px}
 #task-form #split-list button[aria-pressed=true]{background:#d2f3e7;border-color:#309379;color:#114e40}
 #split-list small{font-size:.78rem;color:inherit}
-#task-form #task-lengths button{font-size:.76rem}
-#task-form #task-lengths label{flex:1.35}
 .task-row{margin-top:12px;padding:14px;background:#ffffffba;border-radius:20px;border:1px solid #fff}
 .task-row b{flex:1;overflow-wrap:anywhere}
 .task-row p,.task-row small{font-size:.85rem;margin:4px 0;color:#345466}

@@ -12,9 +12,6 @@
 #task-form .task-choices>*{flex:1;background:#e1edf6;border:1px solid white;color:#1c394b;font-size:.82rem;padding:6px 2px;border-radius:13px;letter-spacing:-.02em}
 #task-form #task-days button:first-child{flex:1.35}
 #task-form #task-days button:last-child{flex:.75}
-#task-form #task-lengths label{display:flex;align-items:center;background:white;justify-content:center;height:38px;padding-right:6px;color:#365566;flex:1.2}
-#task-form #task-lengths #task-remaining{width:55%;height:34px;padding:0;border:none;text-align:center;appearance:textfield}
-#task-remaining::-webkit-inner-spin-button{appearance:none}
 #task-form [data-load]{background:#d8f4e9}
 #task-form [data-load="10,4"]{background:#d9ebff;flex:1.28}
 #task-form [data-load="4,12"]{background:#ffe5d9;flex:1.22}
@@ -42,9 +39,6 @@
 #task-form .task-actions button.primary{flex:1.6;font-size:.94rem}
 #task-form .task-flags input[type=checkbox]{width:21px;height:21px;min-height:0;flex:none;accent-color:#176957}
 #task-form .task-flags label{min-height:38px}
-#task-form #task-lengths label{position:relative}
-#task-form #task-lengths.preset label:not(:focus-within) :is(input,span){opacity:0}
-#task-form #task-lengths.preset label:not(:focus-within):after{content:"Своё";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #task-form #due-options:not([hidden]){padding:0 6px}
 #task-form #day-end{font-size:.87rem}
 #task-form #due-options.exact #due-exact{flex:none}
@@ -54,3 +48,11 @@
 #task-form details details{border-radius:0}
 #task-form #task-errors{margin:0}
 #task-form .task-actions button.primary{min-width:0}
+
+#duration-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;margin-top:7px}
+#task-form #task-remaining{width:100%;height:42px}
+#duration-units{display:flex;padding:3px;background:#dcebf1;border-radius:15px}
+#task-form #duration-units button{background:transparent;border:0;border-radius:12px;min-width:50px;min-height:36px;color:#234357}
+#task-form #duration-units button[aria-pressed=true]{background:#235461;color:#fff}
+#duration-hint{grid-column:1/-1;color:#30586c;margin-top:4px}
+#duration-hint:empty{display:none}

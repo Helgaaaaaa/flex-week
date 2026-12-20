@@ -11,7 +11,7 @@ const TaskFlow=(()=>{
   function queue(){
     clearTimeout(timer);
     panel.hidden=true;
-    const n=numeric('task-remaining');
+    const n=TaskEditor.minutes();
     if(!Number.isInteger(n)||n<30||n>10080)return;
     timer=setTimeout(preview,160);
   }
@@ -111,7 +111,7 @@ const TaskFlow=(()=>{
   $('task-form').addEventListener('click',e=>{
     if(e.target.closest('#length-auto,#length-full'))chosen=null;
     if(e.target.closest('#task-lengths button')&&chosen){chosen=null;$('length-auto').click();}
-    if(e.target.closest('button'))queue();
+    if(e.target.closest('button')&&!e.target.closest('#duration-units'))queue();
   });
   return {queue,reset,receipt,guided:()=>!!chosen,id:()=>previewId};
 })();

@@ -233,7 +233,7 @@ function editTask(t=null){
 function collectTask(status,id=TaskFlow.id()){
   const prev=taskBy(editing), date=$('task-due-date').value,time=minute($('task-due-time').value)??(date?1439:null), rawWindows=$('task-windows').value;
   const w=parts(rawWindows,true);
-  const value={id:prev?.id??id??uid(),guided:TaskFlow.guided(),title:$('task-title').value.trim(),goal:$('task-goal').value.trim(),status,remaining:numeric('task-remaining'),min:numeric('task-min'),max:numeric('task-max'),rate:levels(numeric('task-cognitive'),numeric('task-physical')),due:date||$('task-due-time').value?{date,time}:null,windows:w.ranges,rawWindows,movable:$('task-movable').checked,urgent:$('task-urgent').checked};
+  const value={id:prev?.id??id??uid(),guided:TaskFlow.guided(),title:$('task-title').value.trim(),goal:$('task-goal').value.trim(),status,remaining:TaskEditor.minutes(),min:numeric('task-min'),max:numeric('task-max'),rate:levels(numeric('task-cognitive'),numeric('task-physical')),due:date||$('task-due-time').value?{date,time}:null,windows:w.ranges,rawWindows,movable:$('task-movable').checked,urgent:$('task-urgent').checked};
   value.activity=$('activity').value.trim().toLowerCase()||EnergyUI.activity(value.rate)||value.title.toLowerCase();
   value.manualRate=$('task-form').dataset.manualRate==='true';
   return {value, windowErrors:w.errors};
@@ -521,7 +521,7 @@ function loadSummary(){
   for(const el of document.querySelectorAll('[data-load]'))el.setAttribute('aria-pressed',String(el.dataset.load===a+','+b));
 }
 function autoLengths(){
-  const n=numeric('task-remaining');
+  const n=TaskEditor.minutes();
   if(n>0&&TaskEditor.mode()!=='custom'){
     const full=TaskEditor.mode()==='full';
     put('task-min',full?n:Math.min(n,15));put('task-max',full?n:Math.min(n,60));
