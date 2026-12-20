@@ -101,6 +101,7 @@ test('AC-04: вчерашняя сессия без отметки, факт 20 
 test('Календарь: месяц при открытии, выбор дня, неделя и переход через Новый год', {timeout:60000},async()=>{
  const {browser,page,errors}=await startBrowser();
  try{
+  await page.click("#tab-calendar");
   const pick=key=>page.click('[data-vst-focus="'+key+'"]');
   assert.equal(await page.locator('.vst-month .vst-day:not(.adjacent)').count(),31);
   assert.equal(await page.locator('.vst-day[aria-pressed=true] .mark-fixed').count(),1);
@@ -119,6 +120,7 @@ test('Календарь: месяц при открытии, выбор дня,
 test('Два нажатия: перенос, возврат, снятие занятия и отмена задачи с восстановлением', {timeout:60000},async()=>{
  const {browser,page,errors}=await startBrowser();
  try{
+  await page.click("#tab-calendar");
   page.setDefaultTimeout(5000);
   const click=id=>page.click('#'+id);
   await page.click('.vst-event-task .vst-event-title');
@@ -127,10 +129,10 @@ test('Два нажатия: перенос, возврат, снятие зан
   assert.match(await page.innerText('#next-session'),/14.12/);
   await click('undo-session');
   assert.match(await page.innerText('#next-session'),/10.12/);
-  await click('change-next');await click('skip-session');
+  await click('tab-plan');await click('change-next');await click('skip-session');
   assert.match(await page.innerText('#rejected'),/Снято с плана/);
   await click('undo-session');
-  await click('change-next');await click('cancel-task');
+  await click('tab-plan');await click('change-next');await click('cancel-task');
   await page.reload();await click('suggest-plan');
   assert.match(await page.innerText('#proposal-list'),/0 из 0/);
   await click('tab-tasks');assert.match(await page.innerText('#tasks-list'),/Отменена/);

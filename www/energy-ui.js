@@ -5,7 +5,13 @@ const EnergyUI=(()=>{
   const activity=rate=>({'10,4':'умственная','4,12':'физическая','5,5':'лёгкая'})[rate?.cognitive+','+rate?.physical]||'';
   const isPersonal=()=>!!state.profile&&!state.demo;
   function refresh(message){
-    if(state.tasks.some(t=>t.status==='active'&&t.remaining>0)||proposal)propose(message);
+    if(state.tasks.some(t=>t.status==='active'&&t.remaining>0)||proposal){
+      advance();
+      const p=Engine.plan(state);
+      if(!proposal&&p.complete&&!p.warnings.length&&!changeList(p).length&&!p.days.some(d=>d.fixedConflicts.length)){
+        store();render();say('Состояние учтено. Расписание подходит.');
+      }else propose(message);
+    }
     else{store();render();say(message);}
   }
   function show(){

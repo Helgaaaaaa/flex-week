@@ -47,7 +47,7 @@ test('Первый вход: личный план, задача по шабло
  try{
   page.setDefaultTimeout(6000);
   const click=id=>page.click('#'+id);
-  await click('start-own');await click('allow-rhythm');
+  await click('start-own');await page.click('#setup-form details summary');await click('allow-rhythm');
   await page.click('#setup-form .primary');
   await page.fill('#task-title','Мой проект');await page.fill('#task-remaining','60');
   await page.click('[data-load="10,4"]');await click('activate-task');

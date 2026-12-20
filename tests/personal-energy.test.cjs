@@ -70,7 +70,7 @@ test('Личный план: самостоятельная отметка, по
  try{
   page.setDefaultTimeout(5000);
   const click=id=>page.click('#'+id);
-  await click('start-own');await click('allow-energy');await page.click('#setup-form .primary');
+  await click('start-own');await page.click('#setup-form details summary');await click('allow-energy');await page.click('#setup-form .primary');
   await click('close-task');await click('tab-plan');await click('log-energy');
   await page.selectOption('#moment','now');
   await page.selectOption('#moment','break');

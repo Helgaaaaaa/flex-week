@@ -81,7 +81,7 @@ const ResultUI=(()=>{
     for(const k of keys){
       const slide=bar(k),number=field(k);
       number.oninput=()=>paint(k);
-      slide.oninput=slide.onclick=()=>{number.value=slide.value;paint(k);};
+      slide.onpointerup=slide.oninput=slide.onclick=()=>{number.value=slide.value;paint(k);};
       slide.onkeydown=e=>{
         if(e.key==='Enter'||e.key===' '){e.preventDefault();number.value=slide.value;paint(k);}
       };

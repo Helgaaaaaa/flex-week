@@ -33,7 +33,7 @@ function browserPath(chromium, env=process.env) {
   }
 }
 
-async function startBrowser() {
+async function startBrowser(welcome=false) {
   let chromium;
   try { ({chromium}=require('playwright')); }
   catch { throw new Error('Для браузерных тестов нужен Playwright: npm install; npx playwright install chromium'); }
@@ -66,6 +66,7 @@ async function startBrowser() {
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
     await page.goto(origin+'/');
+    if(!welcome)await page.click('#welcome-demo');
     return {browser, context, page, unexpected, errors};
   } catch (e) {
     await browser.close();
@@ -81,17 +82,19 @@ async function hasText(locator, expected) {
 
 async function firstDemo(page, {title='Срочно: обновить расчёты', capture=async()=>{}}={}) {
   await page.locator('#tab-plan').waitFor();
+  await page.click('#tab-calendar');
   const calendar = page.locator('#calendar');
   const list=page.locator('.calendar-list');
   if(await list.count() && !(await list.getAttribute('open')!==null)) await list.locator('summary').click();
   const originally = await hasText(calendar, /10\.12[\s\S]*18:00–19:00 · Подготовить отчёт/);
   const originallyProtected = originally.split('\n').filter(line=>line.includes('Отдых'));
   await capture('План до изменений', 'В существующем плане задача A уже занимает окно в четверг.', '#calendar');
+  await page.click('#tab-plan');
   await page.locator('#add-urgent').click();
   await page.locator('#task-title').fill(title);
   await page.locator('#save-draft').click();
   await hasText(page.locator('#tasks-list'), /черновик/i);
-  await page.locator('#tab-plan').click();
+  await page.locator('#tab-calendar').click();
   assert.equal(await calendar.innerText(),originally,'Черновик не меняет принятый план');
   await page.locator('#tab-tasks').click();
   await capture('Сохранён черновик', 'Чтобы не потерять дело, достаточно названия. Расписание ещё не изменилось.', '#tasks-list');
@@ -106,12 +109,15 @@ async function firstDemo(page, {title='Срочно: обновить расчё
   await capture('Предложение переноса', 'Система размещает все 90 минут до пятницы и переносит задачу A на понедельник.', '#proposal-list');
   await page.locator('#reject-plan').click();
   await page.locator('#accept-plan').waitFor({state:'hidden'});
+  await page.click('#tab-calendar');
   assert.equal(await calendar.innerText(),originally,'Отказ сохраняет прежний календарь');
+  await page.click('#tab-plan');
   assert.ok((await hasText(page.locator('#rejected'), /предложение отклонено/i)).includes(title));
   await capture('План можно отклонить', 'После отказа старое расписание остаётся, срочная задача не исчезает.', '#suggest-plan');
   await page.locator('#suggest-plan').click();
   await page.locator('#accept-plan').click();
   await page.locator('#accept-plan').waitFor({state:'hidden'});
+  await page.click('#tab-calendar');
   const committed = await calendar.innerText();
   assert.match(committed,/14\.12[\s\S]*18:00–19:00 · Подготовить отчёт/);
   assert.equal(committed.split(title).length-1,2,'Новое обязательство состоит из двух сессий');
