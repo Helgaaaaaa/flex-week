@@ -1,27 +1,16 @@
 'use strict';
 (()=>{
   const dialog=$('voice'),input=$('transcript'),entry=$('voice-entry'),review=$('voice-review');
-  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  let active=null,localOnly=false,pendingItems=null;
+  let pendingItems=null;
   const placeholder=input.placeholder;
   const notice=text=>{$('voice-status').textContent=text;};
-  function idle(){
-    active=null;
-    $('voice-start').textContent='Начать диктовку';
-    input.readOnly=false;
-    $('voice-example').disabled=$('voice-parse').disabled=false;
-  }
-  function abort(){
-    const r=active;idle();
-    if(r)r.abort();
-  }
   function back(){
     review.hidden=true;entry.hidden=false;notice('');input.focus();
   }
-  async function open(chat=false){
+  function open(chat=false){
     pendingItems=null;input.placeholder=placeholder;$('voice-example').textContent='Пример';
     dialog.classList.toggle('chat-mode',chat===true);
-    $('voice-heading').textContent=chat===true?'Планы в чате':'Продиктовать дела';
+    $('voice-heading').textContent=chat===true?'Планы в чате':'Список дел';
     $('voice-message').hidden=true;
     $('voice-chat').hidden=chat!==true;
     $('voice-chat').textContent='Напиши, что хочешь сделать и сколько времени нужно. Можно сразу несколько дел.';
@@ -29,21 +18,8 @@
     if($('stale').open)return;
     $('voice-context').textContent=(state.demo?'Учебный пример · ':'Личный план · ')+dstr(state.from.date)+' — '+dstr(state.to);
     dialog.showModal();back();
-    $('voice-start').disabled=!Recognition;
-    localOnly=false;
-    $('voice-privacy').textContent=Recognition?
-      'По нажатию «Начать диктовку» браузер может отправить звук в службу распознавания. Приложение не сохраняет аудио.':
-      'Браузер не поддерживает распознавание речи. Используй диктовку клавиатуры или введи список вручную.';
-    if(Recognition?.available&&'processLocally' in Recognition.prototype){
-      try{
-        const result=await Recognition.available({langs:['ru-RU'],processLocally:true});
-        if(result==='available'&&dialog.open&&!active){
-          localOnly=true;$('voice-privacy').textContent='Русская речь распознаётся на устройстве. Аудио не сохраняется.';
-        }
-      }catch{/* The browser may not expose local language pack status. */}
-    }
   }
-  $('speak-plan').onclick=$('speak-editor').onclick=open;
+  $('list-editor').onclick=()=>open();
   $('chat-open').onclick=()=>open(true);
   input.onkeydown=e=>{
     if(dialog.classList.contains('chat-mode')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
@@ -51,8 +27,7 @@
     }
   };
   $('voice-close').onclick=()=>dialog.close();
-  dialog.onclose=()=>{abort();input.value='';$('voice-cards').replaceChildren();};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){abort();notice('Микрофон выключен. Проверь текст.');}});
+  dialog.onclose=()=>{input.value='';$('voice-cards').replaceChildren();};
   $('voice-example').onclick=()=>{
     if(pendingItems){
       pendingItems=null;input.value='';input.placeholder=placeholder;
@@ -61,38 +36,6 @@
     }
     input.value='Завтра подготовить отчёт на час, потом позвонить клиенту на 15 минут';
     notice('');
-  };
-  $('voice-start').onclick=()=>{
-    if(active){try{active.stop();}catch{abort();notice('Проверь распознанный текст.');}return;}
-    if(!Recognition)return;
-    try{
-      const r=active=new Recognition();
-      r.lang='ru-RU';r.continuous=true;r.interimResults=true;
-      if(localOnly)r.processLocally=true;
-      const prefix=input.value.trim();
-      let error=false;
-      r.onresult=e=>{
-        if(active!==r)return;
-        const spoken=Array.from(e.results,x=>x[0].transcript.trim()).join(' ');
-        input.value=[prefix,spoken].filter(Boolean).join('\n');
-      };
-      r.onerror=e=>{
-        if(active!==r)return;
-        error=true;
-        const reason={'not-allowed':'Нет разрешения на микрофон.','audio-capture':'Микрофон недоступен.','no-speech':'Речь не распознана.',network:'Служба распознавания недоступна.'};
-        notice((reason[e.error]||'Диктовка прервалась.')+' Проверь текст или используй диктовку клавиатуры.');
-        idle();
-      };
-      r.onend=()=>{
-        if(active!==r)return;
-        idle();if(!error)notice(input.value.trim()?'Проверь текст и нажми «Разобрать список».':'Речь не распознана. Попробуй ещё раз.');
-      };
-      input.readOnly=true;
-      $('voice-example').disabled=$('voice-parse').disabled=true;
-      $('voice-start').textContent='Остановить';
-      notice('Слушаю… Нажми «Остановить», когда закончишь.');
-      r.start();
-    }catch{idle();notice('Не удалось запустить микрофон. Используй диктовку клавиатуры.');}
   };
   const periods={any:[0,1440],morning:[0,720],day:[720,1020],evening:[1020,1440]};
   function card(item){
@@ -114,7 +57,6 @@
   }
   $('voice-back').onclick=back;
   $('voice-parse').onclick=()=>{
-    if(active)return;
     if(input.value.length>1800){notice('Раздели длинную запись на части до 1800 символов.');return;}
     const chat=dialog.classList.contains('chat-mode');
     let items=Dictation.parse(input.value.replace(/^(?:я )?хочу\s+/iu,''),state.from.date)

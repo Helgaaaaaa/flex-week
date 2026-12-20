@@ -20,10 +20,9 @@ body .nav .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}
 #plan-section:not([hidden]) #waiting{order:-7;background:#fef2de}
 #plan-section:not([hidden]) #next-session{order:-6}
 #plan-section:not([hidden]) #energy-now{order:-5}
-#plan-section:not([hidden]) #speak-plan{order:-4}
 #plan-section:not([hidden]) #flow{order:1}
 .personal #plan-section #flow:has(#show-rhythm){display:none}
-#plan-section:has(#proposal:not([hidden])) :is(#speak-plan,#energy-now){display:none}
+#plan-section:has(#proposal:not([hidden])) #energy-now{display:none}
 #plan-section #range{font-size:.83rem;margin:3px 0}
 #plan-section #plan-heading{margin:0}
 #plan-section #add-urgent{font-size:.85rem;padding:10px 12px}
@@ -56,7 +55,6 @@ body .nav .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:370px){.daily-tools b{font-size:.83rem}.daily-tools button{padding:6px}.nav button span:last-child{font-size:.66rem}}
 body.personal #plan-section:has(#proposal[hidden]) .plan-card #next-session{order:-6}
 body.personal #plan-section:has(#proposal[hidden]) .plan-card #energy-now{order:-5}
-body.personal #plan-section:has(#proposal[hidden]) .plan-card #speak-plan{order:-4}
 #begin #before-1{accent-color:#147d78}
 #checkin #check-physical+input[type=range]{accent-color:#147d78}
 #timer-host:not(:empty)~#suggest-plan{display:none}
@@ -66,7 +64,7 @@ body.personal #plan-section:has(#proposal[hidden]) .plan-card #speak-plan{order:
 #plan-section:has(#proposal[hidden]) .plan-card #waiting{order:-7}
 #plan-section:has(#proposal[hidden]) .plan-card #flow{order:1}
 #plan-section:has(#proposal[hidden]) .plan-card #timer-host{order:-9}
-#plan-section:has(#timer-host:not(:empty)) .plan-card :is(#speak-plan,#energy-now){display:none}
+#plan-section:has(#timer-host:not(:empty)) .plan-card #energy-now{display:none}
 #tab-settings:focus-visible,#tab-facts:focus-visible{outline:2px solid #185364}
 #task-sample{white-space:nowrap}
 .daily-review .day-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}

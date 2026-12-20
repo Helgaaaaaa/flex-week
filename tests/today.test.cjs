@@ -71,6 +71,7 @@ test('Личная рекомендация открывает предложе�
       store();
     });
     await page.reload();
+    if(await page.isVisible('#reminder-toast'))await page.tap('#reminder-toast button:last-child');
     await page.tap('#daily-insight');
     assert.match(await page.innerText('#rhythm'),/Утро.*100%/);
     const old=await page.evaluate(()=>state.sessions);

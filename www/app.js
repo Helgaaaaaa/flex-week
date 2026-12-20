@@ -86,7 +86,7 @@ function renderNext(){
     '<p>'+esc(task.goal||'Осталось по задаче '+task.remaining+' мин')+' · Всего в работе '+total+' мин</p>'+
     '<div class="row"><button id="record-next">Записать итог →</button>'+
     (point(next.date,next.start)>=cutoff()?'<button id="change-next" data-slot="'+esc(slotId(next))+'">Перенести</button><button class="cancel-link" data-cancel data-slot="'+esc(slotId(next))+'">Отменить</button>':'')+'</div>':
-    '<strong>Нет запланированных занятий</strong><p>'+(total?'Осталось распределить '+total+' мин. Проверь условия дня.':'Добавь дело голосом или кнопкой «Добавить задачу».')+'</p>';
+    '<strong>Нет запланированных занятий</strong><p>'+(total?'Осталось распределить '+total+' мин. Проверь условия дня.':'Напиши список дел или нажми «Добавить задачу».')+'</p>';
   if(next&&state.profile&&point(next.date,next.end)>point(isoToday(),new Date().getHours()*60+new Date().getMinutes()))$('record-next').hidden=true;
   if(next)$('record-next').onclick=()=>{
     tab('facts');put('fact-session',slotId(next));$('fact-session').onchange();
@@ -218,7 +218,7 @@ function editTask(t=null){
   put('activity',t?.activity);
   $('activity-list').replaceChildren(...[...new Set(state.tasks.map(x=>x.activity).filter(Boolean))].map(x=>new Option(x,x)));
   $('task-form').dataset.manualRate=String(t?.manualRate??(!!t&&!t.activity));
-  $('speak-editor').hidden=!!t;
+  $('list-editor').hidden=!!t;
   editing=t?.id??null;tab('tasks');say('');$('task-more').open=false;$('task-form').hidden=false;
   $('editor-title').textContent=t?'Параметры задачи':'Новая задача';
   put('task-title',t?.title);put('task-goal',t?.goal);put('task-remaining',t?.remaining);put('task-due-date',t?.due?.date);
@@ -477,7 +477,6 @@ function renderFlow(){
   const rhythm=Engine.rhythm(state);
   $('review-plan').hidden=!proposal;
   $('plan-heading').textContent=proposal?'Проверь изменения':personal?'Мой план':'Учебный план';
-  $('speak-plan').hidden=false;
   const add=$('add-urgent');
   $('plan-heading').parentElement.parentElement.append(add);
   add.hidden=!!proposal;

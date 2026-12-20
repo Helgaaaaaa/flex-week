@@ -28,7 +28,7 @@
 #plan-section #chat-open{background:#e4efff;color:#194170;border:1px solid white}
 #voice-chat{padding:12px;border-radius:18px;background:#d5f5e8;white-space:pre-line;overflow-wrap:anywhere}
 #voice-message{padding:10px;background:#ddeafb;border-radius:18px;margin-left:16%;overflow-wrap:anywhere}
-#voice.chat-mode #voice-entry>p,#voice.chat-mode #voice-entry>small,#voice.chat-mode #voice-start{display:none}
+#voice.chat-mode #voice-entry>p,#voice.chat-mode #voice-entry>small{display:none}
 #voice.chat-mode #voice-entry #voice-chat{display:block}
 #proposal-list .fix-card{padding:12px;background:#fff0db;border-radius:16px;margin:8px 0}
 .fix-card p{margin:4px 0;font-size:.9rem}
