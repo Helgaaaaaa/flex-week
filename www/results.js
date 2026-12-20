@@ -14,6 +14,10 @@ const ResultUI=(()=>{
       $('drop-guide').textContent=val==null?'Перетащи карточку или нажми':
         val>Number(field(k).max)?'Это больше остатка задачи':
         'После сохранения останется '+Math.max(0,Number(field(k).max)-val)+' мин';
+      const finish=$('finish-task');
+      $('finish-line').hidden=val==null||val<=0||val>=Number(field(k).max);
+      if($('finish-line').hidden)finish.checked=false;
+      if(finish.checked||val===Number(field(k).max))$('drop-guide').textContent='Задача будет завершена';
       const active=val==null?'':val===0?'skip':val>=limit?'full':'part';
       zones().forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.zone===active)));
     }
@@ -25,6 +29,7 @@ const ResultUI=(()=>{
   }
   function reset(s){
     finish();
+    $('finish-task').checked=false;$('finish-line').hidden=true;
     $('result-more').open=false;
     $('exclude-fact').checked=false;
     $('fact-error').textContent='';
@@ -89,6 +94,7 @@ const ResultUI=(()=>{
     $('fact-section').addEventListener('invalid',e=>{
       const details=e.target.closest('details');if(details)details.open=true;
     },true);
+    $('finish-task').onchange=()=>paint('minutes');
     zones().forEach(b=>b.onclick=()=>choose(b.dataset.zone));
     $('result-grip').onclick=()=>zones().find(b=>!b.disabled)?.focus();
     card.onpointerdown=e=>{

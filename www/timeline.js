@@ -38,7 +38,8 @@
     const day=state.days.find(d=>d.date===date);
     const task=sessions.filter(s=>s.date===date&&valid(s)).map(s=>({...s,kind:'task',title:state.tasks.find(t=>t.id===s.taskId)?.title??'Задача'}));
     const fixed=(day?.fixed??[]).filter(valid).map(s=>({...s,kind:'fixed',title:s.title||'Фиксированное событие'}));
-    const rest=(day?.rest??[]).filter(valid).map(s=>({...s,kind:'rest',title:'Защищённый отдых'}));
+    const meals=(day?.meals||[]).map(s=>({...s,kind:'meal'}));
+    const rest=[...cut(day?.rest||[],meals).map(s=>({...s,kind:'rest',title:'Отдых'})),...meals];
     const reserve=(day?.reserve??[]).filter(valid).map(s=>({...s,kind:'reserve',title:'Резерв гибкости'}));
     const windows=merge(day?.windows??[]);
     const working=cut(windows,rest);
@@ -100,18 +101,18 @@
     });
     return e;
   }
-  function makeDetail(info,date,canEdit){
+  function makeDetail(info,date,canEdit,preview){
     const e=node('div','vst-detail');e.append(node('h3','vst-day-title',short(date)));
-    if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет. Период можно изменить в разделе «Мой день».'));return e;}
+    if(!info.day&&!info.task.length){e.append(node('p','vst-empty','На этот день условий и задач пока нет. Период можно изменить в настройках.'));return e;}
     if(info.conflict)e.append(node('p','vst-warning','Есть пересечение блоков или задача вне рабочего окна.'));
     const metrics=node('div','vst-numbers');
     const data=info.total>0?[['Занято',duration(info.busy),'busy'],['Свободно',duration(info.available),'open'],...(info.held?[['В резерве',duration(info.held),'held']]:[])]:[];
     for(const [label,value,cls] of data){const box=node('div','vst-number vst-number-'+cls);box.append(node('b','',value),node('span','',label));metrics.append(box);}
     if(data.length)e.append(metrics);else e.append(node('p','vst-empty','Нет заданных рабочих окон.'));
-    const chart=timeline(info);if(chart)e.append(chart);
+    const chart=globalThis.DayRail?.build(info,date,canEdit,preview)||timeline(info);if(chart)e.append(chart);
     const legend=node('ul','vst-legend');
     for(const [kind,label] of Object.entries(TYPE)){const li=node('li');li.append(node('i','vst-dot vst-dot-'+kind),node('span','',label));legend.append(li);}
-    if(chart)e.append(legend);
+    if(chart&&!globalThis.DayRail)e.append(legend);
     const blocks=[...info.task,...info.fixed,...info.rest,...info.reserved.map(r=>({...r,kind:'reserve',title:'Свободный резерв'})),...info.open.map(r=>({...r,kind:'free',title:'Свободное окно'}))]
       .sort((a,b)=>a.start-b.start||a.end-b.end);
     if(blocks.length){
@@ -119,10 +120,10 @@
       for(const b of blocks){const li=node('li','vst-event vst-event-'+b.kind);
         li.append(node('div','vst-event-time',clock(b.start)+'–'+clock(b.end)),node('span','vst-event-title',b.title));
         if(b.kind==='task'&&canEdit(b)){
-          const action=makeButton('session-'+b.start,'Изменить занятие: '+b.title,'session-action','•••');
+          const action=makeButton('session-'+b.start,'Изменить занятие: '+b.title,'session-action','Перенести');
           action.dataset.slot=[b.taskId,b.date,b.start,b.end].join('/');
-          li.append(action);li.classList.add('editable');
-          li.onclick=e=>{if(!action.contains(e.target))action.click();};
+          action.hidden=true;li.append(action);li.classList.add('editable');
+          li.onclick=e=>{if(e.target!==action)action.click();};
         }
         track.append(li);
       }
@@ -201,7 +202,7 @@
     }
     week.append(grid,legend,back);
     wrap.append(week,makeDetail(dayInfo(state,pos.date,use),pos.date,b=>!pos.preview&&
-      (b.date>state.from.date||(b.date===state.from.date&&b.start>=state.from.time))));container.replaceChildren(wrap);
+      (b.date>state.from.date||(b.date===state.from.date&&b.start>=state.from.time)),pos.preview));container.replaceChildren(wrap);
   }
   function select(container,date){
     const pos=memory.get(container);

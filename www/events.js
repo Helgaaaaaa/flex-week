@@ -37,6 +37,7 @@ globalThis.EventUI=(()=>{
     }
     if(min)mark({start:0,end:min},'Прошедшее время');
     day?.fixed.forEach(f=>mark(f,f.title));
+    (day?.meals||[]).forEach(m=>mark(m,m.title));
     day?.rest.forEach(r=>mark(r,'Отдых'));
     state.sessions.filter(s=>s.date===date.value).forEach(s=>mark(s,taskBy(s.taskId)?.title||'Задача'));
     block.hidden=!ok;

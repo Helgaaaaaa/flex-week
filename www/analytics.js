@@ -142,20 +142,20 @@
     const nav='<div class="pa-period"><button data-pa-action="navigate" data-pa-value="-1" aria-label="Назад">‹</button>'+range+'<button data-pa-action="navigate" data-pa-value="1" aria-label="Вперёд" '+(end?'disabled':'')+'>›</button></div>';
     const ring='<svg viewBox="0 0 108 108" class="pa-ring" aria-hidden="true"><circle cx="54" cy="54" r="46" stroke="#ffffff94"/><circle cx="54" cy="54" r="46" stroke="#087666" stroke-linecap="round" transform="rotate(-90 54 54)" pathLength="100" stroke-dasharray="'+Math.min(100,percent||0)+' 100"/></svg>';
     const booked=rows.reduce((sum,r)=>sum+(r.schedule||0),0);
-    const hero=(!recorded.length&&booked)?'<div class="pa-summary"><div>В расписании<strong>'+mins(booked)+'</strong><small>Пока без итогов</small></div></div>':'<div class="pa-summary"><div><span>Время занятий</span><strong>'+(recorded.length?mins(total):'—')+'</strong><small>'+(planned?(matched===total?'План · '+mins(planned):mins(matched)+' из '+mins(planned)):recorded.length?'Нет плана для сравнения':'Пока нет итогов')+'</small></div><div class="pa-score">'+ring+'<b>'+(percent==null?'—':percent+'%')+'</b><small>от плана</small></div></div>';
+    const hero=(!recorded.length&&booked)?'<div class="pa-summary"><div>В расписании<strong>'+mins(booked)+'</strong><small>Пока нет отметок</small></div></div>':'<div class="pa-summary"><div><span>Сколько сделано</span><strong>'+(recorded.length?mins(total):'—')+'</strong><small>'+(planned?(matched===total?'План · '+mins(planned):mins(matched)+' из '+mins(planned)):recorded.length?'Нет плана для сравнения':'Пока нет итогов')+'</small></div><div class="pa-score">'+ring+'<b>'+(percent==null?'—':percent+'%')+'</b><small>от плана</small></div></div>';
     const hasEnergy=rows.some(r=>r.cognitive!=null||r.physical!=null);
     const scheduled=!recorded.length&&rows.some(r=>r.schedule!=null);
     const chartRows=scheduled?rows.map(r=>({...r,plan:r.schedule})):rows;
-    const show=v=>v??'—';
+    const show=v=>v==null?'—':Math.round(v);
     const label=dateFmt.format(utc(picked.date));
     const key=(a,b)=>'<div class="pa-key"><span>'+a+'</span><span>'+b+'</span></div>';
     const graph=(energy)=>'<div class="pa-wrap">'+plot(chartRows,ui.selected,energy)+'</div>';
     const minuteText=v=>v==null?'—':mins(v);
-    const work='<section class="pa-card"><h3>'+(scheduled?'В расписании':'Время по дням')+'</h3>'+
+    const work='<section class="pa-card"><h3>'+(scheduled?'В расписании':'Сколько минут ушло')+'</h3>'+
       (recorded.length||scheduled?key('План','Факт')+graph(false)+'<div class="pa-read"><b>'+label+'</b><span>План '+minuteText(scheduled?picked.schedule:picked.plan)+'</span><span>Факт '+minuteText(picked.actual)+'</span></div>':'<p>За этот период нет итогов занятий.</p>')+
-      (recorded.length?'<small>План только для отмеченных занятий</small>':btn('add','','Отметить занятие'))+'</section>';
-    const energy='<section class="pa-card pa-energy"><h3>Состояние по дням</h3>'+
-      (hasEnergy?key('Концентрация','Силы')+graph(true)+'<div class="pa-read"><b>'+label+'</b><span>Фокус '+show(picked.cognitive)+'</span><span>Силы '+show(picked.physical)+'</span></div><small>Последние оценки за день · шкала от 0 до 100</small>':'<p>Оцени силы и концентрацию после занятия, чтобы увидеть динамику.</p>')+'</section>';
+      (recorded.length?'<small>Сравниваем только занятия с итогом.</small>':btn('add','','Отметить занятие'))+'</section>';
+    const energy='<section class="pa-card pa-energy"><h3>Как менялись силы</h3>'+
+      (hasEnergy?key('Концентрация','Силы')+graph(true)+'<div class="pa-read"><b>'+label+'</b><span>Внимание '+show(picked.cognitive)+'</span><span>Силы '+show(picked.physical)+'</span></div><small>Чем выше точка, тем больше сил. Берём последнюю оценку дня.</small>':'<p>Оцени силы и концентрацию после занятия, чтобы увидеть динамику.</p>')+'</section>';
     const offset=(utc(period.start).getUTCDay()+6)%7;
     const pad=ui.mode==='recent'?0:offset;
     const headings=ui.mode==='recent'?week.slice(offset).concat(week.slice(0,offset)):week;

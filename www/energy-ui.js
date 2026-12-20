@@ -1,7 +1,7 @@
 const EnergyUI=(()=>{
   'use strict';
   const names={morning:'Начало дня',evening:'Конец дня',now:'В течение дня',walk:'Прогулка',break:'Отдых'};
-  const label=(p,signed=false)=>['cognitive','physical'].map(k=>p?.[k]==null?'?':(signed&&p[k]>0?'+':'')+p[k]).join(' / ');
+  const label=(p,signed=false)=>['cognitive','physical'].map(k=>p?.[k]==null?'?':(signed&&p[k]>0?'+':'')+Math.round(p[k])).join(' / ');
   const activity=rate=>({'10,4':'умственная','4,12':'физическая','5,5':'лёгкая'})[rate?.cognitive+','+rate?.physical]||'';
   const isPersonal=()=>!!state.profile&&!state.demo;
   function refresh(message){
@@ -80,13 +80,18 @@ const EnergyUI=(()=>{
     }
   }
   function explain(p){
-    return '<p>Концентрация / физические силы. Оценки по шкале 0–100.</p>'+
-      p.adjustments.map(a=>'<p><b>'+esc(a.title)+'</b> · расход за час '+label(a.base)+' → '+label(a.rate)+'</p>').join('')+
-      '<p>Запас в начале дня → после всех занятий. Для сегодняшнего дня берём текущую оценку.</p>'+
-      '<div class="energy-table forecast">'+p.forecast.slice(0,7).map(f=>{
-        const remaining=p.days.find(d=>d.date===f.date)?.remaining;
-        return '<div><time>'+dstr(f.date)+'</time><b>'+label(f.levels)+' → '+label(remaining)+'</b><small>'+esc(f.source)+'</small></div>';
-      }).join('')+'</div>';
+    const show=(name,a,b)=>{
+      const word=b==null?'нет оценки':b<25?'мало':b<70?'средне':'много';
+      return '<span>'+name+'<b>'+word+'</b>'+(b==null?'':'<progress max="100" value="'+Math.max(0,Math.round(b))+'"></progress>')+
+        '<small>'+(a==null?'—':Math.round(a))+' → '+(b==null?'—':Math.round(b))+' из 100</small></span>';
+    };
+    return '<p>Слева от стрелки — сколько сил в начале. Справа — сколько может остаться.</p>'+
+      '<small>100 — полный запас. '+esc(state.profile?.energy??55)+' — твой обычный уровень из настроек. Сегодня учитываем свежую отметку.</small>'+
+      '<div class="energy-week">'+p.forecast.slice(0,7).map(f=>{
+        const left=p.days.find(d=>d.date===f.date)?.remaining;
+        return '<div><strong>'+dstr(f.date)+'</strong>'+show('Внимание',f.levels.cognitive,left?.cognitive)+show('Силы',f.levels.physical,left?.physical)+'</div>';
+      }).join('')+'</div>'+
+      (p.adjustments.length?'<details><summary>Какие дела требуют больше или меньше сил</summary>'+p.adjustments.map(a=>'<p>'+esc(a.title)+' · за час '+label(a.base)+' → '+label(a.rate)+'</p>').join('')+'</details>':'');
   }
   function report(){
     const target=$('energy-report');
@@ -107,17 +112,17 @@ const EnergyUI=(()=>{
     m.weekly.forEach((g,i)=>{if(g.value)rows.push([['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][i]+' утром',g,3]);});
     const fatigue=m.fatigue?(m.fatigue.cognitive||m.fatigue.physical?
       'Три утра подряд запас ниже обычного. Снижение по шкалам: '+label(m.fatigue)+'. Прогноз учитывает спад на ближайшие дни.':
-      'За последние три утра устойчивого снижения не видно.'):'Для оценки спада нужны пять прежних утренних отметок и три недавних утра подряд.';
+      'За последние три утра устойчивого снижения не видно.'):'Чтобы заметить усталость, нужны утренние отметки.';
     const log=(state.observations||[]).map((o,i)=>({o,i})).reverse();
     const facts=(state.facts||[]).map((f,i)=>({f,i})).filter(x=>x.f.before).reverse();
-    target.innerHTML='<h2>Запас сил</h2><p>Сначала концентрация, затем физические силы. Чем больше баллов, тем больше ресурса.</p>'+
+    target.innerHTML='<h2>Запас сил</h2><p>Первая оценка — внимание. Вторая — силы.</p>'+
       '<div class="row"><button id="energy-add">Новая отметка</button></div>'+
-      '<label class="check"><input type="checkbox" id="learn-energy" '+(m.enabled?'checked':'')+'> Учитывать прогноз и расход при планировании</label>'+
-      '<h3>Личные оценки за 90 дней</h3><div class="energy-table">'+rows.map(([title,g,min])=>
+      '<label class="check"><input type="checkbox" id="learn-energy" '+(m.enabled?'checked':'')+'> Учитывать усталость в плане</label>'+
+      '<h3>Чему научился планировщик</h3><div class="energy-table">'+rows.map(([title,g,min])=>
         '<div><span>'+esc(title)+'</span><b>'+(g?.value?label(g.value,['За ночь','Отдых · 30 мин','Прогулка · 30 мин'].includes(title)):'—')+'</b><small>'+(g?.days||0)+(g?.value?' дн.':' из '+min+' дн.')+'</small></div>').join('')+'</div>'+
-      '<p>'+fatigue+'</p><p>В «Итогах» добавляй оценки до и после работы. Для восстановления отмечай начало и конец дня, а также перерывы.</p>'+
+      '<p>'+fatigue+'</p><p>Отмечай силы до и после дела.</p>'+
       '<h3>'+(m.enabled?'Прогноз на неделю':'Предварительный прогноз')+'</h3>'+explain(preview)+
-      '<details><summary>Как работает расчёт</summary><p>Для сравнения берём медиану по разным дням. Расход считается по фактической длительности, восстановление — по разнице оценок. Дни без записей пропускаем. Ручные настройки важнее прогноза. Возможный эффект перерыва не прибавляем заранее.</p><p>Это оценка по твоим записям. Менять настройки и исключать нетипичные наблюдения можно в любое время.</p></details>'+
+      '<details><summary>Как работает расчёт</summary><p>Смотрим, сколько сил обычно уходит на дело. Дни без отметок пропускаем. Твои настройки важнее прогноза.</p><p>Это оценка по твоим записям. Менять настройки и исключать нетипичные наблюдения можно в любое время.</p></details>'+
       '<details><summary>Мои наблюдения · '+(log.length+facts.length)+'</summary>'+
       log.map(({o,i})=>'<p>'+esc(o.date)+' · '+names[o.kind]+' · '+(o.before?label(o.before)+' → ':'')+label(o.after)+' <button data-observation="'+i+'">'+(o.excluded?'Учитывать':'Исключить')+'</button></p>').join('')+
       facts.map(({f,i})=>'<p>'+esc(f.date)+' · '+esc(f.activity)+' · '+label(f.before)+' → '+label(f.levels)+' <button data-learning-fact="'+i+'">'+(f.excluded?'Учитывать':'Исключить')+'</button></p>').join('')+'</details>';

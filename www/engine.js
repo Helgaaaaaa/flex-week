@@ -109,7 +109,7 @@
       for(const day of state.days.filter(d=>d.date>=from.date&&d.date<=to).slice().sort((a,b)=>a.date.localeCompare(b.date))) {
         const issues=[];
         const range={start:day.date===from.date?from.time:0,end:1440};
-        const rawWins=day.windows || [],rawRest=day.rest || [],rawFixed=day.fixed || [],rawReserve=day.reserve || [];
+        const rawWins=day.windows || [],rawRest=[...(day.rest||[]),...(day.meals||[])],rawFixed=day.fixed || [],rawReserve=day.reserve || [];
         if([...rawWins,...rawRest,...rawFixed,...rawReserve].some(x=>!validInterval(x))) issues.push('Некорректный диапазон времени: требуется начало раньше конца.');
         const windows=intersections(rawWins.filter(validInterval),[range]);
         const rest=intersections(rawRest.filter(validInterval),[range]);

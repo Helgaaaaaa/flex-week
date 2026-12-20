@@ -19,6 +19,13 @@ const Today=(()=>{
       const target=$('next-session'),s=active();
       target.hidden=false;
       target.innerHTML='<div class="next-meta">Сейчас · '+rangeText(s)+'</div><strong>'+esc(taskBy(s.taskId).title)+'</strong><button class="primary" id="start-clock">▶ Начать</button>';
+      if(point(s.date,s.start)>=cutoff()){
+        const tools=document.createElement('div');
+        tools.className='slot-tools';
+        tools.innerHTML='<button>Перенести</button><button class="cancel-link" data-cancel>Отменить</button>';
+        for(const b of tools.children)b.dataset.slot=slotId(s);
+        target.append(tools);
+      }
       $('start-clock').onclick=()=>{
         if(!active()){advance();return renderPlan();}
         if(!state.learnEnergy)return start();
@@ -42,7 +49,7 @@ const Today=(()=>{
     const tomorrowSlots=state.sessions.filter(s=>s.date===tomorrow);
     const rhythm=Engine.rhythm(state);
     const best=rhythm.best;
-    const insight=best?'Лучше всего получается '+({Утро:'утром',День:'днём',Вечер:'вечером'}[best.name])+'. В среднем '+best.percent+'% плана за '+best.days+' дн.':'Дней с итогами · '+rhythm.days+'. '+(rhythm.comparable?'Пока нет явного лидера.':'Для сравнения нужно по 3 дня в двух частях дня и неделя наблюдений.');
+    const insight=best?'Лучше всего получается '+({Утро:'утром',День:'днём',Вечер:'вечером'}[best.name])+'. В среднем '+best.percent+'% плана за '+best.days+' дн.':'Дней с итогами · '+rhythm.days+'. '+(rhythm.comparable?'Пока нет явного лидера.':'Отмечай дела в разное время. Сравним результаты через неделю.');
     summary.innerHTML='<div class="daily-review"><div><h3>Итоги дня</h3><b>'+minutes+' мин</b></div>'+
       (facts.length?'<progress max="'+Math.max(1,planned,minutes)+'" value="'+minutes+'"></progress><small>План отмеченных занятий · '+planned+' мин</small>':'<small>Заверши занятие по таймеру или открой «Итоги и история».</small>')+
       '<div class="day-stats"><div><small>Без итога</small><b>'+left.length+'</b></div><div><small>На завтра</small><b>'+tomorrowSlots.reduce((n,s)=>n+s.end-s.start,0)+' мин</b></div></div><button id="tomorrow">Посмотреть завтра →</button></div>'+

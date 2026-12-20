@@ -26,7 +26,10 @@ globalThis.Reminders=(()=>{
       if(now>=Math.min(start+60000,stamp(date,s.end)))return;
       result.push({key:id+'/'+date+'/'+s.start,date,start,end:stamp(date,s.end),title,time:fmt(s.start)});
     }
-    for(const d of state.days)for(const e of d.fixed)add(d.date,e,'event/'+e.id,e.title);
+    for(const d of state.days){
+      for(const e of d.fixed)add(d.date,e,'event/'+e.id,e.title);
+      for(const m of d.meals||[])add(d.date,m,'meal/'+m.title,m.title);
+    }
     if(prefs.tasks){
       const skip=new Set(state.facts.map(f=>f.key));
       for(const s of state.sessions){
