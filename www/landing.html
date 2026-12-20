@@ -1,78 +1,98 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#c9eef4">
+<meta name="theme-color" content="#f6faf8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Планы? — расписание, которое можно перестроить</title>
-<meta name="description" content="Планы? подскажет, какие дела перенести, чтобы успеть срочное, не занимая время отдыха.">
+<title>Планы? — гибкое расписание</title>
+<meta name="description" content="Гибкий планировщик для учёбы и работы: узнай, какие дела перенести, чтобы успеть срочное и сохранить время на отдых.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;color:#142d37;font:16px/1.5 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 86% 28%,#b4f3d9,transparent 52%),radial-gradient(ellipse at 8% 0,#bbebfa,transparent 65%),linear-gradient(160deg,#e4f6fd,#eff4fa)}
-.page{width:min(1120px,88%);min-height:100svh;margin:auto;display:flex;flex-direction:column}
-header{display:flex;align-items:center;min-height:88px;border-bottom:1px solid #fff9}
-.logo{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:650;letter-spacing:-.04em}
-.mark{display:grid;gap:3px;width:30px}
-.mark i{height:6px;border-radius:3px;background:#1a4958;width:21px}
-.mark i:nth-child(2){margin-left:9px;background:#258a79}
-main{display:grid;grid-template-columns:1.04fr .96fr;gap:6%;align-items:center;padding:54px 0 48px}
-h1,h2,p{margin:0}
-.kicker{color:#315862;font-size:14px;font-weight:650;margin-bottom:12px}
-h1{font-size:clamp(39px,4.85vw,62px);line-height:1.04;font-weight:650;letter-spacing:-.055em}
-.lead{color:#374f59;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:440px;margin:18px 0 26px}
-.cta{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;text-decoration:none;background:#183642;color:white;padding:14px 20px;min-height:50px;border-radius:14px;font-weight:650;box-shadow:0 10px 24px #172e4115}
-.cta span{font-size:22px;line-height:1}.cta:hover{background:#215065}
-.subcta{display:block;width:fit-content;margin-top:12px;padding:7px 0;color:#234b5b;text-underline-offset:4px}
-a:focus-visible{outline:2px solid #256586;outline-offset:3px}
-.example{padding:clamp(17px,2.4vw,32px);background:#ffffffa8;border:1px solid #fff;border-radius:26px;box-shadow:0 28px 65px -20px #31668033}
-h2{font-size:clamp(21px,2.6vw,29px);line-height:1.15;letter-spacing:-.04em}
-.example-label{color:#315862;font-weight:650;font-size:13px;margin:0 0 7px}
-.moves{list-style:none;padding:0;display:grid;gap:8px;margin:18px 0 0}
-.moves li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:13px;background:#e6eeff}
-.moves .urgent{background:#d2f3e5}
-.moves strong{font-size:16px}.moves small{grid-column:1/-1;color:#374f59;font-size:14px}
-.control{margin-top:12px;color:#374f59;font-size:13px}
-.badge{color:#124635;font-size:12px;font-weight:650}
-.showcase{padding:10px 0 64px}
-.showcase h2{margin-bottom:20px}
-.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.screen{margin:0;min-width:0;border:1px solid #fff9;border-radius:26px;padding:22px;display:grid;gap:14px;grid-template-rows:auto 1fr;box-shadow:0 12px 35px #254b5911}
-.screen:first-child{background:linear-gradient(145deg,#dcf4ee,#bce3d6)}
-.screen:last-child{background:linear-gradient(145deg,#ebf6ff,#cfdfef)}
-.screen figcaption{font-size:clamp(16px,2vw,21px);font-weight:650;letter-spacing:-.02em}
-.device{margin:auto;box-sizing:border-box;width:min(100%,324px);border:5px solid #163843;border-radius:22px;padding:5px;box-shadow:0 16px 27px #1a3b4e29;background:#f8fcfd}
-.device img{display:block;width:100%;height:auto;border-radius:12px}
-@media(max-width:850px){
-.page{width:min(520px,90%)}header{min-height:65px}.logo{font-size:20px;gap:8px}
-main{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:20px;padding:25px 0 30px}
-h1{font-size:clamp(36px,9vw,54px)}.lead{font-size:16px;margin:12px 0 17px}
-.showcase{padding:4px 0 35px}.screens{gap:12px}.screen{padding:11px;gap:10px;border-radius:19px}.device{border-width:3px;padding:2px;border-radius:13px}.device img{border-radius:8px}
-.cta{width:100%}.subcta{margin-top:5px}.moves{margin-top:12px}.moves li{padding:9px 11px}
+:root{color:#152e29;background:#f6faf8;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+body{margin:0}
+.page{width:min(1240px,calc(100% - 96px));margin:auto}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe9e3}
+.brand{display:inline-flex;align-items:center;gap:11px;font-size:23px;font-weight:720;letter-spacing:-.05em}
+.mark{width:34px;height:34px;border-radius:11px;background:#d7eee3;display:grid;place-content:center;gap:3px;transform:rotate(-5deg)}
+.mark i{height:4px;width:13px;border-radius:10px;background:#20594d}
+.mark i:last-child{margin-left:5px;width:10px;background:#459580}
+.open{color:#254b40;font-size:14px;font-weight:600;text-decoration:none;padding:9px 0}
+.open:hover{text-decoration:underline;text-underline-offset:4px}
+main{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(28px,5.4vw,82px);align-items:center;padding:clamp(42px,8vh,84px) 0}
+h1,p,figure{margin:0}
+.kicker{color:#38675a;font-size:14px;font-weight:650;margin-bottom:18px}
+h1{font-size:clamp(47px,4.7vw,72px);line-height:.98;font-weight:680;letter-spacing:-.068em;text-wrap:balance}
+h1 span{display:block;color:#2d7765;margin-top:4px}
+.lead{max-width:37ch;margin:22px 0 25px;color:#49635b;font-size:clamp(16px,1.45vw,19px);line-height:1.55;text-wrap:pretty}
+.cta{display:inline-flex;align-items:center;gap:25px;min-height:53px;padding:12px 19px 13px 21px;border-radius:13px;background:#143d34;color:white;text-decoration:none;font-weight:650}
+.cta:hover{background:#216051}.cta span{font-size:20px;line-height:1}
+a:focus-visible{outline:2px solid #287b68;outline-offset:4px}
+.visual{isolation:isolate;position:relative;min-width:0;padding:16px 3.6% 14px;min-height:clamp(430px,44vw,570px);display:grid;align-content:center}
+.visual::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:32px;background:radial-gradient(ellipse at 9% 9%,#d1eaf6 0%,transparent 53%),radial-gradient(ellipse at 85% 72%,#c2e9da 0%,transparent 65%),linear-gradient(145deg,#e1f1f1,#deefe8);border:1px solid #e3efea}
+.visual::after{content:"";position:absolute;inset:9px;z-index:-1;border:1px solid #fff9;border-radius:24px;pointer-events:none}
+.previews{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);gap:clamp(10px,1.5vw,25px);align-items:start;padding:17px 3% 12px}
+.frame{min-width:0;border-radius:18px;background:#fbfefd;padding:7px;box-shadow:0 12px 28px #285b4c1a,0 1px 5px #285b4c14;border:1px solid #fff}
+.frame:first-child{position:relative;z-index:1}
+.frame:last-child{margin-top:clamp(32px,5.8vw,70px)}
+figcaption{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 7px 5px;color:#315b50;font-size:clamp(10px,1.1vw,13px);line-height:1.2;font-weight:650}
+figcaption::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#539f89}
+.frame:last-child figcaption::before{background:#719fc0}
+.frame img{width:100%;height:auto;display:block;border-radius:12px}
+.note{justify-self:center;max-width:95%;padding:5px 12px;color:#32594f;font-size:clamp(11px,1.12vw,14px);text-align:center}
+nav{display:flex;align-items:center;gap:26px}nav a{font-size:14px;color:#254b40;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.resource{margin:0 0 62px;padding:clamp(24px,4vw,48px);border:1px solid #e1ece6;border-radius:32px;background:linear-gradient(140deg,#edf5f1,#e3f0e9)}
+.resource .kicker{margin-bottom:8px}
+.resource h2{margin:0 0 24px;font-size:clamp(27px,3.8vw,48px);font-weight:680;line-height:1.04;letter-spacing:-.05em;text-wrap:balance}
+.resource-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:16px}
+.resource-card{padding:clamp(14px,2.1vw,25px);border:1px solid #fff;background:#fbfefd;border-radius:20px;min-width:0;box-shadow:0 10px 24px #204a3c0c}
+.resource-card:nth-child(2){background:#f5fbf7}
+.resource-card h3{margin:0;font-size:clamp(17px,2vw,22px);line-height:1.15;letter-spacing:-.02em}
+.resource-card p{color:#49635b;margin:7px 0 17px;font-size:14px}
+.resource-shot img{display:block;width:100%;height:auto;border-radius:12px}
+.rationale{display:grid;gap:12px}
+@media(max-width:900px){
+.page{width:min(630px,calc(100% - 40px))}header{height:64px}
+main{grid-template-columns:1fr;gap:26px;padding:35px 0 34px}
+h1{font-size:clamp(41px,8.5vw,63px);text-wrap:initial}
+.kicker{margin-bottom:13px}.lead{margin:16px 0 20px}
+.visual{min-height:0;padding:10px 3% 9px}.previews{gap:12px;padding:10px 3% 6px}
 }
-@media(max-width:540px){.screens{grid-template-columns:1fr}.screen{padding:15px 16px 18px}.device{width:min(100%,308px)}}
+@media(max-width:640px){.resource-grid{grid-template-columns:1fr}.resource{margin-bottom:28px;border-radius:23px;padding:18px}.resource h2{margin-bottom:16px}.nav-resource{display:none}}
+@media(max-width:430px){.page{width:calc(100% - 32px)}.brand{font-size:21px}.mark{width:30px;height:30px}.open{font-size:13px}.frame{padding:4px;border-radius:13px}.frame img{border-radius:8px}figcaption{min-height:27px;padding:1px 4px 4px}.visual::before{border-radius:22px}.visual::after{inset:5px;border-radius:17px}.previews{gap:8px}}
 </style></head>
 <body><div class="page">
-<header><div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Планы?</div></header>
-<main><div class="copy">
-<p class="kicker">Планировщик для учёбы и работы</p>
-<h1>Срочное дело?<br>Вот что можно перенести.</h1>
-<p class="lead">Приложение подскажет, какие дела перенести с учётом сроков и запаса сил, не занимая время отдыха.</p>
+<header>
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>Планы?</div>
+<nav aria-label="Навигация"><a class="nav-resource" href="#resource">Как учитываются силы</a><a class="open" href="index.html">Открыть планировщик ↗</a></nav>
+</header>
+<main>
+<div class="copy">
+<p class="kicker">Гибкий планировщик для учёбы и работы</p>
+<h1>Планируй по силам.<span>Не только по часам.</span></h1>
+<p class="lead">Отмечай концентрацию и запас сил. «Планы?» предложит, что перенести, если меняется нагрузка или появляется срочное дело.</p>
 <a class="cta" href="index.html?demo=1">Попробовать перенос <span aria-hidden="true">→</span></a>
-<a class="subcta" href="index.html">Открыть планировщик</a>
 </div>
-<section class="example" aria-labelledby="example-title">
-<p class="example-label">Пример предложения</p>
-<h2 id="example-title">Как освободить 90 минут к пятнице</h2>
-<ul class="moves">
-<li class="urgent"><strong>Исправить презентацию</strong><span class="badge">Добавить</span><small>60 минут в четверг + 30 в пятницу</small></li>
-<li><strong>Подготовка отчёта</strong><span class="badge">Перенести</span><small>Чт, 18:00 → Пн, 18:00</small></li>
-</ul>
-<p class="control">План меняется только после твоего подтверждения.</p>
-</section></main>
-<section class="showcase" aria-labelledby="screens-title">
-<h2 id="screens-title">Так выглядит приложение</h2>
-<div class="screens">
-<figure class="screen"><figcaption>Предложение переноса</figcaption><div class="device"><img src="landing-proposal.jpg" width="591" height="915" alt="В предложении отчёт переносится на 14 декабря, а срочная презентация помещается до пятницы." loading="lazy"></div></figure>
-<figure class="screen"><figcaption>Календарь после подтверждения</figcaption><div class="device"><img src="landing-calendar.jpg" width="540" height="842" alt="В календаре презентация стоит 10 и 11 декабря, отчёт перенесён на 14 декабря." loading="lazy"></div></figure>
+<section class="visual" id="screens-title" aria-label="Пример переноса в приложении">
+<div class="previews">
+<figure class="frame"><figcaption>Предложение переноса</figcaption><img src="landing-proposal.jpg" width="591" height="915" alt="Предложение: отчёт перенести на 14 декабря и освободить время на срочную презентацию."></figure>
+<figure class="frame"><figcaption>Обновлённый календарь</figcaption><img src="landing-calendar.jpg" width="540" height="842" alt="Презентация запланирована на 10 и 11 декабря, отчёт на 14 декабря."></figure>
+</div>
+<p class="note">90 минут на срочное дело. Отчёт перенесён с четверга на понедельник.</p>
+</section>
+</main>
+<section class="resource" id="resource" aria-labelledby="resource-title">
+<p class="kicker">Заполненный пример</p>
+<h2 id="resource-title">Силы меняются. Расписание тоже.</h2>
+<div class="resource-grid">
+<article class="resource-card">
+<h3>Аналитика недели</h3>
+<p>Как менялись концентрация и физические силы по твоим отметкам.</p>
+<div class="resource-shot"><img src="landing-energy.png" width="741" height="543" alt="График за семь дней. Отдельные линии концентрации и физических сил." loading="lazy"></div>
+</article>
+<article class="resource-card">
+<h3>Рекомендация по плану</h3>
+<p>Приложение предлагает разгрузить день, если перенос поможет сохранить больше сил.</p>
+<div class="resource-shot"><img src="landing-recommendation.png" width="678" height="271" alt="Рекомендация перенести макет на вторник. По оценке приложения, к концу более трудного дня останется 48 единиц внимания вместо 26." loading="lazy"></div>
+</article>
 </div>
 </section>
 </div></body></html>

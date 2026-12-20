@@ -9,7 +9,7 @@ if(code&&!/^[a-z0-9][a-z0-9-]{0,62}$/.test(code))throw Error('Use only the publi
 if(fs.existsSync(target)&&fs.readdirSync(target).length)throw Error('Choose a new or empty output directory.');
 const files=fs.readdirSync(www,{withFileTypes:true});
 for(const f of files){
-  if(!f.isFile()||(!/^[-a-zA-Z0-9]+\.(html|css|js|txt)$/.test(f.name)&&!/^landing-(proposal|calendar)\.jpg$/.test(f.name)))throw Error('Unexpected public asset: '+f.name);
+  if(!f.isFile()||(!/^[-a-zA-Z0-9]+\.(html|css|js|txt)$/.test(f.name)&&!/^landing-(proposal|calendar)\.jpg$/.test(f.name)&&!/^landing-(energy|recommendation)\.png$/.test(f.name)))throw Error('Unexpected public asset: '+f.name);
 }
 fs.mkdirSync(target,{recursive:true});
 for(const f of files)fs.copyFileSync(path.join(www,f.name),path.join(target,f.name));
