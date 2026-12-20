@@ -471,6 +471,7 @@ $('setup-form').onsubmit=e=>{
   personal.adapt=$('allow-rhythm').checked;personal.learnEnergy=$('allow-energy').checked;
   personal.to=plusDays(personal.from.date,13);
   personal.days=dates(personal.from.date,personal.to).map(d=>templateDay(d,personal.profile));
+  CalendarImport.take(personal);
   $('setup').close();switchProfile(false,personal);
 };
 $('reset-demo').onclick=()=>switchProfile(true);
@@ -666,7 +667,7 @@ document.addEventListener('visibilitychange',()=>{
     advance();propose('Новый день. Проверь обновлённое расписание.');fillSettings();
   }
 });
-Alternatives.init();Today.init();fillSettings();render();tab('plan',false);
+Alternatives.init();CalendarImport.init();Today.init();fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
 globalThis.WeekExample?.start();
 

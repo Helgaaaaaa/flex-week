@@ -47,7 +47,7 @@
     const free=cut(working,blocked);
     const reserved=intersect(reserve,free);
     const open=cut(free,reserved);
-    const conflict=blocked.some((r,i)=>rest.some(x=>overlaps(r,x))||blocked.slice(i+1).some(x=>overlaps(r,x)))||task.some(t=>!windows.some(w=>w.start<=t.start&&w.end>=t.end));
+    const conflict=blocked.some((r,i)=>(!r.importKey&&rest.some(x=>overlaps(r,x)))||blocked.slice(i+1).some(x=>overlaps(r,x)&&(r.kind==='task'||x.kind==='task'||(!r.importKey&&!x.importKey))))||task.some(t=>!windows.some(w=>w.start<=t.start&&w.end>=t.end));
     return {day,task,fixed,rest,reserve,windows,working,booked,total:total(working),busy:total(booked),available:total(open),held:total(reserved),open,reserved,conflict};
   }
   function node(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e;}

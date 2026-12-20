@@ -1,0 +1,15 @@
+.daily-calendar .calendar-actions{display:flex;flex-wrap:wrap;gap:6px}
+.ics-dialog{width:min(94vw,480px);max-height:88dvh;overflow:auto;background:var(--ui-surface);color:var(--ui-copy);border:1px solid var(--ui-line)}
+.ics-dialog h2{margin:0;font-size:1.55rem}
+.ics-dialog p{font-size:.87rem;margin:.5rem 0}
+#ics-file{min-height:44px;background:var(--ui-field);color:var(--ui-copy)}
+#ics-file::file-selector-button{border:0;background:var(--ui-selected);color:var(--ui-selected-ink);padding:.45em .7em;border-radius:8px;margin-right:.45em;font:inherit}
+#ics-list{max-height:28dvh;overflow:auto;overscroll-behavior:contain}
+.ics-item{display:flex;gap:.55rem;align-items:flex-start;margin:0;padding:.6rem 0;border-top:1px solid var(--ui-line);overflow-wrap:anywhere}
+.ics-item input,.ics-select-all input{flex:0 0 18px;width:18px;height:18px;min-height:18px;accent-color:var(--ui-action);padding:0}
+.ics-item small{display:block;color:var(--ui-muted)}
+.ics-item:has(input:disabled){opacity:.7}
+#ics-apply{width:100%;margin-top:.7rem;min-height:44px}
+#ics-remove{margin-top:.55rem;color:var(--ui-rose-ink);background:var(--ui-rose);width:100%;font-size:.85rem}
+#setup-ics-status:empty{display:none}
+#setup-ics{margin-top:.35rem}

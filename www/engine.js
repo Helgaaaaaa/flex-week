@@ -117,8 +117,8 @@
         const reserve=intersections(rawReserve.filter(validInterval),windows);
         for(let i=0;i<fixed.length;i++) {
           const x=fixed[i];
-          if (fixed.slice(i+1).some(y=>overlap(x,y)>0)) issues.push('Пересечение фиксированных событий: '+x.title+'.');
-          if (rest.some(y=>overlap(x,y)>0)) issues.push('Фиксированное событие пересекается с защищённым отдыхом: '+x.title+'.');
+          if (fixed.slice(i+1).some(y=>!x.importKey&&!y.importKey&&overlap(x,y)>0)) issues.push('Пересечение фиксированных событий: '+x.title+'.');
+          if (!x.importKey&&rest.some(y=>overlap(x,y)>0)) issues.push('Фиксированное событие пересекается с защищённым отдыхом: '+x.title+'.');
         }
         const avail=subtract(windows,[...rest,...fixed]);
         const usableReserve=intersections(reserve,avail);

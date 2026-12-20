@@ -8,6 +8,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.CookieManager;
@@ -20,6 +21,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -34,7 +37,10 @@ public final class MainActivity extends Activity {
     private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             + "img-src 'self' data:; font-src 'self'; connect-src 'none'; "
             + "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'";
+    private static final int PICK_CALENDAR = 1042;
+    private static final int MAX_CALENDAR_BYTES = 4 * 1024 * 1024;
     private WebView web;
+    private boolean calendarPickerActive;
 
     @Override @SuppressWarnings("deprecation") protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -67,7 +73,33 @@ public final class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         WebView.setWebContentsDebuggingEnabled(false);
         CookieManager.getInstance().setAcceptCookie(false);
-        web.setWebChromeClient(new WebChromeClient()); // Local JS confirmation/reset dialogs only.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
+                                                        FileChooserParams params) {
+                if (view != web || !(ORIGIN + PREFIX + INDEX).equals(view.getUrl())
+                        || calendarPickerActive || params.getMode() != FileChooserParams.MODE_OPEN) return false;
+                boolean calendar = false;
+                for (String type : params.getAcceptTypes()) {
+                    if (type.contains(".ics") || type.contains("text/calendar")) calendar = true;
+                }
+                if (!calendar) return false;
+                // The picker grants access to the selected document only. WebView file/content
+                // access and Internet access stay disabled; no URI enters the page.
+                callback.onReceiveValue(null);
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                // Some Android providers label an .ics file as octet-stream.
+                intent.setType("*/*");
+                try {
+                    calendarPickerActive = true;
+                    startActivityForResult(intent, PICK_CALENDAR);
+                } catch (ActivityNotFoundException ignored) {
+                    calendarPickerActive = false;
+                    calendarResult(view, "", "read");
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
@@ -91,6 +123,48 @@ public final class MainActivity extends Activity {
         });
         setContentView(root);
         web.loadUrl(ORIGIN + PREFIX + INDEX);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_CALENDAR || !calendarPickerActive) return;
+        calendarPickerActive = false;
+        final Uri uri = data == null ? null : data.getData();
+        final WebView view = web;
+        if (resultCode != RESULT_OK || uri == null || view == null) return;
+        if (!"content".equals(uri.getScheme())) {
+            calendarResult(view, "", "read");
+            return;
+        }
+        new Thread(() -> {
+            try (InputStream input = getContentResolver().openInputStream(uri);
+                 ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                if (input == null) throw new IOException("No stream");
+                byte[] buffer = new byte[8192];
+                int n;
+                while ((n = input.read(buffer)) != -1) {
+                    if (bytes.size() + n > MAX_CALENDAR_BYTES) {
+                        runOnUiThread(() -> calendarResult(view, "", "size"));
+                        return;
+                    }
+                    bytes.write(buffer, 0, n);
+                }
+                final String encoded = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP);
+                runOnUiThread(() -> calendarResult(view, encoded, "ok"));
+            } catch (IOException | SecurityException ignored) {
+                runOnUiThread(() -> calendarResult(view, "", "read"));
+            }
+        }).start();
+    }
+
+    private void calendarResult(WebView view, String encoded, String result) {
+        if (web != view || isFinishing() || isDestroyed() || !(ORIGIN + PREFIX + INDEX).equals(view.getUrl())) return;
+        for (int i = 0; i < encoded.length(); i += 32000) {
+            // Standard Base64 alphabet cannot break out of the JavaScript string.
+            String chunk = encoded.substring(i, Math.min(i + 32000, encoded.length()));
+            view.evaluateJavascript("CalendarImport.nativeChunk('" + chunk + "')", null);
+        }
+        view.evaluateJavascript("CalendarImport.finishNative('" + result + "')", null);
     }
 
     /** Only an explicit tap can hand a single bare email address to the user's mail app. */
