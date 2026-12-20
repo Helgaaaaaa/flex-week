@@ -1,6 +1,6 @@
 'use strict';
 const CalendarImport=(()=>{
-  let mode='profile',staged=[],choices=[],revision=0;
+  let mode='profile',staged=[],choices=[],revision=0,review=false;
   let scope='',source=null,nativeRevision=-1,nativeChunks=[],nativeSize=0;
   const localHorizon=()=>mode==='setup'?{from:isoToday(),to:plusDays(isoToday(),13),minute:new Date().getHours()*60+new Date().getMinutes()}:{from:state.from.date,to:state.to,minute:state.from.time};
   const isMatching=(r,f)=>f.importKey===r.key||(f.start===r.start&&f.end===r.end&&f.title===r.title);
@@ -8,11 +8,34 @@ const CalendarImport=(()=>{
   function id(){
     const h=localHorizon();return [mode,state.demo,h.from,h.to,h.minute].join('/');
   }
+  const rates={light:[5,2],normal:[10,4],high:[18,8],zero:[0,0]};
+  function chosenRate(){
+    const mode=$('ics-rate-mode').value;
+    if(mode==='unknown')return null;
+    if(mode!=='custom')return rates[mode];
+    const fields=['ics-rate-cognitive','ics-rate-physical'].map($);
+    if(fields.some(input=>input.value.trim()===''||!input.validity.valid))return undefined;
+    return fields.map(input=>Number(input.value));
+  }
+  function costFor(row,rate){return rate?levels(rate[0]*(row.end-row.start)/60,rate[1]*(row.end-row.start)/60):levels(null,null);}
+  function normalize(target){
+    let changed=false;
+    for(const d of target.days||[])for(const f of d.fixed||[]){
+      if(f.importKey&&!f.importLoad){
+        f.cost=levels(null,null);f.importLoad='unknown';changed=true;
+      }
+    }
+    return changed;
+  }
   function count(){
     const eligible=choices.filter(x=>!x.input.disabled);
     const n=eligible.filter(x=>x.input.checked).length;
-    $('ics-apply').disabled=!n;
-    $('ics-apply').textContent=n?'Добавить: '+n:'Добавить';
+    const rate=chosenRate();
+    $('ics-custom-rate').hidden=$('ics-rate-mode').value!=='custom';
+    $('ics-rate-help').textContent=rate===undefined?'Укажи обе оценки от 0 до 100.':rate===null?'Без оценки этот день не участвует в автоматическом размещении дел. Время встречи всё равно занято.':'Оценка в баллах за час. Для каждого события она пересчитывается по длительности.';
+    $('ics-apply').disabled=!n||rate===undefined||(review&&rate===null);
+    const verb=review?'Сохранить оценки':'Добавить';
+    $('ics-apply').textContent=n?verb+': '+n:verb;
     $('ics-select-all').checked=!!n&&n===eligible.length;
     $('ics-select-all').indeterminate=n>0&&n<eligible.length;
     $('ics-select-all').disabled=!eligible.length;
@@ -22,7 +45,7 @@ const CalendarImport=(()=>{
     let duplicate=0;
     const batch=document.createDocumentFragment();
     for(const row of found.rows){
-      const existing=mode==='profile'?(obj(row.date)?.fixed||[]).some(f=>isMatching(row,f)):staged.some(r=>r.key===row.key);
+      const existing=!review&&(mode==='profile'?(obj(row.date)?.fixed||[]).some(f=>isMatching(row,f)):staged.some(r=>r.key===row.key));
       const label=document.createElement('label'),input=document.createElement('input'),body=document.createElement('span');
       label.className='ics-item';
       input.type='checkbox';input.disabled=existing;input.checked=!existing;
@@ -30,7 +53,7 @@ const CalendarImport=(()=>{
       if(existing)duplicate++;
       const name=document.createElement('b'),time=document.createElement('small');
       name.textContent=row.title;
-      time.textContent=dstr(row.date)+' · '+(row.allDay?'Весь день':fmt(row.start)+'–'+fmt(row.end))+(existing?' · Уже есть':'');
+      time.textContent=dstr(row.date)+' · '+(row.allDay?'Весь день':fmt(row.start)+'–'+fmt(row.end))+(review?' · Нагрузка не оценена':existing?' · Уже есть':'');
       body.append(name,time);label.append(input,body);batch.append(label);
       choices.push({row,input});
     }
@@ -51,7 +74,8 @@ const CalendarImport=(()=>{
     if(which==='setup'&&!$('setup').open)return;
     const h=localHorizon();
     $('ics-range').textContent='Период: '+dstr(h.from)+'–'+dstr(h.to)+'. Время показывается в часовом поясе устройства.';
-    $('ics-file').value='';clean();
+    review=false;$('ics-rate-mode').value='unknown';$('ics-file').value='';clean();count();
+    $('ics-review-load').hidden=which!=='profile'||!state.days.some(d=>d.date>=h.from&&d.date<=h.to&&d.fixed.some(f=>f.importKey&&f.importLoad==='unknown'));
     if(which==='setup'&&staged.length)$('ics-status').textContent='Уже выбрано для нового плана: '+staged.length+'. Можно загрузить ещё один файл.';
     $('ics-remove').hidden=which!=='profile'||!state.days.some(d=>d.date>=h.from&&d.date<=h.to&&d.fixed.some(f=>f.importKey));
     scope=id();
@@ -59,7 +83,7 @@ const CalendarImport=(()=>{
   }
   async function loadText(getText,size){
     if(!$('calendar-import').open)return;
-    const token=++revision;
+    review=false;const token=++revision;
     clean();
     try{
       if(size<1||size>CalendarICS.MAX_BYTES)throw Error('size');
@@ -82,15 +106,23 @@ const CalendarImport=(()=>{
     for(const row of rows){
       const d=target.days.find(x=>x.date===row.date);
       if(!d||d.fixed.some(f=>isMatching(row,f)))continue;
-      d.fixed.push({id:uid(),title:row.title,start:row.start,end:row.end,importKey:row.key,cost:levels(0,0)});
+      d.fixed.push({id:uid(),title:row.title,start:row.start,end:row.end,importKey:row.key,importLoad:row.rate?'rated':'unknown',cost:costFor(row,row.rate)});
       n++;
     }
     return n;
   }
   function apply(){
     if(!source||scope!==id()||$('stale').open){$('ics-status').textContent='План изменился. Открой импорт снова.';return;}
-    const rows=choices.filter(x=>x.input.checked&&!x.input.disabled).map(x=>x.row);
-    if(!rows.length)return;
+    const rate=chosenRate();
+    const rows=choices.filter(x=>x.input.checked&&!x.input.disabled).map(x=>({...x.row,rate}));
+    if(!rows.length||rate===undefined||(review&&rate===null))return;
+    if(review){
+      for(const row of rows){
+        const f=obj(row.date)?.fixed.find(f=>f.id===row.id&&f.importKey===row.key);
+        if(f&&f.importLoad==='unknown'){f.cost=costFor(f,rate);f.importLoad='rated';}
+      }
+      $('calendar-import').close();fillSettings();propose('Нагрузка встреч уточнена. Проверь обновлённый план.');return;
+    }
     if(mode==='setup'){
       const inQueue=new Set(staged.map(r=>r.key));staged.push(...rows.filter(r=>!inQueue.has(r.key)));
       $('setup-ics-status').textContent='Выбрано событий: '+staged.length+'. Они добавятся при создании плана.';
@@ -115,6 +147,14 @@ const CalendarImport=(()=>{
     $('ics-close').onclick=()=>$('calendar-import').close();
     $('ics-select-all').onchange=e=>{for(const x of choices)if(!x.input.disabled)x.input.checked=e.target.checked;count();};
     $('ics-apply').onclick=apply;
+    for(const field of ['ics-rate-mode','ics-rate-cognitive','ics-rate-physical'])$(field).addEventListener('input',count);
+    $('ics-review-load').onclick=()=>{
+      if(mode!=='profile'||scope!==id()||$('stale').open)return;
+      const h=localHorizon();review=true;
+      const rows=state.days.filter(d=>d.date>=h.from&&d.date<=h.to).flatMap(d=>d.fixed.filter(f=>f.importKey&&f.importLoad==='unknown').map(f=>({...f,date:d.date,key:f.importKey})));
+      source={rows,stats:{skipped:0,invalid:0,capped:false}};
+      show(source);
+    };
     $('calendar-import').addEventListener('close',()=>{revision++;clean();});
     $('setup').addEventListener('close',()=>{staged=[];$('setup-ics-status').textContent='';});
     $('ics-remove').onclick=()=>{
@@ -146,6 +186,6 @@ const CalendarImport=(()=>{
     else if(result==='read')$('ics-status').textContent='Не удалось прочитать выбранный файл. Выбери другой файл .ics.';
     else if(result==='ok')receiveBase64(payload);
   }
-  return {init,take,nativeChunk,finishNative};
+  return {init,take,normalize,nativeChunk,finishNative};
 
 })();

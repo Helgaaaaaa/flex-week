@@ -51,14 +51,16 @@ test('setup import previews, leaves the demo untouched, and avoids duplicates af
   await page.locator('#welcome').waitFor({state:'hidden',timeout:5000});
   assert.equal(await page.evaluate(()=>state.demo),false);
   const fixed=await page.evaluate(()=>obj('2026-12-21').fixed);
-  assert.deepEqual(fixed.map(f=>[f.title,f.start,f.end,Object.values(f.cost)]),[['<script>',600,660,[0,0]],['Review',780,870,[0,0]]]);
+  assert.deepEqual(fixed.map(f=>[f.title,f.start,f.end,Object.values(f.cost)]),[['<script>',600,660,[null,null]],['Review',780,870,[null,null]]]);
   assert.ok(!JSON.stringify(fixed).includes('private@example.test'));
   assert.ok(!JSON.stringify(fixed).includes('SECRET_TEST_DESCRIPTION'));
   const schedule=await page.evaluate(()=>{
     const d=obj('2026-12-21');
-    return [Engine.plan(state).days[0].fixedConflicts,ScheduleTimeline.dayInfo(state,d.date,[]).open];
+    const result=Engine.plan(state).days[0];return [result.fixedConflicts,ScheduleTimeline.dayInfo(state,d.date,[]).open,result.unknown,result.remaining];
   });
   assert.deepEqual(schedule[0],[]);
+  assert.equal(schedule[2].length,2);
+  assert.deepEqual(schedule[3],{cognitive:null,physical:null});
   assert.equal(schedule[1].some(w=>w.start<660&&w.end>600),false);
   await page.reload();
   await page.click('#tab-settings');
@@ -67,6 +69,14 @@ test('setup import previews, leaves the demo untouched, and avoids duplicates af
   await page.locator('#ics-list .ics-item').first().waitFor();
   assert.match(await page.locator('#ics-status').innerText(),/Уже есть: 2/);
   assert.equal(await page.isDisabled('#ics-apply'),true);
+  await page.click('#ics-review-load');
+  assert.equal(await page.locator('#ics-list .ics-item').count(),2);
+  assert.equal(await page.isDisabled('#ics-apply'),true);
+  await page.selectOption('#ics-rate-mode','normal');
+  await page.click('#ics-apply');
+  await page.reload();
+  const rated=await page.evaluate(()=>[obj('2026-12-21').fixed.map(f=>[f.importLoad,...Object.values(f.cost)]),Engine.plan(state).days[0].unknown]);
+  assert.deepEqual(rated,[[['rated',10,4],['rated',15,6]],[]]);
   assert.deepEqual(errors,[]);
   assert.deepEqual(unexpected,[]);
  }finally{await browser.close();}

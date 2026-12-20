@@ -138,13 +138,20 @@
 <p id="voice-status" role="status"></p></dialog>
 <dialog id="calendar-import" class="ics-dialog" aria-labelledby="ics-heading">
   <div class="bar"><h2 id="ics-heading">Импорт из календаря</h2><button type="button" id="ics-close" aria-label="Закрыть">×</button></div>
-  <p>Возьми файл <b>.ics</b> из Google Календаря. Если скачался ZIP, сначала распакуй его.</p>
+  <p>Экспорт из Google Календаря делается на компьютере. Если скачался ZIP, распакуй его и выбери файл <b>.ics</b>.</p>
   <p id="ics-range" class="muted"></p>
-  <p class="muted">Сохраняются только названия и время. События занимают время, но не списывают силы. Это разовая загрузка, не синхронизация.</p>
+  <p class="muted">События займут время в плане. Оценку нагрузки можно задать сразу для всей выбранной группы или оставить неизвестной. Это разовый импорт, не синхронизация.</p>
   <label for="ics-file">Файл календаря</label><input id="ics-file" type="file" accept=".ics,text/calendar">
   <p id="ics-status" class="muted" role="status"></p>
   <label class="check ics-select-all"><input id="ics-select-all" type="checkbox" disabled> Выбрать всё доступное</label>
   <div id="ics-list" aria-label="Предпросмотр импорта"></div>
+<fieldset class="ics-load">
+  <legend>Нагрузка выбранных событий</legend>
+  <label for="ics-rate-mode">Оценка<select id="ics-rate-mode"><option value="unknown">Не оценена</option><option value="light">Лёгкая · 5 / 2 в час</option><option value="normal">Обычная · 10 / 4 в час</option><option value="high">Высокая · 18 / 8 в час</option><option value="zero">Без нагрузки · 0 / 0</option><option value="custom">Своя оценка</option></select></label>
+  <div class="fields" id="ics-custom-rate" hidden><label>Концентрация в час<input id="ics-rate-cognitive" type="number" min="0" max="100" step="any"></label><label>Физические силы в час<input id="ics-rate-physical" type="number" min="0" max="100" step="any"></label></div>
+  <small id="ics-rate-help" class="muted">Без оценки этот день не участвует в автоматическом размещении дел. Время встречи всё равно занято.</small>
+</fieldset>
+  <button type="button" id="ics-review-load" hidden>Оценить ранее импортированные события</button>
   <button type="button" class="primary" id="ics-apply" disabled>Добавить</button>
   <button type="button" id="ics-remove" hidden>Убрать импорт из текущего периода</button>
 </dialog>
@@ -242,7 +249,7 @@
   </div>
   <div class="ob-choices" id="welcome-choices">
     <button type="button" id="welcome-start">Создать мой план</button>
-    <button type="button" id="welcome-demo">Посмотреть пример</button>
+    <button type="button" id="welcome-demo">Попробовать на примере</button>
   </div>
 </dialog>
 <dialog id="begin" aria-labelledby="begin-title"><h2 id="begin-title">Перед занятием</h2><p>Две оценки помогут узнать, сколько сил уходит на такие дела.</p><div id="before-scales"></div><button class="primary" id="begin-rated">Начать с оценками</button><button id="begin-simple">Начать без оценок</button><button id="begin-close">Отмена</button></dialog>

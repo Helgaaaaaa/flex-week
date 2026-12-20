@@ -108,6 +108,7 @@
     const data=info.total>0?[['Занято',duration(info.busy),'busy'],['Свободно',duration(info.available),'open'],...(info.held?[['В резерве',duration(info.held),'held']]:[])]:[];
     for(const [label,value,cls] of data){const box=node('div','vst-number vst-number-'+cls);box.append(node('b','',value),node('span','',label));metrics.append(box);}
     if(data.length)e.append(metrics);else e.append(node('p','vst-empty','Нет заданных рабочих окон.'));
+    if(info.fixed.some(f=>f.importLoad==='unknown'))e.append(node('p','vst-warning','Нагрузка импортированных событий не оценена. Уточни её в «Импорт .ics», чтобы планировать дела на этот день.'));
     const chart=globalThis.DayRail?.build(info,date,canEdit,preview)||timeline(info);if(chart)e.append(chart);
     const legend=node('ul','vst-legend');
     for(const [kind,label] of Object.entries(TYPE)){const li=node('li');li.append(node('i','vst-dot vst-dot-'+kind),node('span','',label));legend.append(li);}

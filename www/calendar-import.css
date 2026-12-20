@@ -13,3 +13,7 @@
 #ics-remove{margin-top:.55rem;color:var(--ui-rose-ink);background:var(--ui-rose);width:100%;font-size:.85rem}
 #setup-ics-status:empty{display:none}
 #setup-ics{margin-top:.35rem}
+
+.ics-load{border:1px solid var(--ui-line);border-radius:12px;padding:8px 10px;margin:12px 0 0;min-width:0}
+.ics-load legend{font-weight:650;font-size:.86rem}
+#ics-review-load{margin-top:.55rem;width:100%;font-size:.85rem}

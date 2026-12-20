@@ -28,14 +28,14 @@ mkdir -p "$tmp/assets/www" "$tmp/classes" "$tmp/dex" "$(dirname "$out")"
 # Do not package dotfiles, .env, source maps, symlinks or unrelated workspace files.
 while IFS= read -r -d '' asset; do
   rel="${asset#"$www"/}"
-  [[ "$rel" =~ ^[a-zA-Z0-9_/-]+\.(html|js|mjs|css|json|png|svg|webp|ico|woff2)$ ]] || continue
+  [[ "$rel" == ical-LICENSE.txt || "$rel" =~ ^[a-zA-Z0-9_/-]+\.(html|js|mjs|css|json|png|svg|webp|ico|woff2)$ ]] || continue
   mkdir -p "$tmp/assets/www/$(dirname "$rel")"
   cp -- "$asset" "$tmp/assets/www/$rel"
 done < <(find "$www" -type f -print0)
 "$tools/aapt2" compile --dir "$repo/android/res" -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$jar" --manifest "$repo/android/AndroidManifest.xml" \
   -A "$tmp/assets" -R "$tmp/res.zip" --auto-add-overlay -o "$tmp/unsigned.apk"
-"${compiler[@]}" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$jar" \
+"${compiler[@]}" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$jar:$tools/core-lambda-stubs.jar" \
   -d "$tmp/classes" "$repo/android/src/ru/flexweek/planner/MainActivity.java"
 classes=()
 while IFS= read -r -d '' class; do classes+=("$class"); done < <(find "$tmp/classes" -name '*.class' -print0)

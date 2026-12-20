@@ -452,7 +452,7 @@ function switchProfile(demo,created){
     if(!other&&!demo){$('setup').showModal();return;}
     localStorage.setItem(profileKey(state.demo),JSON.stringify(state));
   }catch{say('Не удалось сохранить текущий план. Проверь доступ к хранилищу браузера.');return;}
-  state=other||fresh(demo);editing=null;
+  state=other||fresh(demo);CalendarImport.normalize(state);editing=null;
   document.querySelectorAll('form').forEach(f=>f.reset());$('task-form').hidden=true;
   const changed=advance();
   proposal=state.pending||changed?Engine.plan(state):null;
@@ -649,9 +649,10 @@ $('undo-session').onclick=()=>{
 };
 ResultUI.init();
 EnergyUI.init();
+const importAdjusted=CalendarImport.normalize(state);
 const rolled=advance();
-if(state.pending||rolled)proposal=Engine.plan(state);
-if(rolled)store();
+if(state.pending||rolled||importAdjusted)proposal=Engine.plan(state);
+if(rolled||importAdjusted)store();
 setInterval(()=>{
   if(!state.profile||document.hidden||$('stale').open||document.querySelector('dialog[open]'))return;
   const now=new Date(),when=point(isoToday(),now.getHours()*60+now.getMinutes());
