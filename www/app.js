@@ -38,6 +38,7 @@ const round=x=>x==null?'?':Number(x.toFixed(2));
 const obj=k=>state.days.find(d=>d.date===k);
 let state=fresh(),proposal=null,currentTab='plan',editing=null,serial=0,local=true;
 try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p?.resources?.length&&p?.history&&Array.isArray(p.tasks))state=p;}catch{local=false;}
+if(globalThis.WeekExample)state=WeekExample.seed();
 let undoState=null;
 function store(){
   undoState=null;$('undo-panel').hidden=true;
@@ -669,4 +670,5 @@ document.addEventListener('visibilitychange',()=>{
 });
 Alternatives.init();Today.init();fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
+globalThis.WeekExample?.start();
 
