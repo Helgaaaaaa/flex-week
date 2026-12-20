@@ -141,7 +141,8 @@
   <p>Экспорт из Google Календаря делается на компьютере. Если скачался ZIP, распакуй его и выбери файл <b>.ics</b>.</p>
   <p id="ics-range" class="muted"></p>
   <p class="muted">События займут время в плане. Оценку нагрузки можно задать сразу для всей выбранной группы или оставить неизвестной. Это разовый импорт, не синхронизация.</p>
-  <label for="ics-file">Файл календаря</label><input id="ics-file" type="file" accept=".ics,text/calendar">
+  <label for="ics-file" id="ics-file-label">Файл календаря</label><input id="ics-file" type="file" accept=".ics,text/calendar">
+  <a id="ics-native-file" class="support-link" href="flexweek:calendar-import" hidden>Выбрать файл .ics</a>
   <p id="ics-status" class="muted" role="status"></p>
   <label class="check ics-select-all"><input id="ics-select-all" type="checkbox" disabled> Выбрать всё доступное</label>
   <div id="ics-list" aria-label="Предпросмотр импорта"></div>

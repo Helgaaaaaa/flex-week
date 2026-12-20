@@ -60,6 +60,7 @@ public final class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         final WebSettings settings = web.getSettings();
+        settings.setUserAgentString(settings.getUserAgentString() + " FlexWeekAndroid/1");
         settings.setJavaScriptEnabled(true); // Only CSP-approved, bundled scripts run.
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -73,39 +74,13 @@ public final class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         WebView.setWebContentsDebuggingEnabled(false);
         CookieManager.getInstance().setAcceptCookie(false);
-        web.setWebChromeClient(new WebChromeClient() {
-            @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
-                                                        FileChooserParams params) {
-                if (view != web || !(ORIGIN + PREFIX + INDEX).equals(view.getUrl())
-                        || calendarPickerActive || params.getMode() != FileChooserParams.MODE_OPEN) return false;
-                boolean calendar = false;
-                for (String type : params.getAcceptTypes()) {
-                    if (type.contains(".ics") || type.contains("text/calendar")) calendar = true;
-                }
-                if (!calendar) return false;
-                // The picker grants access to the selected document only. WebView file/content
-                // access and Internet access stay disabled; no URI enters the page.
-                callback.onReceiveValue(null);
-                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                // Some Android providers label an .ics file as octet-stream.
-                intent.setType("*/*");
-                try {
-                    calendarPickerActive = true;
-                    startActivityForResult(intent, PICK_CALENDAR);
-                } catch (ActivityNotFoundException ignored) {
-                    calendarPickerActive = false;
-                    calendarResult(view, "", "read");
-                }
-                return true;
-            }
-        });
+        web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (request.isForMainFrame() && request.hasGesture()
                         && (ORIGIN + PREFIX + INDEX).equals(view.getUrl())
-                        && openSupportMail(url)) return true;
+                        && (openCalendarImport(url) || openSupportMail(url))) return true;
                 return !request.isForMainFrame() || !INDEX.equals(allowedAsset(url));
             }
             @Override
@@ -125,13 +100,35 @@ public final class MainActivity extends Activity {
         web.loadUrl(ORIGIN + PREFIX + INDEX);
     }
 
+    /** Accept only an explicit navigation gesture from the packaged top-level page. */
+    private boolean openCalendarImport(Uri uri) {
+        if (uri == null || !"flexweek:calendar-import".equals(uri.toString())) return false;
+        if (calendarPickerActive) return true;
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        // File providers sometimes report an .ics file as generic octet-stream.
+        intent.setType("*/*");
+        try {
+            calendarPickerActive = true;
+            startActivityForResult(intent, PICK_CALENDAR);
+        } catch (ActivityNotFoundException ignored) {
+            calendarPickerActive = false;
+            calendarResult(web, "", "read");
+        }
+        return true;
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != PICK_CALENDAR || !calendarPickerActive) return;
         calendarPickerActive = false;
         final Uri uri = data == null ? null : data.getData();
         final WebView view = web;
-        if (resultCode != RESULT_OK || uri == null || view == null) return;
+        if (view == null) return;
+        if (resultCode != RESULT_OK || uri == null) {
+            calendarResult(view, "", "cancel");
+            return;
+        }
         if (!"content".equals(uri.getScheme())) {
             calendarResult(view, "", "read");
             return;

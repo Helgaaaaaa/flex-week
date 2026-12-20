@@ -1,12 +1,12 @@
 'use strict';
 const CalendarImport=(()=>{
   let mode='profile',staged=[],choices=[],revision=0,review=false;
-  let scope='',source=null,nativeRevision=-1,nativeChunks=[],nativeSize=0;
+  let scope='',source=null,nativeTicket=null,nativeChunks=[],nativeSize=0;
   const localHorizon=()=>mode==='setup'?{from:isoToday(),to:plusDays(isoToday(),13),minute:new Date().getHours()*60+new Date().getMinutes()}:{from:state.from.date,to:state.to,minute:state.from.time};
   const isMatching=(r,f)=>f.importKey===r.key||(f.start===r.start&&f.end===r.end&&f.title===r.title);
   function clean(){choices=[];source=null;$('ics-list').replaceChildren();$('ics-apply').disabled=true;$('ics-status').textContent='';$('ics-select-all').checked=false;$('ics-select-all').indeterminate=false;$('ics-select-all').disabled=true;}
   function id(){
-    const h=localHorizon();return [mode,state.demo,h.from,h.to,h.minute].join('/');
+    const h=localHorizon();return [mode,state.demo,h.from,h.to,mode==='setup'?'':h.minute].join('/');
   }
   const rates={light:[5,2],normal:[10,4],high:[18,8],zero:[0,0]};
   function chosenRate(){
@@ -74,7 +74,7 @@ const CalendarImport=(()=>{
     if(which==='setup'&&!$('setup').open)return;
     const h=localHorizon();
     $('ics-range').textContent='Период: '+dstr(h.from)+'–'+dstr(h.to)+'. Время показывается в часовом поясе устройства.';
-    review=false;$('ics-rate-mode').value='unknown';$('ics-file').value='';clean();count();
+    nativeTicket=null;review=false;$('ics-rate-mode').value='unknown';$('ics-file').value='';clean();count();
     $('ics-review-load').hidden=which!=='profile'||!state.days.some(d=>d.date>=h.from&&d.date<=h.to&&d.fixed.some(f=>f.importKey&&f.importLoad==='unknown'));
     if(which==='setup'&&staged.length)$('ics-status').textContent='Уже выбрано для нового плана: '+staged.length+'. Можно загрузить ещё один файл.';
     $('ics-remove').hidden=which!=='profile'||!state.days.some(d=>d.date>=h.from&&d.date<=h.to&&d.fixed.some(f=>f.importKey));
@@ -139,7 +139,15 @@ const CalendarImport=(()=>{
   function init(){
     $('setup-ics').onclick=()=>open('setup');
     for(const b of document.querySelectorAll('[data-import-calendar]'))b.onclick=()=>open('profile');
-    $('ics-file').addEventListener('click',()=>{nativeRevision=revision;nativeChunks=[];nativeSize=0;});
+    const native=navigator.userAgent.includes('FlexWeekAndroid/');
+    $('ics-file').hidden=native;
+    $('ics-file-label').hidden=native;
+    $('ics-native-file').hidden=!native;
+    $('ics-native-file').addEventListener('click',event=>{
+      if(!native||!$('calendar-import').open||scope!==id()||$('stale').open){event.preventDefault();return;}
+      nativeTicket={mode,scope};
+      nativeChunks=[];nativeSize=0;
+    });
     $('ics-file').onchange=()=>{
       const f=$('ics-file').files?.[0];
       if(f)loadText(()=>f.text(),f.size);
@@ -155,7 +163,7 @@ const CalendarImport=(()=>{
       source={rows,stats:{skipped:0,invalid:0,capped:false}};
       show(source);
     };
-    $('calendar-import').addEventListener('close',()=>{revision++;clean();});
+    $('calendar-import').addEventListener('close',()=>{if(!$('calendar-import').open){revision++;clean();}});
     $('setup').addEventListener('close',()=>{staged=[];$('setup-ics-status').textContent='';});
     $('ics-remove').onclick=()=>{
       if(mode!=='profile'||scope!==id()||$('stale').open)return;
@@ -168,20 +176,23 @@ const CalendarImport=(()=>{
   // Android's system picker passes only the chosen file's content, not a path or a raw URI.
   function receiveBase64(data){
     const payload=typeof data==='string'?data:'';
-    if(nativeRevision!==revision||!$('calendar-import').open)return;
     if(payload.length>Math.ceil(CalendarICS.MAX_BYTES/3)*4){loadText(()=>'',CalendarICS.MAX_BYTES+1);return;}
     loadText(()=>new TextDecoder().decode(Uint8Array.from(atob(payload),c=>c.charCodeAt(0))),Math.floor(payload.length*3/4)-(payload.endsWith('==')?2:payload.endsWith('=')?1:0));
   }
   function nativeChunk(chunk){
-    if(nativeRevision!==revision||!$('calendar-import').open)return;
+    if(!nativeActive())return;
     if(typeof chunk!=='string'||chunk.length>48000||nativeSize+chunk.length>Math.ceil(CalendarICS.MAX_BYTES/3)*4){
       nativeChunks=[];nativeSize=0;loadText(()=>'',CalendarICS.MAX_BYTES+1);return;
     }
     nativeChunks.push(chunk);nativeSize+=chunk.length;
   }
+  function nativeActive(){
+    return !!nativeTicket&&nativeTicket.mode===mode&&nativeTicket.scope===id()&&!$('stale').open&&(mode!=='setup'||$('setup').open);
+  }
   function finishNative(result){
-    if(nativeRevision!==revision||!$('calendar-import').open)return;
-    const payload=nativeChunks.join('');nativeChunks=[];nativeSize=0;
+    if(!nativeActive()){nativeTicket=null;nativeChunks=[];nativeSize=0;return;}
+    const payload=nativeChunks.join('');nativeTicket=null;nativeChunks=[];nativeSize=0;
+    if(!$('calendar-import').open)$('calendar-import').showModal();
     if(result==='size')loadText(()=>'',CalendarICS.MAX_BYTES+1);
     else if(result==='read')$('ics-status').textContent='Не удалось прочитать выбранный файл. Выбери другой файл .ics.';
     else if(result==='ok')receiveBase64(payload);

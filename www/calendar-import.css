@@ -17,3 +17,5 @@
 .ics-load{border:1px solid var(--ui-line);border-radius:12px;padding:8px 10px;margin:12px 0 0;min-width:0}
 .ics-load legend{font-weight:650;font-size:.86rem}
 #ics-review-load{margin-top:.55rem;width:100%;font-size:.85rem}
+
+#ics-native-file{background:var(--ui-action);color:var(--ui-on-action)}

@@ -81,3 +81,32 @@ test('setup import previews, leaves the demo untouched, and avoids duplicates af
   assert.deepEqual(unexpected,[]);
  }finally{await browser.close();}
 });
+
+test('native picker may dismiss the modal; a matching result restores preview without auto-import',async()=>{
+ const {browser,page,errors}=await startBrowser(true);
+ try{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{get:()=> 'Test FlexWeekAndroid/1'}));
+  await page.clock.setFixedTime(new Date('2026-12-21T06:00:00Z'));
+  await page.reload();
+  await page.click('#welcome-start');await page.click('#setup-ics');
+  assert.equal(await page.locator('#ics-file').isVisible(),false);
+  assert.equal(await page.locator('#ics-native-file').isVisible(),true);
+  // Simulate the OS briefly hiding the modal; no browser attempts the custom protocol.
+  await page.evaluate(()=>{
+    const link=document.querySelector('#ics-native-file');
+    link.addEventListener('click',event=>event.preventDefault(),{once:true});
+    link.click();document.querySelector('#calendar-import').close();
+  });
+  await page.waitForTimeout(100);
+  const bytes=Buffer.from(ics(...event('native-test','DTSTART:20261221T100000','DTEND:20261221T110000','SUMMARY:Контрольная встреча'))).toString('base64');
+  await page.evaluate(data=>{CalendarImport.nativeChunk(data);CalendarImport.finishNative('ok');},bytes);
+  await page.locator('#ics-list .ics-item b').first().waitFor();
+  assert.equal(await page.locator('#ics-list .ics-item b').first().innerText(),'Контрольная встреча');
+  assert.equal(await page.evaluate(()=>state.days.flatMap(d=>d.fixed).some(f=>f.importKey)),false);
+  await page.click('#ics-close');
+  await page.click('#setup-close');
+  await page.evaluate(data=>{CalendarImport.nativeChunk(data);CalendarImport.finishNative('ok');},bytes);
+  assert.equal(await page.locator('#calendar-import').isVisible(),false);
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+});
