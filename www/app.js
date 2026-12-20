@@ -114,7 +114,7 @@ function renderPlan(){
   Today.paint();
   globalThis.ScheduleTimeline?.render($('visual-schedule'),state,proposal);
   const p=proposal, box=$('proposal');
-  box.hidden=!p;
+  box.hidden=!p;Alternatives.sync(p);
   $('accept-plan').disabled=!!p?.unstable||!!p?.days.some(d=>d.fixedConflicts.length);
   if(p){
     const changes=changeList(p).filter(c=>!p.conflicts.some(x=>x.taskId===c.taskId&&!x.scheduledMinutes));
@@ -126,7 +126,7 @@ function renderPlan(){
     const hard=p.days.some(d=>d.fixedConflicts.length);
     $('proposal-list').innerHTML='<p><b>'+p.proposedMinutes+' из '+p.requiredMinutes+' мин</b> размещено.</p><details'+(used?' open':'')+'><summary>Свободное время, отдых и резерв</summary><p>'+available+' мин доступно после ограничений.</p>'+
       '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b> · отдых '+rest+' мин, не передвигается.</p></details>'+
-      (changes.length?'<ul class="compact">'+changes.map(c=>'<li><b>'+esc(c.title)+'</b><br>'+esc(c.before.join(', ')||'вне плана')+' → '+esc(c.after.join(', ')||'вне плана')+'<br><small>'+esc(c.reason)+'</small></li>').join('')+'</ul>':(p.conflicts.length?'':info('Расписание не изменится.')))+
+      (changes.length?'<ul class="compact">'+changes.map(c=>Alternatives.card(c,p)).join('')+'</ul>':(p.conflicts.length?'':info('Расписание не изменится.')))+
       p.conflicts.map(problemCard).join('')+
       (hard?'<div class="alert"><b>План нельзя принять:</b> встречи или перерывы совпали. Проверь их в настройках.</div>':'')+
       (diagnostics.length?'<details><summary>Предупреждения · '+diagnostics.length+'</summary><ul class="compact">'+diagnostics.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')+
@@ -492,7 +492,7 @@ function renderFlow(){
   if($('show-rhythm'))$('show-rhythm').onclick=()=>personal?tab('analytics'):switchProfile(false);
   $('why-plan').textContent=proposal?.preferred&&proposal.matched?
     'По твоим итогам лучшее время — '+proposal.preferred.name.toLowerCase()+' ('+proposal.preferred.percent+'% плана за '+proposal.preferred.days+' дн.). На это время приходится '+proposal.matched+' мин новых занятий.':
-    proposal?'Проверь время и подтверди изменения.':'';
+    proposal?'Выбери удобное время. План изменится после подтверждения.':'';
 }
 function renderRhythm(){
   const r=Engine.rhythm(state);
@@ -663,6 +663,6 @@ document.addEventListener('visibilitychange',()=>{
     advance();propose('Новый день. Проверь обновлённое расписание.');fillSettings();
   }
 });
-Today.init();fillSettings();render();tab('plan',false);
+Alternatives.init();Today.init();fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
 

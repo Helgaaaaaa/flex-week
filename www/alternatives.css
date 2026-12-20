@@ -1,0 +1,13 @@
+#alt-dialog{width:min(440px,94vw);max-height:90dvh;overflow:auto;background:linear-gradient(150deg,#effafa,#f4fbff);padding:20px;border:1px solid white;border-radius:26px}
+#alt-dialog h2{margin:0;overflow-wrap:anywhere;font-size:1.35rem}
+#alt-dialog h3{margin:15px 0 7px;font-size:1rem}
+#alt-dialog p,#alt-dialog small{font-size:.85rem;color:#35546a}
+#alt-dialog #alt-error{color:#9c381f}
+#alt-close{flex:none;padding:4px;width:40px;min-height:40px;border-radius:50%;font-size:1.4rem}
+#alt-list,.alt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;font-size:.86rem}
+#alt-list button,.alt-actions button,#alt-reset{padding:9px 5px;min-height:40px;margin:0;font-size:.83rem;border:1px solid #fff;background:#daf2ea;color:#13594c;border-radius:14px}
+.alt-actions button+button,#alt-reset{background:#e2eefc;color:#20435d}
+#alt-dialog input{width:100%;min-width:0;margin:0;padding:6px;min-height:44px}
+#alt-use,#alt-edit{display:block;width:100%;margin:7px 0}
+#alt-dialog #alt-part[hidden],#proposal #alt-reset[hidden]{display:none}
+@media(max-width:370px){#alt-list,.alt-actions{grid-template-columns:1fr}}

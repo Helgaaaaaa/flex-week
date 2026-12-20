@@ -101,7 +101,7 @@
     const taskById=new Map(tasks.map(t=>[t.id,t]));
     const relevant=allOld.filter(s=>!before(s,from)&&s.date<=to);
     // Session already started or explicitly immovable: do not move it; flag any invalid commitment.
-    const locks=relevant.filter(s=>started(s,from)||taskById.get(s.taskId)?.movable===false);
+    const locks=relevant.filter(s=>state.reviewOnly||started(s,from)||taskById.get(s.taskId)?.movable===false);
     const forecastLocks=new Map();
     const validation=new Map(tasks.map(t=>[t.id,validateTask(t,state)]));
     function defaultLedgers() {
@@ -192,7 +192,7 @@
     }
     // An immovable obligation can be placed initially; an already accepted position is locked.
     const mayPlace=t=>t.movable!==false||!locks.some(s=>s.taskId===t.id);
-    const movable = tasks.filter(t=>t.remaining>(forecastLocks.get(t.id)||0)&&!validation.get(t.id).length&&mayPlace(t));
+    const movable = state.reviewOnly?[]:tasks.filter(t=>t.remaining>(forecastLocks.get(t.id)||0)&&!validation.get(t.id).length&&mayPlace(t));
     const reasons = new Map();
     function bestFit(map,t,remaining,mode) {
       let best=null, kbest=null;
