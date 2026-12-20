@@ -1,6 +1,8 @@
 package ru.flexweek.planner;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -16,6 +18,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -67,7 +70,11 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient()); // Local JS confirmation/reset dialogs only.
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !request.isForMainFrame() || !INDEX.equals(allowedAsset(request.getUrl()));
+                Uri url = request.getUrl();
+                if (request.isForMainFrame() && request.hasGesture()
+                        && (ORIGIN + PREFIX + INDEX).equals(view.getUrl())
+                        && openSupportMail(url)) return true;
+                return !request.isForMainFrame() || !INDEX.equals(allowedAsset(url));
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -84,6 +91,21 @@ public final class MainActivity extends Activity {
         });
         setContentView(root);
         web.loadUrl(ORIGIN + PREFIX + INDEX);
+    }
+
+    /** Only an explicit tap can hand a single bare email address to the user's mail app. */
+    private boolean openSupportMail(Uri uri) {
+        if (uri == null || !"mailto".equals(uri.getScheme()) || uri.getFragment() != null) return false;
+        String address = uri.getEncodedSchemeSpecificPart();
+        if (address == null || !address.matches("[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9][A-Za-z0-9.-]{0,188}\\.[A-Za-z]{2,24}")) {
+            return false;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_SENDTO, uri));
+        } catch (ActivityNotFoundException ignored) {
+            Toast.makeText(this, "Почтовое приложение не найдено. Скопируй адрес поддержки.", Toast.LENGTH_LONG).show();
+        }
+        return true;
     }
 
     private static String allowedAsset(Uri url) {

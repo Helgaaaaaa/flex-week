@@ -81,3 +81,9 @@ html{scroll-padding-bottom:100px}
  body[data-view=plan] .nav .wrap{max-width:1086px}
  footer{padding-bottom:20px}
 }
+
+#support-dialog{width:min(90vw,420px)}
+#support-address{display:block;width:100%;margin:.35rem 0 .75rem}
+#support-dialog .row{flex-wrap:wrap;gap:.45rem}
+.support-link{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .85rem;border-radius:14px;background:var(--ink);color:#fff;text-decoration:none}
+.support-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
