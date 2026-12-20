@@ -7,8 +7,14 @@ const Alternatives=(()=>{
   }
   function card(c,p){
     const slots=p.sessions.filter(s=>s.taskId===c.taskId&&eligible(s));
+    const best=p.preferred;
+    const match=best&&slots.some(s=>s.start>=best.start&&s.start<best.end&&!state.sessions.some(old=>same(old,s)));
+    const task=taskBy(c.taskId);
+    const reason=match?'Начало совпадает с твоим удачным временем — '+esc(best.name.toLowerCase())+'. За '+best.days+' дн. в это время выполнено '+best.percent+'% плана.':
+      task?.due&&slots.length?'До срока '+dstr(task.due.date)+' · '+fmt(task.due.time)+'.':'';
     const text=c.before.length?esc(c.before.join(', '))+' → '+esc(c.after.join(', ')||'вне плана'):esc(c.after.join(', '));
     return '<li><b>'+esc(c.title)+'</b><br>'+text+
+      (reason?'<small>'+reason+'</small>':'')+
       (slots.length?'<div class="alt-actions"><button data-alternative="'+esc(c.taskId)+'">Другое время</button><button data-edit="'+esc(c.taskId)+'">Изменить задачу</button></div>':'<small>'+esc(c.reason)+'</small>')+'</li>';
   }
   function check(p,source,date,start){

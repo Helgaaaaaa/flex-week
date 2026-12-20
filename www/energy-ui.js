@@ -74,10 +74,19 @@ const EnergyUI=(()=>{
       '<button id="view-energy">Прогноз →</button>'+
       (measured?'<small>Концентрация '+esc(day.levels.cognitive)+' · силы '+esc(day.levels.physical)+' · '+fmt(day.measuredAt)+'</small>':'');
     $('log-energy').onclick=show;$('view-energy').onclick=()=>tab('analytics');
+    const count=PersonalEnergy.recommendations(state).filter(i=>i.pending).length;
+    const link=count?'<button class="energy-link">Мои рекомендации · '+count+' →</button>':'';
+    panel.insertAdjacentHTML('beforeend',link);
     if(proposal?.forecast){
       $('energy-why').hidden=false;
-      $('energy-why').innerHTML='<details><summary>Как учтены силы</summary>'+explain(proposal)+'</details>';
+      $('energy-why').innerHTML=link+'<details><summary>Как учтены силы</summary>'+explain(proposal)+'</details>';
+    }else if(proposal&&count){
+      $('energy-why').hidden=false;
+      $('energy-why').innerHTML=link;
     }
+    for(const b of document.querySelectorAll('.energy-link'))b.onclick=()=>{
+      tab('analytics',false);$('energy-tips').scrollIntoView({block:'start'});
+    };
   }
   function explain(p){
     const show=(name,a,b)=>{
@@ -89,9 +98,53 @@ const EnergyUI=(()=>{
       '<small>100 — полный запас. '+esc(state.profile?.energy??55)+' — твой обычный уровень из настроек. Сегодня учитываем свежую отметку.</small>'+
       '<div class="energy-week">'+p.forecast.slice(0,7).map(f=>{
         const left=p.days.find(d=>d.date===f.date)?.remaining;
-        return '<div><strong>'+dstr(f.date)+'</strong>'+show('Внимание',f.levels.cognitive,left?.cognitive)+show('Силы',f.levels.physical,left?.physical)+'</div>';
+        return '<div><strong>'+dstr(f.date)+'<small>'+esc(f.source.replace('ориентир','из настроек').replace('обычное утро','по утрам').replace('день недели','по истории этого дня'))+'</small></strong>'+show('Внимание',f.levels.cognitive,left?.cognitive)+show('Силы',f.levels.physical,left?.physical)+'</div>';
       }).join('')+'</div>'+
       (p.adjustments.length?'<details><summary>Какие дела требуют больше или меньше сил</summary>'+p.adjustments.map(a=>'<p>'+esc(a.title)+' · за час '+label(a.base)+' → '+label(a.rate)+'</p>').join('')+'</details>':'');
+  }
+  function tips(m){
+    const box=$('energy-tips'),items=PersonalEnergy.recommendations(state,m);
+    const scale=(name,a,b)=>'<div><small>'+name+'</small><b>'+a+(a!==b?' → '+b:'')+'</b></div>';
+    box.innerHTML='<h3>Мои рекомендации</h3>'+
+      (!items.length?'<p>Отмечай внимание и силы до и после похожих дел в три разных дня. Тогда можно будет сравнить нагрузку.</p>':'')+
+      items.map((item,i)=>{
+        const {activity,days,current,next,pending,choice,tasks}=item;
+        const declined=choice?.declined&&!pending&&item.sample;
+        const button=(action,text,primary=false)=>'<button data-tip="'+i+'" data-choice="'+action+'" class="'+(primary?'primary':'')+'">'+text+'</button>';
+        const title=tasks.length?'Для дел вроде «'+esc(tasks[0].title)+'»':'Для следующих дел этого вида';
+        const visible=pending?next:current;
+        return '<article class="energy-tip"><strong>'+esc(activity)+'</strong><small>Отметки за '+days+' дн. из последних 90</small>'+
+          (days<3?'<progress max="3" value="'+days+'"></progress><p>Для новой оценки нужны отметки за три разных дня.</p>':'')+
+          '<p>'+title+' · расход за час</p><div class="energy-compare">'+scale('Внимание',current.cognitive,visible.cognitive)+scale('Силы',current.physical,visible.physical)+'</div>'+
+          (pending?'<p>Сейчас → по отметкам. Чем больше число, тем быстрее устаёшь.</p>'+
+            '<small>Оценка примерная. '+(m.enabled?'Время изменится только после подтверждения плана.':'Прогноз выключен. Выбор сохранится до включения.')+'</small>'+
+            (m.enabled&&tasks.length?'<button data-impact="'+i+'">Что изменится в плане?</button>':'')+
+            '<div class="row">'+button('accept','Применить',true)+button('decline','Оставить как есть')+'</div>':
+            '<p>'+(declined?'Оставили прежнюю оценку. ':choice?.accepted?'Ты выбрал эту оценку. ':'')+(!m.enabled?'Прогноз выключен.':'')+'</p>'+
+            (declined?button('review','Посмотреть снова'):'') )+
+          (choice?.accepted?button('reset','Вернуть исходную оценку'):'')+'</article>';
+      }).join('');
+    for(const b of box.querySelectorAll('[data-impact]'))b.onclick=()=>{
+      const item=items[Number(b.dataset.impact)];
+      const current=Engine.plan(state),next=Engine.plan({...state,energyChoices:PersonalEnergy.decide(state,item,'accept')});
+      const upcoming=p=>p.sessions.filter(s=>point(s.date,s.start)>=cutoff()&&s.date<=state.to);
+      const schedule=(list,t)=>list.filter(s=>s.taskId===t.id).map(s=>dstr(s.date)+' · '+rangeText(s)).join(', ')||'без времени';
+      const a=upcoming(current),z=upcoming(next);
+      const changes=state.tasks.filter(t=>schedule(a,t)!==schedule(z,t));
+      const note=document.createElement('div');
+      note.setAttribute('role','status');
+      note.innerHTML=(changes.length?changes.map(t=>'<p><b>'+esc(t.title)+'</b><br>'+esc(schedule(a,t))+' → '+esc(schedule(z,t))+'</p>').join(''):'<p>Время занятий останется прежним.</p>')+
+        (next.requiredMinutes>next.proposedMinutes?'<p>Без места останется '+(next.requiredMinutes-next.proposedMinutes)+' мин.</p>':'')+
+        '<small>Сравнение двух автоматических планов. Календарь пока не меняется.</small>';
+      b.replaceWith(note);
+    };
+    for(const b of box.querySelectorAll('[data-choice]'))b.onclick=()=>{
+      const item=items[Number(b.dataset.tip)],action=b.dataset.choice;
+      state.energyChoices=PersonalEnergy.decide(state,item,action);
+      if(m.enabled&&item.tasks.length&&['accept','reset'].includes(action)){
+        propose('Оценка сохранена. Проверь расписание перед принятием.');
+      }else{store();renderPlan();report();}
+    };
   }
   function report(){
     const target=$('energy-report');
@@ -115,17 +168,18 @@ const EnergyUI=(()=>{
       'За последние три утра устойчивого снижения не видно.'):'Чтобы заметить усталость, нужны утренние отметки.';
     const log=(state.observations||[]).map((o,i)=>({o,i})).reverse();
     const facts=(state.facts||[]).map((f,i)=>({f,i})).filter(x=>x.f.before).reverse();
-    target.innerHTML='<h2>Запас сил</h2><p>Первая оценка — внимание. Вторая — силы.</p>'+
+    target.innerHTML='<h2>Запас сил</h2><p>Прогноз строится по твоим отметкам. Пропущенные дни не учитываются.</p>'+
       '<div class="row"><button id="energy-add">Новая отметка</button></div>'+
-      '<label class="check"><input type="checkbox" id="learn-energy" '+(m.enabled?'checked':'')+'> Учитывать усталость в плане</label>'+
-      '<h3>Чему научился планировщик</h3><div class="energy-table">'+rows.map(([title,g,min])=>
+      '<label class="check"><input type="checkbox" id="learn-energy" '+(m.enabled?'checked':'')+'> Учитывать прогноз и выбранные оценки в плане</label><div id="energy-tips"></div>'+
+      '<details><summary>На чём основан прогноз'+(m.baseline.days<5?' · утро '+m.baseline.days+' из 5 дн.':'')+'</summary><p>Сначала внимание, затем физические силы.</p><div class="energy-table">'+rows.map(([title,g,min])=>
         '<div><span>'+esc(title)+'</span><b>'+(g?.value?label(g.value,['За ночь','Отдых · 30 мин','Прогулка · 30 мин'].includes(title)):'—')+'</b><small>'+(g?.days||0)+(g?.value?' дн.':' из '+min+' дн.')+'</small></div>').join('')+'</div>'+
-      '<p>'+fatigue+'</p><p>Отмечай силы до и после дела.</p>'+
+      '<p>'+fatigue+'</p></details>'+
       '<h3>'+(m.enabled?'Прогноз на неделю':'Предварительный прогноз')+'</h3>'+explain(preview)+
       '<details><summary>Как работает расчёт</summary><p>Смотрим, сколько сил обычно уходит на дело. Дни без отметок пропускаем. Твои настройки важнее прогноза.</p><p>Это оценка по твоим записям. Менять настройки и исключать нетипичные наблюдения можно в любое время.</p></details>'+
       '<details><summary>Мои наблюдения · '+(log.length+facts.length)+'</summary>'+
       log.map(({o,i})=>'<p>'+esc(o.date)+' · '+names[o.kind]+' · '+(o.before?label(o.before)+' → ':'')+label(o.after)+' <button data-observation="'+i+'">'+(o.excluded?'Учитывать':'Исключить')+'</button></p>').join('')+
       facts.map(({f,i})=>'<p>'+esc(f.date)+' · '+esc(f.activity)+' · '+label(f.before)+' → '+label(f.levels)+' <button data-learning-fact="'+i+'">'+(f.excluded?'Учитывать':'Исключить')+'</button></p>').join('')+'</details>';
+    tips(m);
     $('energy-add').onclick=show;
     $('learn-energy').onchange=e=>{state.learnEnergy=e.target.checked;refresh(state.learnEnergy?'Прогноз учитывается. Проверь новый вариант.':'Применены исходные оценки.');};
     target.querySelectorAll('[data-observation],[data-learning-fact]').forEach(b=>b.onclick=()=>{

@@ -17,6 +17,10 @@ test('Расход за реальный час, несколько записе
  const s=model();
  s.days[0].levels=v(35,55);s.days[0].measuredAt=470;
  s.facts=[work(12),work(13),work(14,65)];
+ const [tip]=E.recommendations(s);
+ assert.equal(tip.pending,true);
+ assert.equal(plan(s).sessions[0].date,date(20));
+ s.energyChoices=E.decide(s,tip,'accept');
  const original=JSON.stringify(s),p=plan(s);
  assert.deepEqual(p.adjustments[0].rate,v(20,3));
  assert.equal(p.sessions[0].date,date(21));
@@ -88,7 +92,7 @@ test('Личный план: самостоятельная отметка, по
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });
-test('Итоги: третье измерение по работе меняет предложение и переживает перезагрузку',{timeout:30000},async()=>{
+test('Итоги: оценка нагрузки меняется только с согласия, выбор сохраняется',{timeout:30000},async()=>{
  const {browser,page,errors}=await startBrowser();
  try{
   page.setDefaultTimeout(5000);
@@ -110,8 +114,42 @@ test('Итоги: третье измерение по работе меняет
     await page.fill('#'+id,String(n));
   }
   await page.click('#save-fact');await page.reload();
-  assert.match(await page.textContent('#energy-why'),/10 \/ 4 → 20 \/ 5/);
+  assert.deepEqual(await page.evaluate(()=>Engine.plan(state).adjustments),[]);
+  await page.setViewportSize({width:375,height:812});
+  await page.click('.energy-link:visible');
+  await page.click('[data-impact]');
+  assert.match(await page.textContent('#energy-tips'),/Календарь пока не меняется/);
+  assert.deepEqual(await page.evaluate(()=>Engine.plan(state).adjustments),[]);
+  await page.click('[data-choice="decline"]');
+  await page.reload();await page.click('#tab-analytics');
+  assert.equal(await page.locator('[data-choice="accept"]').count(),0);
+  await page.click('[data-choice="review"]');
+  await page.click('[data-choice="accept"]');
+  await page.reload();
+  assert.deepEqual(await page.evaluate(()=>Engine.plan(state).adjustments[0].rate),v(20,5));
+  await page.click('#tab-analytics');
+  await page.click('[data-choice="reset"]');
+  assert.deepEqual(await page.evaluate(()=>Engine.plan(state).adjustments),[]);
   assert.deepEqual(await page.evaluate(()=>[state.facts.length,state.tasks[0].remaining,state.tasks[0].rate.cognitive]),[3,60,10]);
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
+});
+
+test('Поправки независимы, новые отметки не перезаписывают согласованное значение',()=>{
+ const s=model();
+ s.tasks.push({...s.tasks[0],id:'b',activity:'текст'});
+ s.facts=[12,13,14].flatMap(i=>[work(i),{...work(i,15),activity:'текст',key:'other'+i}]);
+ const [first,second]=E.recommendations(s);
+ s.energyChoices=E.decide(s,first,'accept');
+ s.energyChoices=E.decide(s,second,'decline');
+ assert.equal(E.recommendations(s).some(i=>i.pending),false);
+ s.facts.push(...[15,16,17,18].map(i=>work(i,30)));
+ const [tip]=E.recommendations(s);
+ assert.equal(tip.pending,true);
+ assert.equal(tip.current.cognitive,20);
+ assert.equal(tip.next.cognitive,30);
+ assert.deepEqual(plan(s).adjustments.map(a=>a.rate),[v(20,3)]);
+ s.energyChoices=E.decide(s,tip,'decline');
+ assert.equal(E.recommendations(s).some(i=>i.pending),false);
+ assert.equal(plan(s).adjustments[0].rate.cognitive,20);
 });

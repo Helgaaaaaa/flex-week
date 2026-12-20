@@ -102,18 +102,50 @@
     }
     return result;
   }
-  function adaptTasks(tasks,m){
+  // The estimate and the value approved by the user have separate lifetimes.
+  function effective(base,rate){
+    return pair(k=>rate?.[k]>0?rate[k]:base[k]);
+  }
+  function sameRate(a,b){return keys.every(k=>a?.[k]===b?.[k]);}
+  function recommendations(state,m=analyze(state)){
+    const groups=new Map();
+    for(const t of state.tasks){
+      if(!t.activity||t.manualRate||!valid(t.rate))continue;
+      if(!groups.has(t.activity))groups.set(t.activity,[]);
+      groups.get(t.activity).push(t);
+    }
+    const items=[];
+    for(const [activity,all] of groups){
+      const tasks=all.filter(t=>t.status==='active'&&t.remaining>0);
+      const sample=m.rates['work:'+activity],choice=state.energyChoices?.['work:'+activity];
+      if(!sample&&!choice)continue;
+      const base=(tasks[0]||all[0]).rate;
+      const current=effective(base,choice?.accepted);
+      const next=effective(base,sample?.value);
+      const changed=(tasks.length?tasks:all).some(t=>!sameRate(effective(t.rate,choice?.accepted),effective(t.rate,sample?.value)));
+      const pending=!!sample?.value&&changed&&!sameRate(sample.value,choice?.declined);
+      items.push({activity,days:sample?.days||0,base,current,next,tasks,choice,pending,sample:sample?.value});
+    }
+    return items.sort((a,b)=>Number(b.pending)-Number(a.pending));
+  }
+  function decide(state,item,action){
+    const choices={...state.energyChoices},key='work:'+item.activity;
+    if(action==='reset')delete choices[key];
+    else if(action==='accept'&&item.sample)choices[key]={accepted:item.sample};
+    else if(action==='decline'&&item.sample)choices[key]={accepted:choices[key]?.accepted,declined:item.sample};
+    else if(action==='review')choices[key]={accepted:choices[key]?.accepted};
+    return choices;
+  }
+  function adaptTasks(tasks,m,choices){
     return tasks.map(t=>{
-      const sample=m.rates['work:'+t.activity];
-      if(!sample?.value||t.manualRate||!valid(t.rate))return t;
-      // Preserve custom estimates and never infer that work replenishes a resource.
-      const rate=pair(k=>sample.value[k]>0?sample.value[k]:t.rate[k]);
-      return {...t,rate};
+      const approved=choices?.['work:'+t.activity]?.accepted;
+      if(!approved||t.manualRate||!valid(t.rate))return t;
+      return {...t,rate:effective(t.rate,approved)};
     });
   }
   function schedule(state,solve){
     if(state.demo||!state.learnEnergy)return solve(state);
-    const m=analyze(state),tasks=adaptTasks(state.tasks,m);
+    const m=analyze(state),tasks=adaptTasks(state.tasks,m,state.energyChoices);
     const adjustments=tasks.filter((t,i)=>t.status==='active'&&t.remaining>0&&keys.some(k=>t.rate?.[k]!==state.tasks[i].rate?.[k]))
       .map(t=>({title:t.title,rate:t.rate,base:state.tasks.find(x=>x.id===t.id).rate}));
     let forecast=predict(state,m),plan;
@@ -142,7 +174,7 @@
     }
     return {...plan,forecast,adjustments};
   }
-  const api={analyze,predict,adaptTasks,schedule,valid};
+  const api={analyze,predict,adaptTasks,schedule,valid,recommendations,decide};
   if(typeof module!=='undefined')module.exports=api;
   root.PersonalEnergy=api;
 })(globalThis);
