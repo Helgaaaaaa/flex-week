@@ -10,7 +10,7 @@ const showcase=process.argv.includes('--showcase');
 let page=fs.readFileSync(path.join(www,'index.html'),'utf8');
 if(showcase){
   page=page.replace('<title>Гибкая неделя</title>','<title>Гибкая неделя · Заполненный пример</title><link rel="stylesheet" href="showcase.css"><script defer src="showcase.js"></script>');
-}else page=page.replace('<div id="analytics-content">','<p><a href="example-week.html" target="_blank" rel="noopener">Открыть заполненную неделю в отдельном окне</a></p><div id="analytics-content">');
+}
 page=page.replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_match,name)=>{
   const text=read(name);if(/<\/style/i.test(text))throw Error(name);
   css.push(csp(text));return '<style>'+text+'</style>';
