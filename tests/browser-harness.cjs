@@ -33,7 +33,7 @@ function browserPath(chromium, env=process.env) {
   }
 }
 
-async function startBrowser(welcome=false) {
+async function startBrowser(welcome=false, customize) {
   let chromium;
   try { ({chromium}=require('playwright')); }
   catch { throw new Error('Для браузерных тестов нужен Playwright: npm install; npx playwright install chromium'); }
@@ -49,6 +49,7 @@ async function startBrowser(welcome=false) {
     const unexpected = [];
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
+      if(await customize?.(route,url))return;
       if (url.origin !== origin || route.request().method() !== 'GET') {
         unexpected.push(route.request().url());
         return route.abort();

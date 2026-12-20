@@ -37,14 +37,16 @@ const slotLabel=s=>dstr(s.date)+' · '+fmt(s.start)+'–'+fmt(s.end);
 const round=x=>x==null?'?':Number(x.toFixed(2));
 const obj=k=>state.days.find(d=>d.date===k);
 let state=fresh(),proposal=null,currentTab='plan',editing=null,serial=0,local=true;
-try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p?.resources?.length&&p?.history&&Array.isArray(p.tasks))state=p;}catch{local=false;}
+const launchDemo=LaunchDemo.active&&!globalThis.WeekExample;
+const planStorage=launchDemo?LaunchDemo.storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)};
+try{const p=JSON.parse(planStorage.getItem(KEY)||'null');if(p?.resources?.length&&p?.history&&Array.isArray(p.tasks))state=p;}catch{local=false;}
 if(globalThis.WeekExample)state=WeekExample.seed();
 let undoState=null;
 function store(){
   undoState=null;$('undo-panel').hidden=true;
   state.pending=!!proposal;
   globalThis.Reminders?.refresh();
-  try{localStorage.setItem(KEY,JSON.stringify(state));local=true;}catch{local=false;}
+  try{planStorage.setItem(KEY,JSON.stringify(state));local=true;}catch{local=false;}
 }
 function uid(){return 't'+Date.now().toString(36)+(++serial).toString(36);}
 function say(message){const notice=$('notice');notice.textContent=message+(local?'':' Сохранение на устройстве недоступно.');notice.hidden=!notice.textContent;}
@@ -193,7 +195,7 @@ function renderFixed(){
 }
 function renderAnalytics(){EnergyUI.report();renderRhythm(); globalThis.PlanAnalytics?.render($('analytics-content'),state); }
 function render(){$('saved-result').hidden=true;globalThis.Reminders?.refresh();renderPlan();renderTasks();renderFacts();renderFixed();if(currentTab==='analytics')renderAnalytics();}
-function propose(message){advance();proposal=Engine.plan(state);store();render();tab('plan');say(message||'Предложение обновилось. Прежний план пока не менялся.');}
+function propose(message){advance();proposal=Engine.plan(state);store();render();tab('plan');LaunchDemo.reach('proposal_shown');say(message||'Предложение обновилось. Прежний план пока не менялся.');}
 function saveClear(message){proposal=null;store();render();say(message);}
 function parts(s,withDate=false){
   if(!s.trim())return {ranges:[],errors:[]};
@@ -298,6 +300,7 @@ $('accept-plan').onclick=()=>{
   state.rejected=clone(proposal.conflicts);
   state.issues=[...proposal.warnings,...proposal.days.flatMap(d=>d.fixedConflicts.map(x=>dstr(d.date)+': '+x))];
   window.scrollTo(0,0);
+  LaunchDemo.reach('plan_accepted');
   saveClear('План сохранён.'+(state.rejected.length||state.issues.length?' Проверь ограничения.':''));
 };
 $('reject-plan').onclick=()=>{
@@ -441,6 +444,7 @@ function advance(){
   return changed;
 }
 function switchProfile(demo,created){
+  if(launchDemo&&!demo){location.assign(location.pathname);return;}
   if(!created&&demo===state.demo){
     if(!demo){tab('plan');return;}
     if(!confirm('Начать учебный пример заново? Удалятся только учебные записи.'))return;
@@ -448,9 +452,9 @@ function switchProfile(demo,created){
   }
   let other;
   try{
-    other=created||JSON.parse(localStorage.getItem(profileKey(demo))||'null');
+    other=created||JSON.parse(planStorage.getItem(profileKey(demo))||'null');
     if(!other&&!demo){$('setup').showModal();return;}
-    localStorage.setItem(profileKey(state.demo),JSON.stringify(state));
+    planStorage.setItem(profileKey(state.demo),JSON.stringify(state));
   }catch{say('Не удалось сохранить текущий план. Проверь доступ к хранилищу браузера.');return;}
   state=other||fresh(demo);CalendarImport.normalize(state);editing=null;
   document.querySelectorAll('form').forEach(f=>f.reset());$('task-form').hidden=true;
@@ -670,5 +674,15 @@ document.addEventListener('visibilitychange',()=>{
 });
 Alternatives.init();CalendarImport.init();Today.init();fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
+if(launchDemo)LaunchDemo.init({
+  personal:location.pathname,
+  hasWork:()=>!!(proposal||state.history.length||state.tasks.some(t=>t.urgent)),
+  suggest:()=>{
+    if(proposal)return;
+    editTask();
+    $('task-sample').click();
+    $('activate-task').click();
+  }
+});
 globalThis.WeekExample?.start();
 

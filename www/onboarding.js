@@ -47,7 +47,7 @@ const Onboarding=(()=>{
     $('onboarding-help').onclick=()=>open(true);
     dialog.oncancel=event=>{event.preventDefault();leave();};
     $('setup').addEventListener('close',()=>{if(dialog.open&&!replay&&!state.demo)leave();});
-    if(globalThis.WeekExample||!state.demo||state.history.length||state.facts.length)return;
+    if(globalThis.WeekExample||globalThis.LaunchDemo?.active||!state.demo||state.history.length||state.facts.length)return;
     let first=true;
     try{first=!localStorage.getItem(KEY)&&!localStorage.getItem(key);}catch{}
     if(first)open(false);

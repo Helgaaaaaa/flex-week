@@ -17,12 +17,12 @@ header{height:100px;border-bottom:1px solid #fff9}
 .mark i{height:6px;border-radius:3px;background:#1a4958;width:21px}
 .mark i:nth-child(2){margin-left:9px;background:#258a79}
 header small,footer{font-size:14px;color:#425d67}
-main{flex:1;display:grid;grid-template-columns: .95fr 1.05fr;gap:6%;align-items:center;padding:64px 0 90px}
+main{flex:1;display:grid;grid-template-columns: .95fr 1.05fr;gap:6%;align-items:center;padding:48px 0 64px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(39px,4.85vw,62px);line-height:1.04;font-weight:620;letter-spacing:-.055em}
 .copy p{color:#374f59;font-size:clamp(17px,1.5vw,20px);line-height:1.55;max-width:435px;margin:26px 0 34px}
 .cta{display:inline-flex;gap:42px;text-decoration:none;background:#183642;color:white;padding:16px 24px;border-radius:15px;font-weight:550;box-shadow:0 10px 24px #172e4115}
-.cta:hover{background:#215065}
+.subcta{display:inline-block;margin-top:12px;color:#234b5b;text-underline-offset:3px}.steps{padding-left:1.2em;margin:19px 0 0;color:#374f59;font-size:15px}.steps li+li{margin-top:5px}.cta:focus-visible,.subcta:focus-visible{outline:2px solid #256586;outline-offset:3px}.cta:hover{background:#215065}
 .cta span{font-size:24px;line-height:1}
 .example{padding:clamp(20px,2.4vw,36px);background:#ffffffa8;border:1px solid #fff;border-radius:26px;box-shadow:0 28px 65px -20px #31668033;backdrop-filter:blur(20px)}
 .top{gap:14px;flex-wrap:wrap}
@@ -58,8 +58,10 @@ footer{justify-content:center;text-align:center;font-size:13px}footer span:last-
 <header><div class="logo"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Планы?</div><small>Без регистрации</small></header>
 <main><div class="copy">
 <h1>Планы меняются.<br>Отдых остаётся.</h1>
-<p>Добавьте срочное дело. Планировщик учтёт ваши силы, встречи и перерывы, а затем предложит, что перенести. Решение за вами.</p>
-<a class="cta" href="index.html">Открыть планировщик <span aria-hidden="true">→</span></a>
+<p>Планировщик для студентов и тех, кто сам распределяет проектную работу. Если появляется срочное дело, «Планы?» предлагает, что перенести с учётом сроков и запаса сил.</p>
+<a class="cta" href="index.html?demo=1">Попробовать на примере <span aria-hidden="true">→</span></a>
+<ol class="steps"><li>Добавь срочное дело из примера.</li><li>Посмотри, что перенесётся, и реши, принимать ли план.</li></ol>
+<a class="subcta" href="index.html">Открыть личный планировщик</a>
 </div>
 <section class="example" aria-label="Пример переноса задач">
 <input type="radio" name="version" id="old"><input type="radio" name="version" id="new" checked>

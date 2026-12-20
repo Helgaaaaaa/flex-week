@@ -29,6 +29,6 @@ const landing=fs.readFileSync(path.join(www,'landing.html'),'utf8');
 if(!showcase&&path.basename(target)!=='landing.html'){
   require('node:child_process').execFileSync(process.execPath,[__filename,path.join(path.dirname(target),'example-week.html'),'--showcase']);
   fs.writeFileSync(path.join(path.dirname(target),'landing.html'),
-    landing.replace('href="index.html"','href="'+encodeURIComponent(path.basename(target))+'"'));
+    landing.replaceAll(/href="index\.html(?=[?"])/g,'href="'+encodeURIComponent(path.basename(target))));
 }
 console.log(target);

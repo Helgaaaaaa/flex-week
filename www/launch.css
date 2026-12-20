@@ -1,0 +1,9 @@
+
+.launch-demo{display:grid;gap:12px;margin-block:0 12px}
+.launch-demo[hidden],.launch-demo [hidden]{display:none}
+.launch-demo h2,.launch-demo p{margin:0}
+.launch-demo details{padding:10px 12px;border:1px solid currentColor;border-radius:12px}
+.launch-demo summary{cursor:pointer}
+.launch-demo details p,.launch-demo details .row{margin-top:9px}
+.launch-demo a{color:inherit;text-underline-offset:3px}
+.launch-demo>.row{align-items:center}
