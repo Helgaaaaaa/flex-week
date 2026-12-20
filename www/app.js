@@ -125,7 +125,7 @@ function renderPlan(){
     const diagnostics=p.warnings;
     const hard=p.days.some(d=>d.fixedConflicts.length);
     $('proposal-list').innerHTML='<p><b>'+p.proposedMinutes+' из '+p.requiredMinutes+' мин</b> размещено.</p><details'+(used?' open':'')+'><summary>Свободное время, отдых и резерв</summary><p>'+available+' мин доступно после ограничений.</p>'+
-      '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b> · отдых и еда '+rest+' мин, не передвигается.</p></details>'+
+      '<p><b>'+ (reserve?'Резерв: использовано '+used+' мин, осталось '+(reserve-used)+' мин':'Резерв не задан')+'</b> · отдых '+rest+' мин, не передвигается.</p></details>'+
       (changes.length?'<ul class="compact">'+changes.map(c=>'<li><b>'+esc(c.title)+'</b><br>'+esc(c.before.join(', ')||'вне плана')+' → '+esc(c.after.join(', ')||'вне плана')+'<br><small>'+esc(c.reason)+'</small></li>').join('')+'</ul>':(p.conflicts.length?'':info('Расписание не изменится.')))+
       p.conflicts.map(problemCard).join('')+
       (hard?'<div class="alert"><b>План нельзя принять:</b> встречи или перерывы совпали. Проверь их в настройках.</div>':'')+
@@ -139,7 +139,7 @@ function renderPlan(){
   const visible=state.days.filter(d=>selected.has(d.date)||dates(state.from.date,plusDays(state.from.date,6)).includes(d.date));
   $('calendar').innerHTML=visible.map(d=>{
     const blocks=[
-      ...d.rest.map(r=>({...r,label:'Отдых',cls:'rest'})),...(d.meals||[]).map(r=>({...r,label:r.title,cls:'rest'})),
+      ...d.rest.map(r=>({...r,label:'Отдых',cls:'rest'})),
       ...d.fixed.map(r=>({...r,label:r.title,cls:'fixed'})),
       ...ScheduleTimeline.dayInfo(state,d.date,state.sessions).reserved.map(r=>({...r,label:'Резерв гибкости',cls:'reserve'})),
       ...state.sessions.filter(s=>s.date===d.date).map(s=>({...s,label:taskBy(s.taskId)?.title??'Задача',cls:'task'}))].sort((a,b)=>a.start-b.start);
@@ -421,7 +421,7 @@ function templateDay(date,profile){
   const day=makeDay(date);
   const weekend=[0,6].includes(new Date(date+'T00:00:00Z').getUTCDay());
   day.windows=profile.weekends&&weekend?[]:[iv(profile.start,profile.end)];
-  day.rest=clone(profile.rest);day.meals=clone(profile.meals||[]);
+  day.rest=clone(profile.rest);
   day.template=true;day.levels=levels(profile.energy,profile.energy);
   return day;
 }
@@ -462,7 +462,7 @@ $('setup-form').onsubmit=e=>{
     $('setup-error').textContent='Проверь часы работы и перерыв, например 13:00–14:00.';return;
   }
   const personal=fresh(false);
-  personal.profile={start,end,weekends:$('weekends').checked,energy:numeric('base-energy'),rest:pause.ranges,meals:$('setup-meals').checked?clone(Meals.defaults):[]};
+  personal.profile={start,end,weekends:$('weekends').checked,energy:numeric('base-energy'),rest:pause.ranges};
   personal.adapt=$('allow-rhythm').checked;personal.learnEnergy=$('allow-energy').checked;
   personal.to=plusDays(personal.from.date,13);
   personal.days=dates(personal.from.date,personal.to).map(d=>templateDay(d,personal.profile));
@@ -663,9 +663,6 @@ document.addEventListener('visibilitychange',()=>{
     advance();propose('Новый день. Проверь обновлённое расписание.');fillSettings();
   }
 });
-$('meal-close').onclick=()=>$('meal-dialog').close();
-$('meal-save').onclick=Meals.save;
-$('meals-open').onclick=$('meal-settings').onclick=()=>Meals.open(state.from.date);
 Today.init();fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
 

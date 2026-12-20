@@ -8,10 +8,8 @@ globalThis.DayRail=(()=>{
     const end=Math.ceil(Math.max(...items.map(x=>x.end))/60)*60;
     const box=document.createElement('div');
     box.className='rail-box';
-    box.innerHTML='<div class="rail-top"><strong>Мой день</strong><button type="button">Приёмы пищи</button></div><div class="rail-scroll"><div class="rail-line"></div></div><div class="rail-controls" hidden></div><div class="rail-note" role="status"></div>';
-    const [meal,scroll,line,controls,note]=['button','.rail-scroll','.rail-line','.rail-controls','.rail-note'].map(q=>box.querySelector(q));
-    meal.onclick=()=>Meals.open(date);
-    meal.hidden=!info.day||date<state.from.date||preview;
+    box.innerHTML='<div class="rail-top"><strong>Мой день</strong></div><div class="rail-scroll"><div class="rail-line"></div></div><div class="rail-controls" hidden></div><div class="rail-note" role="status"></div>';
+    const [scroll,line,controls,note]=['.rail-scroll','.rail-line','.rail-controls','.rail-note'].map(q=>box.querySelector(q));
     line.style.minWidth=Math.max(360,(end-base)*1.55)+'px';
     const pct=m=>100*m/(end-base)+'%';
     function position(el,r){
@@ -201,50 +199,4 @@ globalThis.DayRail=(()=>{
     return box;
   }
   return {build};
-})();
-'use strict';
-const Meals=(()=>{
-  const defaults=[{title:'Завтрак',start:480,end:510},{title:'Обед',start:780,end:810},{title:'Ужин',start:1140,end:1170}];
-  let date;
-  function open(d){
-    date=d;
-    const day=obj(d);
-    if(!day)return;
-    $('meal-date').textContent='Приёмы пищи · '+dstr(d);
-    $('meal-error').textContent='';
-    const set=day.meals??defaults;
-    $('meal-days').checked=day.meals==null&&!!state.profile;
-    $('meal-fields').replaceChildren();
-    defaults.forEach((v,i)=>{
-      const row=document.createElement('div'),m=set.find(r=>r.title===v.title);
-      row.innerHTML='<label class="check"><input type="checkbox">'+v.title+'</label><input type="time" aria-label="'+v.title+' с"><input type="time" aria-label="'+v.title+' до">';
-      const [on,a,b]=row.querySelectorAll('input');
-      on.checked=!!m;a.value=fmt((m||v).start);b.value=fmt((m||v).end);
-      on.onchange=()=>{a.disabled=b.disabled=!on.checked;};on.onchange();
-      $('meal-fields').append(row);
-    });
-    $('meal-dialog').showModal();
-  }
-  function save(){
-    const ranges=[];
-    const error=msg=>$('meal-error').textContent=msg;
-    for(const [i,row] of [...$('meal-fields').children].entries()){
-      const [on,a,b]=row.querySelectorAll('input');
-      if(!on.checked)continue;
-      const start=minute(a.value),end=minute(b.value);
-      if(start==null||end==null||start>=end||ranges.some(m=>start<m.end&&end>m.start))return error('Проверь начало и конец. Приёмы пищи не должны пересекаться.');
-      ranges.push({title:defaults[i].title,start,end});
-    }
-    const all=$('meal-days').checked;
-    const days=state.days.filter(d=>all?d.date>=state.from.date:d.date===date);
-    for(const d of days){
-      const clash=d.fixed.find(f=>ranges.some(m=>f.start<m.end&&f.end>m.start));
-      if(clash)return error(dstr(d.date)+' · в это время «'+clash.title+'». Выбери другие часы.');
-    }
-    if(all&&state.profile)state.profile.meals=clone(ranges);
-    days.forEach(d=>d.meals=clone(ranges));
-    $('meal-dialog').close();
-    propose('Время для еды сохранено. Проверь, нужно ли перенести дела.');
-  }
-  return {defaults,open,save};
 })();

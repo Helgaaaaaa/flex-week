@@ -38,8 +38,7 @@
     const day=state.days.find(d=>d.date===date);
     const task=sessions.filter(s=>s.date===date&&valid(s)).map(s=>({...s,kind:'task',title:state.tasks.find(t=>t.id===s.taskId)?.title??'Задача'}));
     const fixed=(day?.fixed??[]).filter(valid).map(s=>({...s,kind:'fixed',title:s.title||'Фиксированное событие'}));
-    const meals=(day?.meals||[]).map(s=>({...s,kind:'meal'}));
-    const rest=[...cut(day?.rest||[],meals).map(s=>({...s,kind:'rest',title:'Отдых'})),...meals];
+    const rest=(day?.rest||[]).filter(valid).map(s=>({...s,kind:'rest',title:'Отдых'}));
     const reserve=(day?.reserve??[]).filter(valid).map(s=>({...s,kind:'reserve',title:'Резерв гибкости'}));
     const windows=merge(day?.windows??[]);
     const working=cut(windows,rest);

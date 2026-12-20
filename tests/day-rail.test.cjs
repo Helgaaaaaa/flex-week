@@ -6,7 +6,6 @@ async function openDay(page){
     const d='2026-12-10';
     state.tasks=['Зачёт','Письмо','Презентация'].map((title,i)=>({...state.tasks[0],id:'abc'[i],title,remaining:[30,10,60][i],min:5,max:120,windows:[],rate:levels(2,2)}));
     state.sessions=[540,570,580].map((start,i)=>({taskId:state.tasks[i].id,date:d,start,end:start+state.tasks[i].remaining}));
-    state.days[1].meals=clone(Meals.defaults);
     store();render();
   });
   await page.click('#tab-calendar');
@@ -52,13 +51,10 @@ test('Части — 120 минут на три занятия, завершен
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
-test('Чат, перерывы на еду и понятная нехватка времени',async()=>{
+test('Чат и понятная нехватка времени',async()=>{
   const {browser,page,errors}=await startBrowser();
   try{
     page.setDefaultTimeout(5000);
-    await page.click('#tab-calendar');await page.click('#meals-open');await page.check('#meal-days');await page.click('#meal-save');
-    assert.equal(await page.evaluate(()=>state.days[1].meals.length),3);
-    await page.click('#accept-plan');
     await page.click('#chat-open');await page.fill('#transcript','Я хочу сегодня утром написать письмо');
     await page.press('#transcript','Enter');
     assert.match(await page.innerText('#voice-chat'),/Сколько времени/);
@@ -71,13 +67,13 @@ test('Чат, перерывы на еду и понятная нехватка 
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 });
-test('Мышь и касание — перенос, растяжение края, защита обеда',async()=>{
+test('Мышь и касание — перенос, растяжение края, защита отдыха',async()=>{
   const {browser,page,context,errors}=await startBrowser();
   try{
     page.setDefaultTimeout(5000);
     await openDay(page);
     const line=page.locator('.rail-line'),job=page.locator('.rail-job').last();
-    const scale=(await line.boundingBox()).width/720;
+    const scale=(await line.boundingBox()).width/660;
     let r=await job.boundingBox();
     const touch=await context.newCDPSession(page);
     const send=(type,x)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:r.y+22}]:[]});
