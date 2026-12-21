@@ -2,7 +2,7 @@
 
 Личный планировщик с переносом задач между днями. Когда появляется срочное дело, можно сравнить два расписания, увидеть нехватку времени или сил, принять перенос и записать реальный результат. Расчёт локальный.
 
-**[Открыть «Планы?»](https://helgaaaaaa.github.io/flex-week/)** · [Быстрый пример](https://helgaaaaaa.github.io/flex-week/app.html?demo=1)
+**[Открыть «Планы?»](https://plany-app.ru/)** · [Быстрый пример](https://helgaaaaaa.github.io/flex-week/app.html?demo=1)
 
 [План запуска](docs/launch-plan.md) · [События и согласие](docs/launch-analytics.md) · [Материалы Product Radar](docs/product-radar.md) · [Деплой](docs/deploy.md)
 
