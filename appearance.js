@@ -6,7 +6,7 @@
   const apply=value=>{
     const theme=value==='dark'?'dark':'light';
     root.dataset.theme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#17263a':'#d9e7f6');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#17263a':'#f9fbf7');
     for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.appearance===theme));
   };
   let saved=null;

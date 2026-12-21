@@ -7,3 +7,6 @@
 .launch-demo details p,.launch-demo details .row{margin-top:9px}
 .launch-demo a{color:inherit;text-underline-offset:3px}
 .launch-demo>.row{align-items:center}
+#web-consent label[hidden],#launch-allow[hidden]{display:none}
+
+#plan-backup[hidden],#web-consent[hidden]{display:none}#plan-backup summary{font-weight:700;cursor:pointer}#plan-backup input{box-sizing:border-box;max-width:100%;margin-block:8px}#plan-backup button{width:100%}#web-consent label{display:block;padding:8px 0}#agree-stats{width:20px;height:20px;vertical-align:middle}.web-privacy{text-align:center;font-size:.85rem;padding:10px 0}.web-privacy a{color:inherit}
