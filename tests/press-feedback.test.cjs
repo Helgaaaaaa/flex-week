@@ -62,7 +62,7 @@ test('standalone example: touch lights a step, release leaves a quiet selection,
     assert.deepEqual(errors,[]);
   }finally{
     await browser.close();
-    for(const name of ['week.html','landing.html','example-week.html'])
+    for(const name of ['week.html','landing.html','example-week.html','privacy.html','consent.html','privacy.css'])
       await fs.unlink(join(dir,name)).catch(e=>{if(e.code!=='ENOENT')throw e;});
     await fs.rmdir(dir);
   }

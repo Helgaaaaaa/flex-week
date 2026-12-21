@@ -106,7 +106,7 @@ test('Автономный HTML — код напоминаний запуска
     assert.deepEqual(errors,[]);
   }finally{
     await browser.close();
-    for(const name of ['week.html','landing.html','example-week.html']){
+    for(const name of ['week.html','landing.html','example-week.html','privacy.html','consent.html','privacy.css']){
       await fs.unlink(require('node:path').join(dir,name)).catch(error=>{if(error.code!=='ENOENT')throw error;});
     }
     await fs.rmdir(dir);

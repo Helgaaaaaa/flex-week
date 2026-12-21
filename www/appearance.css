@@ -1,17 +1,20 @@
 /* A quieter canvas and a distinct role for each accent. */
 :root{
-  --ui-page:#e7edf5;--ui-surface:#fff;--ui-raised:#f1f5fa;--ui-field:#fbfdff;
-  --ui-line:#b5c5d5;--ui-copy:#17283c;--ui-muted:#40576d;
-  --ui-action:#235584;--ui-on-action:#fff;--ui-focus:#1761a1;
-  --ui-selected:#dcecff;--ui-selected-ink:#173e63;
-  --ui-teal:#daf1e9;--ui-teal-ink:#164f42;--ui-lavender:#ece5fb;--ui-lavender-ink:#493777;
+  /* Light tint of the landing page gradient. */
+  --day-gradient:radial-gradient(ellipse at 2% 2%, #f0f9df, transparent 56%), radial-gradient(ellipse at 98% 20%, #e5f5f6, transparent 54%), #f9fbf7;
+  --ui-page:#f5f9f4;--ui-surface:#fff;--ui-raised:#edf8f3;--ui-field:#fbfffd;
+  --ui-line:#cadbd2;--ui-copy:#152d26;--ui-muted:#405e55;
+  --ui-action:#4c7066;--ui-on-action:#fff;--ui-focus:#396757;
+  --ui-selected:#eff6ef;--ui-selected-ink:#294c40;
+  --ui-teal:#edf7f1;--ui-teal-ink:#164f42;--ui-lavender:#ece5fb;--ui-lavender-ink:#493777;
   --ui-amber:#fff0d5;--ui-amber-ink:#6d4615;--ui-rose:#fce7e4;--ui-rose-ink:#802f34;
 }
-body{background:radial-gradient(ellipse at 92% 0%,#d0e9e9,transparent 52%),linear-gradient(150deg,#d9e7f6,var(--ui-page) 60%) fixed}
-.card,.vst,.pa-card,.daily-review,.task-row,.energy-tip{background:var(--ui-surface);border-color:var(--ui-line);box-shadow:0 6px 19px #1a345710}
-.settings-hero,.pa-history .pa-hero,.pa-summary{background:linear-gradient(140deg,#d8ebff,#caf0e5);border-color:#9bbbd3}
-#plan-section #next-session,.daily-focus{background:linear-gradient(125deg,#d6e8fe,#e4f4f4);border-color:#9bbbd3}
-#proposal{background:var(--ui-teal);border-color:#8bbdb0}
+body{background:var(--day-gradient);background-attachment:fixed}
+.card,.vst,.pa-card,.daily-review,.task-row,.energy-tip{background:var(--ui-surface);border-color:var(--ui-line);box-shadow:0 6px 19px #18463510}
+.settings-hero,.pa-history .pa-hero,.pa-summary{background:linear-gradient(140deg,#f8fbed,#eef8f6);border-color:#d5e4dd}
+#plan-section #next-session,.daily-focus{background:linear-gradient(125deg,#f9fcf3,#f2faf8);border-color:#d5e4dd}
+[data-theme=light] #plan-section #chat-open{background:var(--ui-selected);color:var(--ui-selected-ink);border-color:#d5e4dd}
+#proposal{background:var(--ui-teal);border-color:#bacec4}
 #proposal-list .fix-card{border:1px solid #d5b17b}
 .daily-tools b{color:var(--ui-copy);font-weight:770}
 .daily-tools button{border-color:var(--ui-line);background:var(--ui-surface)}
@@ -20,7 +23,7 @@ body{background:radial-gradient(ellipse at 92% 0%,#d0e9e9,transparent 52%),linea
 .nav button[aria-current=page] .tab-icon circle{fill:var(--ui-action)}
 button.primary,.proposal button.primary,#setup-form .primary,#plan-section #add-urgent{background:var(--ui-action);color:var(--ui-on-action)}
 @media(hover:hover) and (pointer:fine){
- button.primary:hover,.proposal button.primary:hover,#setup-form .primary:hover,#plan-section #add-urgent:hover{background:#1b426a}
+ button.primary:hover,.proposal button.primary:hover,#setup-form .primary:hover,#plan-section #add-urgent:hover{background:#24483e}
 }
 .theme-card h3{margin:0}
 .theme-card p{margin:5px 0 11px}

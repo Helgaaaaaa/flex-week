@@ -25,6 +25,7 @@ page=page.replace("script-src 'self'; style-src 'self';","script-src "+js.map(cs
 if(/<script\b[^>]+\bsrc=|<link\b[^>]+\brel="stylesheet"/i.test(page))throw Error('Unbundled style or script');
 const target=path.resolve(process.argv[2]||path.resolve(__dirname,'../build/flex-week.html'));
 fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,page);
+for(const name of ['privacy.html','consent.html','privacy.css'])fs.copyFileSync(path.join(www,name),path.join(path.dirname(target),name));
 const landing=fs.readFileSync(path.join(www,'landing.html'),'utf8');
 if(!showcase&&path.basename(target)!=='landing.html'){
   require('node:child_process').execFileSync(process.execPath,[__filename,path.join(path.dirname(target),'example-week.html'),'--showcase']);
