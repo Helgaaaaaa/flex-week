@@ -1,7 +1,7 @@
 'use strict';
 {
   // Set a public support alias approved for distribution. Leave blank in unpublished builds.
-  const SUPPORT_EMAIL = 'gonikk29@gmail.com';
+  const SUPPORT_EMAIL = 'ts.product.sup@yandex.ru';
   const isEmail=/^[A-Za-z0-9._+-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9.-]{0,187}[A-Za-z0-9])?\.[A-Za-z]{2,24}$/;
   const dialog=document.querySelector('#support-dialog');
   const contact=document.querySelector('#support-contact');
