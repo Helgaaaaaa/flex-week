@@ -28,6 +28,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
 
 /** Planner content stays on a local asset origin; demo metrics use an isolated native transport. */
 public final class MainActivity extends Activity {
@@ -36,19 +40,22 @@ public final class MainActivity extends Activity {
     private static final String INDEX = "index.html";
     private static final String ORIGIN = "https://" + HOST;
     private static final String CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            + "img-src 'self' data:; font-src 'self'; connect-src 'self' https://plany-flex-week.goatcounter.com/count; "
+            + "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
             + "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'";
     private static final String APP_PAGE = ORIGIN + PREFIX + INDEX;
     private static final String DEMO_PAGE = APP_PAGE + "?demo=1";
     private static final String METER = ORIGIN + "/__plany_stats/v1/";
-    private static final String COUNT = "https://plany-flex-week.goatcounter.com/count?e=true&p=android_";
+    private static final String COUNT = "https://plany-app.ru/stats.php";
     private static final String[] EVENTS = {"demo_started", "proposal_shown", "plan_accepted"};
     private volatile boolean demoPage;
     private volatile boolean consent;
     private int meterStep;
+    private volatile long consentGeneration;
+    private final ExecutorService metricsExecutor = Executors.newSingleThreadExecutor();
     private static final int PICK_CALENDAR = 1042;
     private static final int MAX_CALENDAR_BYTES = 4 * 1024 * 1024;
     private WebView web;
+    private PersonalMetrics personalMetrics;
     private boolean calendarPickerActive;
 
     @Override @SuppressWarnings("deprecation") protected void onCreate(Bundle saved) {
@@ -66,6 +73,7 @@ public final class MainActivity extends Activity {
             });
         }
         web = new WebView(this);
+        personalMetrics = new PersonalMetrics(this, web);
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         final WebSettings settings = web.getSettings();
@@ -87,23 +95,30 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(false);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                resetConsent();
+                personalMetrics.pageChanged();
+                demoPage = DEMO_PAGE.equals(url);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (request.isForMainFrame() && request.hasGesture()
                         && (APP_PAGE.equals(view.getUrl()) || DEMO_PAGE.equals(view.getUrl()))
                         && (openCalendarImport(url) || openSupportMail(url))) return true;
-                return !request.isForMainFrame() || !INDEX.equals(allowedAsset(url));
+                return !request.isForMainFrame() || !isNavigablePage(url);
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return !INDEX.equals(allowedAsset(Uri.parse(url)));
+                return !isNavigablePage(Uri.parse(url));
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if (!"GET".equals(request.getMethod())) return error(405, "Method Not Allowed");
+                if (!request.isForMainFrame() && request.getUrl().toString().startsWith(PersonalMetrics.PREFIX)) {
+                    if (!demoPage) personalMetrics.request(request.getUrl().toString().substring(PersonalMetrics.PREFIX.length()));
+                    return ok();
+                }
                 if (!request.isForMainFrame() && request.getUrl().toString().startsWith(METER))
                     return metricResponse(request.getUrl().toString());
-                if (!request.isForMainFrame() && allowedCounter(request.getUrl().toString()))
-                    return null; // Only the explicit consent-gated counter is reachable.
                 return assetResponse(request.getUrl());
             }
             @Override
@@ -117,6 +132,7 @@ public final class MainActivity extends Activity {
 
     private synchronized void resetConsent() {
         consent = false;
+        consentGeneration++;
         meterStep = 0;
     }
 
@@ -124,7 +140,7 @@ public final class MainActivity extends Activity {
         if (web == null || !DEMO_PAGE.equals(web.getUrl()) || isFinishing() || isDestroyed()) return;
         new AlertDialog.Builder(this)
                 .setTitle("Статистика учебного демо")
-                .setMessage("Отправлять в GoatCounter три события учебного демо? При соединении сервис видит IP-адрес. Личные задачи, календарь и оценки сил не отправляются.")
+                .setMessage("Отправлять в «Планы?» три события учебного демо? Оператор — Калюжная Ольга Ивановна, ts.product.sup@yandex.ru. Они суммируются по дням на сервере в России. При соединении сервер видит IP-адрес. Личные задачи, календарь и оценки сил не отправляются.")
                 .setNegativeButton("Не отправлять", (dialog, which) -> notifyDemoConsent())
                 .setPositiveButton("Разрешить", (dialog, which) -> {
                     if (web == null || !DEMO_PAGE.equals(web.getUrl())) return;
@@ -149,14 +165,39 @@ public final class MainActivity extends Activity {
             runOnUiThread(this::notifyDemoConsent);
             return ok();
         }
+        if (demoPage && consent && meterStep < EVENTS.length
+                && url.equals(METER + "event/" + EVENTS[meterStep])) {
+            final String event = "android_" + EVENTS[meterStep++];
+            // Fixed destination and fixed event body. No task, calendar or device identifier.
+            final long generation = consentGeneration;
+            metricsExecutor.execute(() -> sendMetric(event, generation));
+            return ok();
+        }
         return error(403, "Forbidden");
     }
 
-    private synchronized boolean allowedCounter(String url) {
-        if (!demoPage || !consent || meterStep >= EVENTS.length
-                || !url.equals(COUNT + EVENTS[meterStep])) return false;
-        meterStep++;
-        return true;
+    private void sendMetric(String event, long generation) {
+        if (!consent || !demoPage || generation != consentGeneration) return;
+        HttpsURLConnection connection = null;
+        try {
+            connection = (HttpsURLConnection) new URL(COUNT).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Content-Type", "text/plain; charset=UTF-8");
+            connection.setRequestProperty("User-Agent", "PlanyAndroid/1.4.6");
+            connection.setDoOutput(true);
+            byte[] body = event.getBytes(StandardCharsets.UTF_8);
+            connection.setFixedLengthStreamingMode(body.length);
+            if (!consent || !demoPage || generation != consentGeneration) return;
+            try (java.io.OutputStream out = connection.getOutputStream()) { out.write(body); }
+            connection.getResponseCode();
+        } catch (IOException ignored) {
+            // The offline planner does not depend on network availability.
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private static WebResourceResponse ok() {
@@ -243,6 +284,11 @@ public final class MainActivity extends Activity {
         return true;
     }
 
+    private static boolean isNavigablePage(Uri url) {
+        final String asset = allowedAsset(url);
+        return INDEX.equals(asset) || "privacy.html".equals(asset) || "android-consent.html".equals(asset) || "android-privacy.html".equals(asset) || "android-appmetrica-consent.html".equals(asset);
+    }
+
     private static String allowedAsset(Uri url) {
         if (url != null && DEMO_PAGE.equals(url.toString())) return INDEX;
         if (url == null || !"https".equals(url.getScheme()) || !HOST.equals(url.getHost())
@@ -264,7 +310,7 @@ public final class MainActivity extends Activity {
                     int n;
                     while ((n = input.read(buffer)) != -1) output.write(buffer, 0, n);
                     final String html = new String(output.toByteArray(), StandardCharsets.UTF_8)
-                            .replace("connect-src 'none';", "connect-src 'self' https://plany-flex-week.goatcounter.com/count;");
+                            .replace("connect-src 'none';", "connect-src 'self';");
                     return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers(),
                             new ByteArrayInputStream(html.getBytes(StandardCharsets.UTF_8)));
                 }
@@ -302,8 +348,13 @@ public final class MainActivity extends Activity {
         return null;
     }
 
+    @Override protected void onResume() { super.onResume(); if(personalMetrics!=null)personalMetrics.resume(); }
+    @Override protected void onPause() { if(personalMetrics!=null)personalMetrics.pause(); super.onPause(); }
+
     @Override protected void onDestroy() {
+        if(personalMetrics!=null)personalMetrics.destroy();
         resetConsent();
+        metricsExecutor.shutdownNow();
         if (web != null) {
             web.stopLoading();
             if (web.getParent() instanceof FrameLayout) ((FrameLayout) web.getParent()).removeView(web);
