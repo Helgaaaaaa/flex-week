@@ -51,11 +51,12 @@ function store(){
 function uid(){return 't'+Date.now().toString(36)+(++serial).toString(36);}
 function say(message){const notice=$('notice');notice.textContent=message+(local?'':' Сохранение на устройстве недоступно.');notice.hidden=!notice.textContent;}
 function tab(name,scroll=true){
+  const changed=currentTab!==name;
   $('saved-result').hidden=true;currentTab=name;document.body.dataset.view=name;for(const t of ['plan','calendar','tasks','settings','facts','analytics']){
     $(t+'-section').hidden=t!==name;
     $('tab-'+t).setAttribute('aria-current',t===name?'page':'false');
   }
-  if(name==='analytics') renderAnalytics();
+  if(name==='analytics'){renderAnalytics();if(changed)AndroidMetrics.event('analytics_opened');}
   if(name==='calendar')ScheduleTimeline.render($('visual-schedule'),state,proposal);
   if(name==='plan')Today.paint();
   if(name!=='plan'&&name!=='facts')say('');
@@ -286,14 +287,24 @@ $('activate-task').onclick=()=>{
     say(hadActive?'Обязательство не удалено; план не подтверждён.':'Неполная задача сохранена как черновик.');
     return;
   }
+  const isNew=!editing;
   replaceTask(t);$('task-form').hidden=true;editing=null;
   propose('Задача учтена. Проверь переносы и сохрани решение.');say('');
+  if(isNew&&local)AndroidMetrics.event('personal_task_created');
 };
 $('suggest-plan').onclick=()=>propose();
 $('accept-plan').onclick=()=>{
   if(proposal&&state.timer&&!proposal.sessions.some(s=>slotId(s)===state.timer.key)){say('Сначала заверши занятие по таймеру.');return;}
   if(!proposal||proposal.unstable||proposal.days.some(d=>d.fixedConflicts.length))return;
-  state.history.push({date:state.from.date,accepted:true,changes:changeList(proposal),energy:proposal.forecast?{forecast:proposal.forecast,adjustments:proposal.adjustments}:null});
+  const changes=changeList(proposal);
+  const recommendation=!!state.profile&&!state.demo&&state.learnEnergy===true&&proposal.forecast&&changes.length>0&&state.pendingEnergyRecommendation===true;
+  if(recommendation){
+    const previous=state.sessions;
+    const retained=(state.recommendedSessions||[]).filter(key=>proposal.sessions.some(s=>slotId(s)===key));
+    state.recommendedSessions=[...new Set([...retained,...proposal.sessions.filter(s=>!previous.some(old=>same(old,s))).map(slotId)])];
+  }
+  delete state.pendingEnergyRecommendation;
+  state.history.push({date:state.from.date,accepted:true,changes,energy:proposal.forecast?{forecast:proposal.forecast,adjustments:proposal.adjustments}:null});
   state.sessions=clone(proposal.sessions);
   const added=state.sessions.find(s=>future(s)&&state.history.at(-1).changes.some(c=>c.taskId===s.taskId));
   if(added)ScheduleTimeline.select($('visual-schedule'),added.date);
@@ -302,6 +313,7 @@ $('accept-plan').onclick=()=>{
   window.scrollTo(0,0);
   LaunchDemo.reach('plan_accepted');
   saveClear('План сохранён.'+(state.rejected.length||state.issues.length?' Проверь ограничения.':''));
+  if(recommendation&&local)AndroidMetrics.event('recommendation_accepted');
 };
 $('reject-plan').onclick=()=>{
   if(!proposal)return;
@@ -313,7 +325,10 @@ $('reject-plan').onclick=()=>{
   state.rejected=rejected;
   state.issues=[...proposal.warnings,...proposal.days.flatMap(d=>d.fixedConflicts.map(x=>dstr(d.date)+': '+x))];
   window.scrollTo(0,0);
+  const recommendation=state.pendingEnergyRecommendation===true;
+  delete state.pendingEnergyRecommendation;
   saveClear('Предложение отклонено. Прежний план и резерв сохранены.');
+  if(recommendation&&local)AndroidMetrics.event('recommendation_declined');
 };
 $('period-form').onsubmit=e=>{
   e.preventDefault();const d=$('from-date').value,t=minute($('from-time').value),end=$('to-date').value;
@@ -422,6 +437,7 @@ $('fact-section').onsubmit=e=>{
   proposal=Engine.plan(state);
   if(state.profile&&proposal.complete&&!proposal.warnings.length&&!changeList(proposal).length&&!proposal.days.some(d=>d.fixedConflicts.length))proposal=null;
   store();render();say('');tab(state.profile?'plan':'facts');TaskFlow.receipt(t,minutes,removed);
+  if(local&&minutes>0)AndroidMetrics.event((state.recommendedSessions||[]).includes(key)?'planned_session_done_recommended':'planned_session_done');
 };
 // Personal onboarding and feedback. Keep the two schedules isolated on this device.
 const profileKey=demo=>KEY+(demo?'-example':'-personal');
@@ -456,7 +472,7 @@ function switchProfile(demo,created){
     if(!other&&!demo){$('setup').showModal();return;}
     planStorage.setItem(profileKey(state.demo),JSON.stringify(state));
   }catch{say('Не удалось сохранить текущий план. Проверь доступ к хранилищу браузера.');return;}
-  state=other||fresh(demo);CalendarImport.normalize(state);editing=null;
+  state=other||fresh(demo);CalendarImport.normalize(state);editing=null;AndroidMetrics.sync(state);
   document.querySelectorAll('form').forEach(f=>f.reset());$('task-form').hidden=true;
   const changed=advance();
   proposal=state.pending||changed?Engine.plan(state):null;
@@ -672,7 +688,7 @@ document.addEventListener('visibilitychange',()=>{
     advance();propose('Новый день. Проверь обновлённое расписание.');fillSettings();
   }
 });
-Alternatives.init();CalendarImport.init();Today.init();fillSettings();render();tab('plan',false);
+Alternatives.init();CalendarImport.init();Today.init();AndroidMetrics.init(state);fillSettings();render();tab('plan',false);
 if(!local)say('Не удалось восстановить локальные данные.');
 if(launchDemo||LaunchDemo.native)LaunchDemo.init({
   personal:location.pathname,

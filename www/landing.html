@@ -1,106 +1,372 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6faf8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Планы? — гибкое расписание</title>
-<meta name="description" content="Гибкий планировщик для учёбы и работы: узнай, какие дела перенести, чтобы успеть срочное и сохранить время на отдых.">
-<style>
-*{box-sizing:border-box}
-:root{color:#152e29;background:#f6faf8;font:16px/1.5 "Segoe UI",Arial,sans-serif}
-body{margin:0}
-.page{width:min(1240px,calc(100% - 96px));margin:auto}
-header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe9e3}
-.brand{display:inline-flex;align-items:center;gap:11px;font-size:23px;font-weight:720;letter-spacing:-.05em}
-.mark{width:34px;height:34px;border-radius:11px;background:#d7eee3;display:grid;place-content:center;gap:3px;transform:rotate(-5deg)}
-.mark i{height:4px;width:13px;border-radius:10px;background:#20594d}
-.mark i:last-child{margin-left:5px;width:10px;background:#459580}
-.open{color:#254b40;font-size:14px;font-weight:600;text-decoration:none;padding:9px 0}
-.open:hover{text-decoration:underline;text-underline-offset:4px}
-main{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(28px,5.4vw,82px);align-items:center;padding:clamp(42px,8vh,84px) 0}
-h1,p,figure{margin:0}
-.kicker{color:#38675a;font-size:14px;font-weight:650;margin-bottom:18px}
-h1{font-size:clamp(47px,4.7vw,72px);line-height:.98;font-weight:680;letter-spacing:-.068em;text-wrap:balance}
-h1 span{display:block;color:#2d7765;margin-top:4px}
-.lead{max-width:37ch;margin:22px 0 25px;color:#49635b;font-size:clamp(16px,1.45vw,19px);line-height:1.55;text-wrap:pretty}
-.cta{display:inline-flex;align-items:center;gap:25px;min-height:53px;padding:12px 19px 13px 21px;border-radius:13px;background:#143d34;color:white;text-decoration:none;font-weight:650}
-.cta:hover{background:#216051}.cta span{font-size:20px;line-height:1}
-.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
-.download{display:inline-flex;align-items:center;gap:8px;min-height:53px;padding:12px 14px;border:1px solid #aacdc0;border-radius:13px;background:#edf7f1;color:#19483c;text-decoration:none;font-weight:650}
-.download:hover{background:#dcefe5}.download span{font-size:19px;line-height:1}
-@media(max-width:550px){.actions .cta,.download{font-size:14px;min-height:48px;gap:8px;padding:10px 12px}}
-@media(max-width:365px){.actions{display:grid;grid-template-columns:1fr}.actions a{justify-content:space-between}}
-a:focus-visible{outline:2px solid #287b68;outline-offset:4px}
-.visual{isolation:isolate;position:relative;min-width:0;padding:16px 3.6% 14px;min-height:clamp(430px,44vw,570px);display:grid;align-content:center}
-.visual::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:32px;background:radial-gradient(ellipse at 9% 9%,#d1eaf6 0%,transparent 53%),radial-gradient(ellipse at 85% 72%,#c2e9da 0%,transparent 65%),linear-gradient(145deg,#e1f1f1,#deefe8);border:1px solid #e3efea}
-.visual::after{content:"";position:absolute;inset:9px;z-index:-1;border:1px solid #fff9;border-radius:24px;pointer-events:none}
-.previews{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);gap:clamp(10px,1.5vw,25px);align-items:start;padding:17px 3% 12px}
-.frame{min-width:0;border-radius:18px;background:#fbfefd;padding:7px;box-shadow:0 12px 28px #285b4c1a,0 1px 5px #285b4c14;border:1px solid #fff}
-.frame:first-child{position:relative;z-index:1}
-.frame:last-child{margin-top:clamp(32px,5.8vw,70px)}
-figcaption{display:flex;align-items:center;gap:7px;min-height:34px;padding:0 7px 5px;color:#315b50;font-size:clamp(10px,1.1vw,13px);line-height:1.2;font-weight:650}
-figcaption::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#539f89}
-.frame:last-child figcaption::before{background:#719fc0}
-.frame img{width:100%;height:auto;display:block;border-radius:12px}
-.note{justify-self:center;max-width:95%;padding:5px 12px;color:#32594f;font-size:clamp(11px,1.12vw,14px);text-align:center}
-nav{display:flex;align-items:center;gap:26px}nav a{font-size:14px;color:#254b40;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
-.resource{margin:0 0 62px;padding:clamp(24px,4vw,48px);border:1px solid #e1ece6;border-radius:32px;background:linear-gradient(140deg,#edf5f1,#e3f0e9)}
-.resource .kicker{margin-bottom:8px}
-.resource h2{margin:0 0 24px;font-size:clamp(27px,3.8vw,48px);font-weight:680;line-height:1.04;letter-spacing:-.05em;text-wrap:balance}
-.resource-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:16px}
-.resource-card{padding:clamp(14px,2.1vw,25px);border:1px solid #fff;background:#fbfefd;border-radius:20px;min-width:0;box-shadow:0 10px 24px #204a3c0c}
-.resource-card:nth-child(2){background:#f5fbf7}
-.resource-card h3{margin:0;font-size:clamp(17px,2vw,22px);line-height:1.15;letter-spacing:-.02em}
-.resource-card p{color:#49635b;margin:7px 0 17px;font-size:14px}
-.resource-shot img{display:block;width:100%;height:auto;border-radius:12px}
-.rationale{display:grid;gap:12px}
-@media(max-width:900px){
-.page{width:min(630px,calc(100% - 40px))}header{height:64px}
-main{grid-template-columns:1fr;gap:26px;padding:35px 0 34px}
-h1{font-size:clamp(41px,8.5vw,63px);text-wrap:initial}
-.kicker{margin-bottom:13px}.lead{margin:16px 0 20px}
-.visual{min-height:0;padding:10px 3% 9px}.previews{gap:12px;padding:10px 3% 6px}
-}
-@media(max-width:640px){.resource-grid{grid-template-columns:1fr}.resource{margin-bottom:28px;border-radius:23px;padding:18px}.resource h2{margin-bottom:16px}.nav-resource{display:none}}
-@media(max-width:430px){.page{width:calc(100% - 32px)}.brand{font-size:21px}.mark{width:30px;height:30px}.open{font-size:13px}.frame{padding:4px;border-radius:13px}.frame img{border-radius:8px}figcaption{min-height:27px;padding:1px 4px 4px}.visual::before{border-radius:22px}.visual::after{inset:5px;border-radius:17px}.previews{gap:8px}}
-</style></head>
-<body><div class="page">
-<header>
-<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>Планы?</div>
-<nav aria-label="Навигация"><a class="nav-resource" href="#resource">Как учитываются силы</a><a class="open" href="index.html">Открыть планировщик ↗</a></nav>
-</header>
-<main>
-<div class="copy">
-<p class="kicker">Гибкий планировщик для учёбы и работы</p>
-<h1>Планируй по силам.<span>Не только по часам.</span></h1>
-<p class="lead">Отмечай концентрацию и запас сил. «Планы?» предложит, что перенести, если меняется нагрузка или появляется срочное дело.</p>
-<div class="actions">
-<a class="cta" href="index.html?demo=1">Попробовать перенос <span aria-hidden="true">→</span></a>
-<a class="download" href="https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.3-android-preview/Plans-Android-1.4.3.apk" title="Тестовая версия 1.4.3, APK">Скачать для Android <span aria-hidden="true">↓</span></a>
-</div>
-</div>
-<section class="visual" id="screens-title" aria-label="Пример переноса в приложении">
-<div class="previews">
-<figure class="frame"><figcaption>Предложение переноса</figcaption><img src="landing-proposal.jpg" width="591" height="915" alt="Предложение: отчёт перенести на 14 декабря и освободить время на срочную презентацию."></figure>
-<figure class="frame"><figcaption>Обновлённый календарь</figcaption><img src="landing-calendar.jpg" width="540" height="842" alt="Презентация запланирована на 10 и 11 декабря, отчёт на 14 декабря."></figure>
-</div>
-<p class="note">90 минут на срочное дело. Отчёт перенесён с четверга на понедельник.</p>
-</section>
-</main>
-<section class="resource" id="resource" aria-labelledby="resource-title">
-<p class="kicker">Заполненный пример</p>
-<h2 id="resource-title">Силы меняются. Расписание тоже.</h2>
-<div class="resource-grid">
-<article class="resource-card">
-<h3>Аналитика недели</h3>
-<p>Как менялись концентрация и физические силы по твоим отметкам.</p>
-<div class="resource-shot"><img src="landing-energy.png" width="741" height="543" alt="График за семь дней. Отдельные линии концентрации и физических сил." loading="lazy"></div>
-</article>
-<article class="resource-card">
-<h3>Рекомендация по плану</h3>
-<p>Приложение предлагает разгрузить день, если перенос поможет сохранить больше сил.</p>
-<div class="resource-shot"><img src="landing-recommendation.png" width="678" height="271" alt="Рекомендация перенести макет на вторник. По оценке приложения, к концу более трудного дня останется 48 единиц внимания вместо 26." loading="lazy"></div>
-</article>
-</div>
-</section>
-</div><footer style="text-align:center;padding:24px"><a href="privacy.html" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></footer></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Калюжная Ольга Ивановна">
+  <meta name="theme-color" content="#f2f7ef">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Планы? — гибкий планировщик задач и сил</title>
+  <meta name="description" content="Расписание, которое подстраивается под твой день. Перенос задач, учёт времени и сил. Для Android и браузера.">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      --ink: #14332e;
+      --muted: #45675d;
+      --paper: #f7faf4;
+      --dark: #113d39;
+      --lime: #c1ef6d;
+      --mint: #d6efe3;
+      --blue: #a7e0f0;
+      --ease: cubic-bezier(.23, 1, .32, 1);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body, h1, h2, h3, p, figure, fieldset { margin: 0; }
+    body { font-size: 17px; line-height: 1.5; }
+    img { display: block; width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #247a9a; outline-offset: 5px; }
+    .wrap { width: min(1250px, calc(100% - 88px)); margin-inline: auto; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .top { padding: 18px 0 64px; background: radial-gradient(ellipse at 2% 2%, #e0f4be, transparent 56%), radial-gradient(ellipse at 98% 20%, #cae9ec, transparent 54%), #f2f7ef; }
+    .nav { min-height: 65px; padding: 10px 18px 10px 23px; border-radius: 22px; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: -.06em; }
+    .mark { width: 34px; height: 34px; border-radius: 10px; background: #d9efdf; display: grid; place-content: center; gap: 4px; transform: rotate(-5deg); }
+    .mark i { display: block; width: 17px; height: 4px; background: #145844; border-radius: 3px; }
+    .mark i:last-child { background: #4aa68b; width: 11px; margin-left: 6px; }
+    .navlinks { display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 650; }
+    .navlinks a:hover { text-decoration: underline; text-underline-offset: 5px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 14px 22px; border-radius: 12px; line-height: 1.2; font-size: 16px; font-weight: 750; background: var(--lime); color: #173c26; transition: background 180ms, transform 180ms var(--ease); }
+    .btn.secondary { background: #fff; color: var(--dark); border: 1px solid #a7c7b9; }
+    .btn.dark { background: var(--dark); color: #fff; }
+    .nav .btn { min-height: 42px; padding: 11px 16px; font-size: 14px; }
+    .btn:active { transform: scale(.98); }
+    @media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-2px); background: #aee753; } .btn.secondary:hover { background: #e7f6ec; } .btn.dark:hover { background: #216357; } }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; }
+    .hero { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); gap: clamp(35px, 5vw, 75px); align-items: center; padding-top: 78px; padding-bottom: 20px; }
+    h1 { font-size: clamp(52px, 5.2vw, 77px); line-height: .99; letter-spacing: -.065em; font-weight: 800; }
+    h1 span { color: #23876c; display: block; }
+    .lead { font-size: clamp(18px, 1.65vw, 22px); max-width: 33ch; line-height: 1.45; color: var(--muted); margin: 22px 0 27px; }
+    .small { font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .hero .small { margin-top: 14px; }
+    .demo-frame { padding: 10px; border-radius: 30px; background: linear-gradient(132deg, #cdf683, #5fc9cc 80%); box-shadow: 0 25px 65px -38px #031f2f8c; min-width: 0; }
+    .planner { min-width: 0; border-radius: 23px; padding: 24px; color: #eaf6ed; background: radial-gradient(ellipse at 0% 0%, #275e44, transparent 72%), #123c3c; }
+    .planner-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .planner-title { font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
+    .example { color: #c1dfd5; font-size: 12px; line-height: 1.3; }
+    .alert-task { display: grid; grid-template-columns: 39px minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 12px 14px; background: #ffffff10; border: 1px solid #ffffff24; border-radius: 13px; }
+    .alert-icon { width: 39px; height: 39px; display: grid; place-content: center; font-size: 24px; font-weight: 700; color: #284b30; background: var(--lime); border-radius: 11px; }
+    .alert-task strong { font-size: 15px; display: block; line-height: 1.25; }
+    .alert-task small { color: #b6d2c9; font-size: 12px; display: block; margin-top: 3px; }
+    .urgent-time { font-size: 20px; font-weight: 750; color: var(--lime); white-space: nowrap; }
+    fieldset { border: 0; padding: 0; min-width: 0; }
+    .switch { display: flex; align-items: center; gap: 2px; min-width: 0; border-radius: 10px; padding: 3px; width: max-content; max-width: 100%; background: #0f292b; }
+    .switch input, .fact-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .switch label { flex: 1 1 auto; min-height: 36px; display: grid; place-items: center; color: #b7d1cc; font-size: 13px; font-weight: 600; cursor: pointer; padding: 5px 13px; border-radius: 7px; transition: background 170ms, color 170ms; white-space: nowrap; }
+    .switch input:checked + label { background: #d2f19d; color: #163a29; }
+    .switch input:focus-visible + label, .fact-switch input:focus-visible + label { outline: 3px solid #82ccf5; outline-offset: 2px; }
+    .calendar-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; margin-bottom: 12px; }
+    .calendar-top > span { font-size: 13px; color: #c1d9d4; }
+    .calendar { --gap: 9px; --col: calc((100% - var(--gap) * 2) / 3); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); position: relative; }
+    .day { min-width: 0; height: 167px; border-radius: 11px; background: #ffffff0f; border: 1px solid #ffffff12; padding: 10px 8px; }
+    .date { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; padding-bottom: 9px; }
+    .date strong { font-size: 19px; line-height: 1; letter-spacing: -.04em; }
+    .date span { font-size: 11px; text-transform: uppercase; color: #a1c3ba; }
+    .event { border-radius: 8px; padding: 7px; line-height: 1.15; font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+    .event time { display: block; margin-bottom: 4px; font-size: 10px; font-weight: 500; white-space: nowrap; }
+    .meeting { color: #d7edfa; background: #35545e; margin-bottom: 6px; }
+    .task { background: #bceadd; color: #18493d; min-height: 48px; }
+    .urgent { background: var(--lime); color: #193e29; opacity: 1; transition: transform 450ms var(--ease), opacity 260ms; }
+    .day:nth-child(2) .urgent { margin-top: 48px; }
+    .report { position: absolute; left: 8px; top: 91px; width: calc(var(--col) - 16px); min-height: 48px; transform: translateX(calc(200% + 50px)); transition: transform 540ms var(--ease); z-index: 1; }
+    .planner:has(#before:checked) .report { transform: translateX(0); }
+    .planner:has(#before:checked) .urgent { opacity: 0; transform: translateY(9px); visibility: hidden; }
+    .planner:has(#before:checked) .after, .planner:has(#after:checked) .before { display: none; }
+    .outcome { margin-top: 15px; min-height: 50px; border-radius: 11px; padding: 10px 13px; background: #284f47; display: flex; align-items: center; gap: 11px; font-size: 13px; line-height: 1.3; }
+    .outcome strong { color: var(--lime); display: inline-block; font-size: 20px; letter-spacing: -.03em; margin-right: 5px; white-space: nowrap; }
+    .outcome-icon { display: inline-grid; place-items: center; min-width: 27px; width: 27px; height: 27px; border-radius: 50%; color: #24422b; background: var(--lime); font-weight: 800; }
+    .planner:has(#after:checked) .report { animation: shift-report 1.55s var(--ease) both; }
+    .planner:has(#after:checked) .urgent, .planner:has(#after:checked) .outcome.after { animation: place-urgent 1.55s var(--ease) both; }
+    @keyframes shift-report { 0%, 27% { transform: translateX(0); } 75%, 100% { transform: translateX(calc(200% + 50px)); } }
+    @keyframes place-urgent { 0%, 38% { opacity: 0; transform: translateY(10px); } 78%, 100% { opacity: 1; transform: translateY(0); } }
+    .hero-copy { animation: appear 620ms var(--ease) both; }
+    .demo-frame { animation: arrive 800ms var(--ease) both; }
+    @keyframes appear { from { opacity: .35; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes arrive { from { opacity: .5; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .section { padding: 76px 0; }
+    h2 { font-size: clamp(35px, 4vw, 55px); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; }
+    .section-head { text-align: center; max-width: 760px; margin: 0 auto 30px; }
+    .section-head p { color: var(--muted); margin-top: 10px; font-size: 18px; }
+    .fact-panel { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 30px; align-items: center; padding: 35px; border-radius: 30px; background: linear-gradient(125deg,#d9eee7,#e0eef4); }
+    .fact-demo { background: #fff; border-radius: 20px; padding: 25px; }
+    .fact-title { display: flex; justify-content: space-between; gap: 13px; align-items: start; }
+    .fact-title strong { display: block; font-size: 19px; letter-spacing: -.03em; }
+    .fact-title small { color: #537266; font-size: 13px; }
+    .fact-title > span { font-size: 13px; color: #285d4f; background: #e2f1e7; border-radius: 7px; padding: 6px 9px; text-align: center; }
+    .fact-switch { margin-top: 18px; display: flex; gap: 7px; }
+    .fact-switch label { display: grid; place-items: center; flex: 1; min-height: 44px; padding: 8px; font-size: 14px; font-weight: 650; color: #326053; background: #edf5f0; border-radius: 9px; cursor: pointer; }
+    .fact-switch input:checked + label { background: #174e42; color: #fff; }
+    .progress { background: #e4eee8; height: 18px; border-radius: 30px; margin: 20px 0 7px; overflow: hidden; }
+    .progress > i { display: block; background: linear-gradient(90deg, #4baa90, #5fc9cd); height: 100%; width: 100%; transform: scaleX(.333333); transform-origin: left center; border-radius: inherit; transition: transform 500ms var(--ease); }
+    .fact-panel:has(#full:checked) .progress > i { transform: scaleX(1); }
+    .fact-panel:has(#partial:checked) .full, .fact-panel:has(#full:checked) .partial { display: none; }
+    .progress-label { display: flex; justify-content: space-between; gap: 6px; color: #537266; font-size: 13px; }
+    .fact-result { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; padding: 15px 9px; }
+    .fact-result small { display: block; color: #4d7263; font-size: 13px; }
+    .fact-result strong { display: block; color: #184d42; font-size: clamp(34px, 4.5vw, 62px); font-weight: 800; line-height: 1; letter-spacing: -.065em; margin-top: 4px; white-space: nowrap; }
+    .landing-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; vertical-align: middle; }
+    .landing-icon svg { width: 100%; height: 100%; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .btn .landing-icon { margin-left: 2px; }
+    .fact-result .landing-icon, .comparison .landing-icon { width: 34px; height: 34px; padding: 8px; background: #dcedd9; border-radius: 50%; color: #256d55; }
+    footer .landing-icon { margin-left: 3px; }
+    .fact-result .result-caption { grid-column: 1/-1; color: #3a695b; font-size: 14px; line-height: 1.35; }
+    .energy-panel { padding: 46px; border-radius: 29px; color: #f0f8ee; background: radial-gradient(ellipse at 0% 0%, #2b6748, transparent 68%), #143b3c; }
+    .energy-panel .section-head { margin-bottom: 32px; }
+    .energy-panel .section-head p { color: #c2ded2; }
+    .energy-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0,.9fr); gap: 22px; align-items: stretch; }
+    .chart-panel { min-width: 0; padding: 22px; border-radius: 17px; background: #ffffff0d; border: 1px solid #ffffff1d; }
+    .chart-heading { font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+    .legend { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 9px; color: #c5e1da; font-size: 12px; }
+    .legend span { display: flex; gap: 6px; align-items: center; }
+    .legend i { width: 8px; height: 8px; background: var(--blue); border-radius: 50%; }
+    .legend span:last-child i { background: var(--lime); }
+    .chart { width: 100%; height: auto; display: block; margin-top: 14px; overflow: visible; }
+    .chart .grid { stroke: #ffffff26; stroke-width: 1; }
+    .chart .axis { fill: #b8d5cf; font: 12px Arial,sans-serif; }
+    .chart .line { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+    .chart .point { stroke: #123d39; stroke-width: 2; }
+    .chart-days { display: flex; gap: 7px; margin-top: 15px; }
+    .chart-days input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .chart-days label { flex: 1; text-align: center; padding: 8px 4px; background: #ffffff10; color: #d3ebe2; font-size: 13px; font-weight: 650; border-radius: 8px; cursor: pointer; }
+    .chart-days input:checked + label { background: #c1ef6d; color: #1b412b; }
+    .chart-days input:focus-visible + label { outline: 3px solid #a7e0f0; outline-offset: 3px; }
+    .chart .highlight { fill: #c1ef6d; opacity: .10; transition: transform 200ms var(--ease); transform: translateX(132px); }
+    .chart-panel:has(#chart-mon:checked) .highlight { transform: translateX(0); }
+    .chart-panel:has(#chart-tue:checked) .highlight { transform: translateX(66px); }
+    .chart-panel:has(#chart-thu:checked) .highlight { transform: translateX(198px); }
+    .chart-panel:has(#chart-fri:checked) .highlight { transform: translateX(264px); }
+    .chart-explain { color: #c5e1da; font-size: 13px; line-height: 1.4; margin-top: 7px; }
+    .chart-panel .chart-data { display: none; }
+    .chart-panel:has(#chart-mon:checked) .mon, .chart-panel:has(#chart-tue:checked) .tue, .chart-panel:has(#chart-wed:checked) .wed, .chart-panel:has(#chart-thu:checked) .thu, .chart-panel:has(#chart-fri:checked) .fri { display: flex; }
+    .chart-data { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 13px; color: #d1e8df; }
+    .chart-data strong { font-weight: 700; color: #f1f8ef; }
+    .energy-recommend { padding: 22px; border-radius: 17px; background: #f0f7df; color: #203d2f; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .energy-recommend .example { color: #527060; }
+    .recommend-title { font-size: 22px; font-weight: 800; line-height: 1.17; letter-spacing: -.035em; margin: 8px 0 19px; }
+    .comparison { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+    .comparison b { display: block; font-size: clamp(38px, 4vw, 57px); letter-spacing: -.07em; line-height: 1; }
+    .comparison small { font-size: 12px; color: #506d5c; }
+    .comparison .more { color: #417b28; }
+    .compare-bars { display: grid; gap: 7px; margin-top: 18px; }
+    .compare-bars i { display: block; background: #d3ddc1; height: 8px; border-radius: 20px; width: 100%; position: relative; overflow: hidden; }
+    .compare-bars i::after { content: ''; position: absolute; inset: 0; background: #879d6a; transform: scaleX(.26); transform-origin: left; border-radius: 20px; }
+    .compare-bars i:last-child::after { transform: scaleX(.48); background: #529839; }
+    .energy-recommend p { margin-top: 15px; font-size: 13px; line-height: 1.45; color: #476254; }
+    .energy-foot { margin-top: 18px; text-align: center; font-size: 12px; color: #b7d3c6; }
+    @supports (animation-timeline: view()) {
+      .fact-result, .chart-panel, .energy-recommend, .phone { animation: appear 1ms var(--ease) both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+      .compare-bars i:last-child::after { animation: fill-comparison 1ms var(--ease) both; animation-timeline: view(); animation-range: entry 5% entry 75%; }
+      @keyframes fill-comparison { from { transform: scaleX(.26); } to { transform: scaleX(.48); } }
+    }
+    .app-section { padding-top: 68px; padding-bottom: 70px; }
+    .app-section .section-head { margin-bottom: 24px; }
+    .screens { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 27px; max-width: 880px; margin: 0 auto; align-items: start; }
+    .phone { min-width: 0; padding: 7px; background: #d8e6e3; border-radius: 22px; }
+    .phone img { border-radius: 17px; }
+    .phone figcaption { text-align: center; padding: 9px 3px 4px; color: #375d51; font-size: 14px; font-weight: 650; }
+    .phone:nth-child(2) { margin-top: 22px; }
+    .phone-preview { position: relative; overflow: hidden; border-radius: 16px; background: #e5eef3; aspect-ratio: 394 / 475; }
+    .phone-preview img { position: absolute; max-width: none; width: 109.14%; height: auto; left: -4.57%; top: -54.1%; }
+    .phone-review { aspect-ratio: 366 / 581; }
+    .phone-review img { width: 113.39%; left: -4.64%; top: 0; }
+    .phone-calendar { aspect-ratio: 360 / 620; }
+    .phone-calendar img { width: 115.28%; left: -6.67%; top: -31.45%; }
+    .closing { display: flex; align-items: center; justify-content: space-between; gap: 25px; background: #e4f2ce; border-radius: 28px; padding: 35px; }
+    .closing h2 { font-size: clamp(31px,3.8vw,48px); max-width: 16ch; }
+    .closing .actions { justify-content: flex-end; }
+    .install-note { font-size: 14px; color: var(--muted); margin-top: 13px; }
+    .install-note summary { width: max-content; max-width: 100%; cursor: pointer; padding: 13px 0; font-weight: 650; }
+    .install-note p { max-width: 62ch; line-height: 1.5; padding-bottom: 13px; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; color: #507064; font-size: 13px; padding: 25px 0 36px; }
+    footer .brand { color: var(--ink); font-size: 22px; }
+    @media (max-width: 1050px) {
+      .wrap { width: calc(100% - 56px); }
+      .hero { gap: 28px; }
+      .planner { padding: 18px; }
+      h1 { font-size: clamp(43px, 5.5vw, 62px); }
+      .fact-panel { padding: 24px; }
+      .fact-result { gap: 9px; padding: 10px 0; }
+      .fact-result strong { font-size: clamp(36px,4.5vw,55px); }
+      .energy-panel { padding: 30px; }
+      .navlinks { gap: 17px; }
+    }
+    @media (max-width: 850px) {
+      .wrap { width: min(620px, calc(100% - 40px)); }
+      .top { padding: 12px 0 40px; }
+      .nav { padding: 9px 12px; min-height: 58px; border-radius: 19px; }
+      .navlinks { display: none; }
+      .brand { font-size: 24px; }
+      .hero { grid-template-columns: 1fr; padding-top: 35px; padding-bottom: 0; gap: 23px; }
+      h1 { font-size: clamp(46px, 8.5vw, 65px); }
+      .lead { margin: 15px 0 20px; font-size: 18px; }
+      .hero .small { margin-top: 10px; }
+      .demo-frame { border-radius: 24px; padding: 7px; }
+      .planner { border-radius: 18px; }
+      .section { padding: 48px 0; }
+      .section-head { margin-bottom: 22px; }
+      .section-head p { font-size: 16px; }
+      .fact-panel { grid-template-columns: 1fr; gap: 14px; padding: 20px; border-radius: 24px; }
+      .fact-result { padding: 10px 7px 5px; }
+      .fact-result strong { font-size: 46px; }
+      .energy-panel { border-radius: 24px; padding: 24px; }
+      .energy-content { grid-template-columns: 1fr; gap: 13px; }
+      .energy-panel .section-head { margin-bottom: 23px; }
+      .screens { gap: 12px; }
+      .phone { padding: 5px; border-radius: 15px; }
+      .phone-preview { border-radius: 11px; }
+      .phone figcaption { font-size: 12px; }
+      .closing { display: grid; grid-template-columns: 1fr; align-items: start; padding: 27px; gap: 17px; }
+      .closing .actions { justify-content: flex-start; }
+    }
+    @media (max-width: 440px) {
+      .wrap { width: calc(100% - 30px); }
+      .brand { font-size: 22px; }
+      .nav { gap: 7px; }
+      .nav .btn { font-size: 13px; padding: 10px 11px; min-height: 41px; white-space: nowrap; }
+      h1 { font-size: clamp(40px,11vw,49px); }
+      .lead { font-size: 17px; line-height: 1.44; max-width: 100%; }
+      .hero .actions, .closing .actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .btn { padding: 12px 15px; min-height: 47px; font-size: 15px; }
+      .planner { padding: 13px 10px; }
+      .planner-head { margin-bottom: 12px; }
+      .planner-title { font-size: 17px; }
+      .example { font-size: 11px; }
+      .alert-task { grid-template-columns: 30px minmax(0,1fr) auto; gap: 7px; padding: 9px; }
+      .alert-icon { width: 30px; height: 30px; font-size: 20px; }
+      .alert-task strong { font-size: 12px; }
+      .alert-task small { font-size: 10px; }
+      .urgent-time { font-size: 15px; }
+      .calendar-top { margin-top: 13px; margin-bottom: 8px; }
+      .calendar-top > span { font-size: 11px; }
+      .switch label { font-size: 12px; padding: 3px 10px; min-height: 35px; }
+      .calendar { --gap: 5px; }
+      .day { height: 148px; padding: 8px 4px; }
+      .date strong { font-size: 16px; }
+      .date span { font-size: 9px; }
+      .event { font-size: 10px; padding: 5px; min-height: 40px; }
+      .event time { font-size: 9px; }
+      .day:nth-child(2) .urgent { margin-top: 41px; }
+      .report { left: 4px; top: 79px; width: calc(var(--col) - 8px); transform: translateX(calc(200% + 26px)); }
+      @keyframes shift-report { 0%,27% { transform: translateX(0); } 75%,100% { transform: translateX(calc(200% + 26px)); } }
+      .outcome { margin-top: 9px; font-size: 11px; gap: 7px; padding: 9px; min-height: 43px; }
+      .outcome strong { font-size: 17px; }
+      .outcome-icon { min-width: 22px; width: 22px; height: 22px; }
+      h2 { font-size: 34px; }
+      .fact-panel { padding: 12px; }
+      .fact-demo { padding: 15px; border-radius: 15px; }
+      .fact-title > span { font-size: 11px; padding: 6px; }
+      .fact-title strong { font-size: 16px; }
+      .fact-result strong { font-size: 35px; }
+      .fact-result small { font-size: 12px; }
+      .fact-result .landing-icon, .comparison .landing-icon { width: 28px; height: 28px; padding: 6px; }
+      .fact-result .result-caption { font-size: 13px; }
+      .energy-panel { padding: 19px 13px; }
+      .chart-panel, .energy-recommend { padding: 15px; }
+      .chart-heading { font-size: 16px; }
+      .recommend-title { font-size: 20px; }
+      .chart-data { font-size: 12px; }
+      .screens { gap: 9px; grid-template-columns: 1fr 1fr; }
+      .phone:first-child { margin-top: 20px; }
+      .phone:nth-child(2) { margin-top: 0; }
+      .phone:last-child { grid-column: 1/-1; width: 62%; margin-inline: auto; }
+      .phone figcaption { font-size: 12px; }
+      .closing { padding: 23px 20px; }
+      .closing h2 { font-size: 32px; }
+      footer { flex-wrap: wrap; }
+    }
+    @media (max-width: 350px) { .nav .brand { font-size: 20px; gap: 6px; } .nav .btn { font-size: 12px; padding: 9px 8px; } .calendar-top > span { font-size: 10px; } .event time { font-size: 8px; } .date strong { font-size: 14px; } .date span { font-size: 8px; } .fact-result { gap: 6px; } .fact-result strong { font-size: 30px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } .btn:hover, .btn:active { transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="top" id="top">
+    <header class="nav wrap">
+      <a class="brand" href="#top" aria-label="Планы? — главная"><span class="mark" aria-hidden="true"><i></i><i></i></span>Планы?</a>
+      <nav class="navlinks" aria-label="Навигация"><a href="#how">Как работает</a><a href="#energy">Силы</a><a href="index.html">Планировщик</a></nav>
+      <a class="btn download" href="https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.6/Plans-Android-1.4.6.apk">Скачать APK <span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></a>
+    </header>
+    <main class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Планируй<span>по силам.</span></h1>
+        <p class="lead">Гибкий планировщик для учёбы и работы. Твоё время, дедлайны и запас сил — в одном расписании.</p>
+        <div class="actions"><a class="btn download" href="https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.6/Plans-Android-1.4.6.apk">Скачать для Android <span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></a><a class="btn secondary cta" href="index.html?demo=1">Попробовать демо <span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div>
+        <p class="small">Android 6+ · работает офлайн</p>
+      </div>
+      <div class="demo-frame">
+        <div class="planner" aria-label="Наглядный пример переноса задач">
+          <div class="planner-head"><span class="planner-title">Срочное дело?</span><span class="example">Учебный пример</span></div>
+          <div class="alert-task"><span class="alert-icon" aria-hidden="true">!</span><div><strong>Доработать презентацию</strong><small>Срок — 11 декабря</small></div><b class="urgent-time">90 мин</b></div>
+          <div class="calendar-top"><span>Изменения календаря</span><fieldset class="switch"><legend class="visually-hidden">Сравнить расписание</legend><input id="before" type="radio" name="schedule"><label for="before">До</label><input id="after" type="radio" name="schedule" checked><label for="after">После</label></fieldset></div>
+          <div class="calendar" aria-label="10, 11 и 14 декабря">
+            <div class="day"><div class="date"><strong>10.12</strong><span>Чт</span></div><div class="event meeting"><time>15:00–16:00</time>Встреча</div><div class="event urgent"><time>18:00–19:00</time>Презентация</div></div>
+            <div class="day"><div class="date"><strong>11.12</strong><span>Пт</span></div><div class="event urgent"><time>18:00–18:30</time>Презентация</div></div>
+            <div class="day"><div class="date"><strong>14.12</strong><span>Пн</span></div></div>
+            <div class="event task report"><time>18:00–19:00</time>Отчёт</div>
+          </div>
+          <div class="outcome after"><span class="outcome-icon" aria-hidden="true">✓</span><span><strong>150 / 150 мин</strong> помещается до сроков.</span></div>
+          <div class="outcome before"><span class="outcome-icon" aria-hidden="true">+</span><span><strong>90 мин</strong> нужно найти для срочного дела.</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <section class="section wrap" id="how" aria-labelledby="fact-heading">
+    <div class="section-head"><h2 id="fact-heading">Сделал часть? План изменится.</h2><p>Отметь результат. Остаток задачи пересчитается автоматически.</p></div>
+    <div class="fact-panel">
+      <div class="fact-demo">
+        <div class="fact-title"><div><strong>Доработать презентацию</strong><small>План на занятие · 60 мин</small></div><span>Учебный<br>пример</span></div>
+        <fieldset class="fact-switch"><legend class="visually-hidden">Сколько выполнено</legend><input type="radio" id="partial" name="fact" checked><label for="partial">Сделал 20 мин</label><input type="radio" id="full" name="fact"><label for="full">Сделал 60 мин</label></fieldset>
+        <div class="progress" aria-hidden="true"><i></i></div><div class="progress-label"><span class="partial">20 мин выполнено</span><span class="full">60 мин выполнено</span><span>60 мин план</span></div>
+      </div>
+      <div class="fact-result"><div><small>Было в задаче</small><strong>90 мин</strong></div><span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span><div><small>Осталось</small><strong class="partial">70 мин</strong><strong class="full">30 мин</strong></div><p class="result-caption">Следующие занятия можно спланировать с новым остатком.</p></div>
+    </div>
+  </section>
+  <section class="wrap energy-panel" id="energy" aria-labelledby="energy-heading">
+    <div class="section-head"><h2 id="energy-heading">Учитывай запас сил.</h2><p>Отмечай силы. Планировщик предложит, какой день разгрузить.</p></div>
+    <div class="energy-content">
+      <div class="chart-panel">
+        <div class="chart-heading">Внимание и силы за неделю</div><p class="chart-explain">Оценки от 0 до 100: чем выше балл, тем больше ресурса на задачи. Выбери день.</p><div class="legend"><span><i></i>Концентрация</span><span><i></i>Физические силы</span></div>
+        <fieldset class="chart-days"><legend class="visually-hidden">Выбрать день графика</legend><input id="chart-mon" type="radio" name="chart-day"><label for="chart-mon">Пн</label><input id="chart-tue" type="radio" name="chart-day"><label for="chart-tue">Вт</label><input id="chart-wed" type="radio" name="chart-day" checked><label for="chart-wed">Ср</label><input id="chart-thu" type="radio" name="chart-day"><label for="chart-thu">Чт</label><input id="chart-fri" type="radio" name="chart-day"><label for="chart-fri">Пт</label></fieldset>
+        <svg class="chart" viewBox="0 0 350 183" role="img" aria-label="Учебные оценки по дням с понедельника по пятницу: концентрация 47, 66, 53, 35, 76; силы 63, 54, 60, 72, 43.">
+          <rect class="highlight" x="39" y="19" width="38" height="130" rx="8"/>
+          <g class="grid"><path d="M34 19H342M34 51.5H342M34 84H342M34 116.5H342M34 149H342"/></g>
+          <g class="axis"><text x="25" y="23.0" text-anchor="end">100</text><text x="25" y="55.5" text-anchor="end">75</text><text x="25" y="88.0" text-anchor="end">50</text><text x="25" y="120.5" text-anchor="end">25</text><text x="25" y="153.0" text-anchor="end">0</text><text x="58" y="173" text-anchor="middle">Пн</text><text x="124" y="173" text-anchor="middle">Вт</text><text x="190" y="173" text-anchor="middle">Ср</text><text x="256" y="173" text-anchor="middle">Чт</text><text x="322" y="173" text-anchor="middle">Пт</text></g>
+          <path class="line" d="M58 87.9L124 63.2L190 80.1L256 103.5L322 50.2" stroke="#a7e0f0"/>
+          <g fill="#a7e0f0"><circle class="point" cx="58" cy="87.9" r="5"/><circle class="point" cx="124" cy="63.2" r="5"/><circle class="point" cx="190" cy="80.1" r="5"/><circle class="point" cx="256" cy="103.5" r="5"/><circle class="point" cx="322" cy="50.2" r="5"/></g>
+          <path class="line" d="M58 67.1L124 78.8L190 71.0L256 55.4L322 93.1" stroke="#c1ef6d"/>
+          <g fill="#c1ef6d"><circle class="point" cx="58" cy="67.1" r="5"/><circle class="point" cx="124" cy="78.8" r="5"/><circle class="point" cx="190" cy="71.0" r="5"/><circle class="point" cx="256" cy="55.4" r="5"/><circle class="point" cx="322" cy="93.1" r="5"/></g>
+          </svg>
+        <div class="chart-data mon"><span>7 декабря</span><strong>Внимание 47</strong><strong>Силы 63</strong></div><div class="chart-data tue"><span>8 декабря</span><strong>Внимание 66</strong><strong>Силы 54</strong></div><div class="chart-data wed"><span>9 декабря</span><strong>Внимание 53</strong><strong>Силы 60</strong></div><div class="chart-data thu"><span>10 декабря</span><strong>Внимание 35</strong><strong>Силы 72</strong></div><div class="chart-data fri"><span>11 декабря</span><strong>Внимание 76</strong><strong>Силы 43</strong></div>
+      </div>
+      <div class="energy-recommend"><span class="example">Пример рекомендации</span><div class="recommend-title">Перенести макет на вторник</div><div class="comparison"><div><small>До переноса</small><b>26</b></div><span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span><div><small>После переноса</small><b class="more">48</b></div></div><div class="compare-bars" aria-hidden="true"><i></i><i></i></div><p>Прогноз остатка внимания к концу более загруженного дня: 26 из 100 до переноса и 48 после. Планировщик учитывает оценки, время и нагрузку задач.</p></div>
+    </div>
+    <p class="energy-foot">Условные учебные данные. Прогноз рассчитывается по твоим отметкам.</p>
+  </section>
+  <section class="app-section wrap" aria-labelledby="screens-title">
+    <div class="section-head"><h2 id="screens-title">Всё в одном приложении.</h2></div>
+    <div class="screens" aria-label="Реальные экраны приложения">
+      <figure class="phone"><div class="phone-preview"><img src="landing-tasks.jpg" width="430" height="920" loading="lazy" alt="Список задач, сроки и оставшееся время"></div><figcaption>Задачи</figcaption></figure>
+      <figure class="phone"><div class="phone-preview phone-calendar"><img src="landing-day.jpg" width="415" height="888" loading="lazy" alt="Календарь с занятым и свободным временем"></div><figcaption>Календарь</figcaption></figure>
+      <figure class="phone"><div class="phone-preview phone-review"><img src="landing-result.jpg" width="415" height="888" loading="lazy" alt="Учёт результата и оценки концентрации и сил"></div><figcaption>Итоги дела</figcaption></figure>
+    </div>
+  </section>
+  <section class="wrap" aria-labelledby="start-heading">
+    <div class="closing"><h2 id="start-heading">Твой день. Твои планы.</h2><div class="actions"><a class="btn dark download" href="https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.6/Plans-Android-1.4.6.apk">Скачать для Android <span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span></a><a class="btn secondary" href="index.html?demo=1">Попробовать демо <span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span></a></div></div>
+    <details class="install-note"><summary>Как установить на Android</summary><p>Скачай APK, открой файл и разреши установку из этого источника, если Android запросит разрешение. Нужен Android 6+ и актуальный Android System WebView. Версия 1.4.6. Обновляет российские сборки 1.4.4 и 1.4.5 при совпадении подписи. Версия 1.4.3 устанавливается отдельно.</p></details>
+    <footer><a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i></span>Планы?</a><span>Личные планы хранятся на устройстве.<br>Автор учебного проекта: Калюжная Ольга Ивановна</span><a href="index.html">Открыть планировщик <span class="landing-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a></footer>
+  </section>
+</body>
+</html>

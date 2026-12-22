@@ -60,6 +60,7 @@ const EnergyUI=(()=>{
     }
     $('checkin').close();
     refresh('Отметка сохранена. Прогноз доступен в «Аналитике».');
+    if(local)AndroidMetrics.event('resource_checkin');
   }
   function renderPanel(){
     const panel=$('energy-now'),personal=isPersonal();
@@ -128,6 +129,7 @@ const EnergyUI=(()=>{
             (declined?button('review','Посмотреть снова'):'') )+
           (choice?.accepted?button('reset','Вернуть исходную оценку'):'')+'</article>';
       }).join('');
+    if(currentTab==='analytics')for(const item of items.filter(i=>i.pending))AndroidMetrics.recommendation(JSON.stringify([item.activity,item.sample]));
     for(const b of box.querySelectorAll('[data-impact]'))b.onclick=()=>{
       const item=items[Number(b.dataset.impact)];
       const current=Engine.plan(state),next=Engine.plan({...state,energyChoices:PersonalEnergy.decide(state,item,'accept')});
@@ -145,7 +147,9 @@ const EnergyUI=(()=>{
     for(const b of box.querySelectorAll('[data-choice]'))b.onclick=()=>{
       const item=items[Number(b.dataset.tip)],action=b.dataset.choice;
       state.energyChoices=PersonalEnergy.decide(state,item,action);
+      if(action==='decline'){store();if(local)AndroidMetrics.event('recommendation_declined');renderPlan();report();return;}
       if(m.enabled&&item.tasks.length&&['accept','reset'].includes(action)){
+        state.pendingEnergyRecommendation=action==='accept';
         propose('Оценка сохранена. Проверь расписание перед принятием.');
       }else{store();renderPlan();report();}
     };

@@ -60,7 +60,7 @@ globalThis.LaunchDemo=(()=>{
     if(event!=='demo_started'&&get(funnel[funnel.indexOf(event)-1])!=='1')return;
     if(!set(event,'1'))return;
     if(native){
-      nativeQueue=nativeQueue.then(()=>nativeAllowed?fetch('https://plany-flex-week.goatcounter.com/count?e=true&p=android_'+event,{mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}):null).catch(()=>{});
+      nativeQueue=nativeQueue.then(()=>nativeAllowed?fetch('/__plany_stats/v1/event/'+event,{credentials:'omit',cache:'no-store'}):null).catch(()=>{});
       return;
     }
     report(event);
@@ -78,7 +78,7 @@ globalThis.LaunchDemo=(()=>{
     };
     find('launch-personal').href=personal;
     if(native){
-      find('launch-privacy').textContent='Если разрешишь, GoatCounter получит только три события: запуск примера, показ предложения и принятие плана. При запросе сервис видит IP и признак Android-приложения. Личные задачи, календарь и оценки сил не отправляются. Выбор действует до выхода из примера.';
+      find('launch-privacy').textContent='Если разрешишь, российский сервер «Планы?» получит только три события: запуск примера, показ предложения и принятие плана. При запросе сервис видит IP и признак Android-приложения. Личные задачи, календарь и оценки сил не отправляются. Выбор действует до выхода из примера.';
       // The WebView never navigates to the external provider.
       find('web-consent').hidden=true;
     }
