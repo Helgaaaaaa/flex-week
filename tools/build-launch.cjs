@@ -11,7 +11,7 @@ if(code&&!/^[1-9][0-9]{0,11}$/.test(code))throw Error('Use a numeric Yandex Metr
 if(fs.existsSync(target)&&fs.readdirSync(target).length)throw Error('Choose a new or empty output directory.');
 const files=fs.readdirSync(www,{withFileTypes:true});
 for(const f of files){
-  if(!f.isFile()||(!/^[-a-zA-Z0-9]+\.(html|css|js|txt)$/.test(f.name)&&!/^landing-(proposal|calendar)\.jpg$/.test(f.name)&&!/^landing-(energy|recommendation)\.png$/.test(f.name)))throw Error('Unexpected public asset: '+f.name);
+  if(!f.isFile()||(!/^[-a-zA-Z0-9]+\.(html|css|js|txt)$/.test(f.name)&&!/^landing-(proposal|calendar|day|tasks|result)\.jpg$/.test(f.name)&&!/^landing-(energy|recommendation)\.png$/.test(f.name)))throw Error('Unexpected public asset: '+f.name);
 }
 fs.mkdirSync(target,{recursive:true});
 for(const f of files)fs.copyFileSync(path.join(www,f.name),path.join(target,f.name));

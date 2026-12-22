@@ -43,7 +43,7 @@ if(counter){
 let js=src('launch.js');
 js=replace(js,'const enabled=active','const internal=document.querySelector(\'meta[name=plany-ru-counter]\')?.content===\'/stats.php\';\n  const enabled=active');
 js=replace(js,'/^[1-9][0-9]{0,11}$/.test(counter)','(internal||/^[1-9][0-9]{0,11}$/.test(counter))');
-js=replace(js,"'https://plany-flex-week.goatcounter.com/count?e=true&p=android_'+event","'/__plany_stats/v1/event/'+event");
+// Native events already use the bundled Android transport.
 js=replace(js,'    report(event);',`    if(internal)fetch('/stats.php',{method:'POST',body:event,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true}).catch(()=>{});
     if(counter)report(event);`);
 js=js.replace(/find\('launch-privacy'\).textContent='Если разрешишь, GoatCounter.*?';/,"find('launch-privacy').textContent='Статистика примера хранится на сервере приложения.';");

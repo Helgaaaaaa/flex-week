@@ -6,6 +6,7 @@ sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 tools="${ANDROID_BUILD_TOOLS:-${sdk:+$sdk/build-tools/35.0.0}}"
 jar="${ANDROID_PLATFORM_JAR:-${sdk:+$sdk/platforms/android-35/android.jar}}"
 www="${ANDROID_WEB_DIR:-$repo/www}"
+package_id="${ANDROID_PACKAGE_ID:-ru.flexweek.planner.visual}"
 out="${1:-$repo/build/flex-week.apk}"
 sign="${ANDROID_SIGNING_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/flex-week-android}"
 err(){ printf 'Ошибка сборки: %s\n' "$*" >&2; exit 1; }
@@ -33,15 +34,27 @@ while IFS= read -r -d '' asset; do
   cp -- "$asset" "$tmp/assets/www/$rel"
 done < <(find "$www" -type f -print0)
 "$tools/aapt2" compile --dir "$repo/android/res" -o "$tmp/res.zip"
-"$tools/aapt2" link -I "$jar" --manifest "$repo/android/AndroidManifest.xml" \
+manifest="$repo/android/AndroidManifest.xml"
+if [[ "$package_id" != 'ru.flexweek.planner.visual' ]]; then
+  [[ "$package_id" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]] || err 'Некорректное имя пакета.'
+  sed "s/package=\"ru.flexweek.planner.visual\"/package=\"$package_id\"/" "$manifest" > "$tmp/AndroidManifest.xml"
+  manifest="$tmp/AndroidManifest.xml"
+fi
+"$tools/aapt2" link -I "$jar" --manifest "$manifest" \
   -A "$tmp/assets" -R "$tmp/res.zip" --auto-add-overlay -o "$tmp/unsigned.apk"
 "${compiler[@]}" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$jar:$tools/core-lambda-stubs.jar" \
-  -d "$tmp/classes" "$repo/android/src/ru/flexweek/planner/MainActivity.java"
+  -d "$tmp/classes" "$repo/android/src/ru/flexweek/planner/"*.java
 classes=()
 while IFS= read -r -d '' class; do classes+=("$class"); done < <(find "$tmp/classes" -name '*.class' -print0)
 "$tools/d8" --release --min-api 23 --lib "$jar" --output "$tmp/dex" "${classes[@]}"
 (cd "$tmp/dex" && zip -q -X "$tmp/unsigned.apk" classes.dex)
 "$tools/zipalign" -f -p 4 "$tmp/unsigned.apk" "$tmp/aligned.apk"
+if [[ "${ANDROID_UNSIGNED:-0}" == 1 ]]; then
+  "$tools/zipalign" -c -p 4 "$tmp/aligned.apk"
+  cp -- "$tmp/aligned.apk" "$out"
+  printf 'APK compiled without a release signature: %s\n' "$out"
+  exit 0
+fi
 umask 077
 mkdir -p "$sign"
 sign="$(cd "$sign" && pwd -P)"
@@ -60,7 +73,7 @@ fi
 "$tools/apksigner" verify --verbose "$tmp/signed.apk"
 "$tools/zipalign" -c -p 4 "$tmp/signed.apk"
 permissions="$("$tools/aapt2" dump permissions "$tmp/signed.apk")"
-expected_permissions="$(printf '%s\n' 'package: ru.flexweek.planner.visual' "uses-permission: name='android.permission.INTERNET'")"
+expected_permissions="$(printf '%s\n' "package: $package_id" "uses-permission: name='android.permission.INTERNET'")"
 [[ "$permissions" == "$expected_permissions" ]] ||
   err "Неожиданные разрешения Android: $permissions"
 cp -- "$tmp/signed.apk" "$out"
