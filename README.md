@@ -8,11 +8,12 @@
 
 | Материал | Содержание |
 |---|---|
-| [Презентация (PDF)](https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.6/plany-defense.pdf) | 13 слайдов, результаты и путь разработки |
+| [Презентация (PDF, 13 слайдов)](docs/defense/plany-defense.pdf) | 13 слайдов, результаты и путь разработки |
 | [Актуальные исходники 1.4.6](https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.6/Plans-Source-1.4.6.zip) | Полный код, отчёты аналитики, материалы защиты |
 | [APK 1.4.6 на GitHub](https://github.com/Helgaaaaaa/flex-week/releases/download/v1.4.6/Plans-Android-1.4.6.apk) | Подписанная сборка |
 | [Позиционирование](docs/positioning.md) | Аудитория, проблема и ценность |
 | [Аналитика](docs/analytics.md) | Яндекс Метрика, AppMetrica, события, формулы метрик |
+| [Скриншоты аналитики](docs/defense/README.md) | [Яндекс Метрика](docs/defense/yandex-metrika.png) · [AppMetrica](docs/defense/appmetrica.png) |
 | [План запуска](docs/launch-plan.md) | Пилот, цели и продвижение |
 | [Product Radar](docs/product-radar.md) | Карточка и статус модерации |
 | [Развёртывание](docs/deploy.md) | Сборка и публикация сайта |
@@ -27,7 +28,7 @@
 
 Автор учебного проекта — Ольга Калюжная.
 
-В релизе 1.4.6 доступен полный актуальный архив исходников. Файлы в основной ветке обновляются отдельно.
+Исходники версии 1.4.6 опубликованы в основной ветке и в архиве релиза. [Материалы защиты и отчёты аналитики](docs/defense/README.md).
 
 ## Веб-версия на Beget
 
