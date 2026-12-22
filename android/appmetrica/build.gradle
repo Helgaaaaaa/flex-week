@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'ru.flexweek.planner'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.planyapp.planner'
+        minSdk 23
+        targetSdk 35
+        versionCode 11
+        versionName '1.4.6'
+        def sdkId = providers.environmentVariable('PLANY_APPMETRICA_SDK_ID').orElse('').get()
+        if (!(sdkId ==~ /[0-9a-fA-F-]{36}/)) throw new GradleException('Set PLANY_APPMETRICA_SDK_ID to the public SDK identifier')
+        buildConfigField 'String', 'APPMETRICA_SDK_ID', '"'+sdkId+'"'
+    }
+    buildFeatures { buildConfig true }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['../src', 'src']
+            res.srcDirs = ['../res']
+            assets.srcDirs = [layout.buildDirectory.dir('packaged-assets')]
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    buildTypes { release { minifyEnabled false } }
+}
+
+def packageWebAssets = tasks.register('packageWebAssets', Copy) {
+    from('../../www') {
+        include '**/*.html', '**/*.js', '**/*.mjs', '**/*.css', '**/*.json', '**/*.png', '**/*.svg', '**/*.webp', '**/*.ico', '**/*.woff2', 'ical-LICENSE.txt'
+    }
+    into(layout.buildDirectory.dir('packaged-assets/www'))
+}
+tasks.named('preBuild').configure { dependsOn packageWebAssets }
+
+configurations.configureEach {
+    exclude group: 'io.appmetrica.analytics', module: 'analytics-identifiers'
+    exclude group: 'io.appmetrica.analytics', module: 'analytics-appsetid'
+    exclude group: 'com.android.installreferrer', module: 'installreferrer'
+    exclude group: 'io.appmetrica.analytics', module: 'analytics-ad-revenue'
+    exclude group: 'io.appmetrica.analytics', module: 'analytics-billing'
+    exclude group: 'io.appmetrica.analytics', module: 'analytics-location'
+    exclude group: 'io.appmetrica.analytics', module: 'analytics-screenshot'
+}
+dependencies { implementation 'io.appmetrica.analytics:analytics:8.6.0' }
